@@ -1,0 +1,10 @@
+{
+  "name": "Remix packyatra_2.1",
+  "description": "Imported from GitHub: AJEETKUMARMUKHIYA/packyatra_2.1",
+  "requestFramePermissions": [
+    "geolocation"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

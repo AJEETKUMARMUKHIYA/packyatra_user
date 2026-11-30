@@ -1,0 +1,279 @@
+/* src/styles/IntercityRoutes.css */
+
+.intercity-routes-section {
+  background: #f8fafc;
+  padding: 52px 24px 64px;
+  border-top: 1px solid #e2e8f0;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 320px;
+}
+
+.intercity-routes-container {
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+.intercity-routes-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-bottom: 18px;
+}
+
+.intercity-routes-header {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  background: transparent;
+  border: none;
+  padding: 4px 0;
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+}
+
+.intercity-routes-title {
+  font-family: var(--py-font-display, "Plus Jakarta Sans", system-ui, sans-serif);
+  font-size: 20px;
+  font-weight: 800;
+  color: #0f172a;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+
+.intercity-routes-count {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #475569;
+  font-variant-numeric: tabular-nums;
+}
+
+.intercity-routes-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.corridor-tabs-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.corridor-tab-btn {
+  padding: 7px 14px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #334155;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.corridor-tab-btn:hover {
+  background: #eff6ff;
+  border-color: #93c5fd;
+  color: #0045e6;
+}
+
+.corridor-tab-btn.active {
+  background: #0045e6;
+  border-color: #0045e6;
+  color: #ffffff;
+}
+
+.intercity-routes-search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.intercity-routes-search-icon {
+  position: absolute;
+  left: 11px;
+  color: #64748b;
+  pointer-events: none;
+}
+
+.intercity-routes-search {
+  width: 220px;
+  padding: 8px 30px 8px 32px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #0f172a;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.intercity-routes-search:focus {
+  border-color: #0045e6;
+  box-shadow: 0 0 0 3px rgba(0, 69, 230, 0.12);
+}
+
+.intercity-routes-clear-btn {
+  position: absolute;
+  right: 8px;
+  background: transparent;
+  border: none;
+  color: #64748b;
+  font-size: 15px;
+  line-height: 1;
+  padding: 2px 4px;
+  cursor: pointer;
+}
+
+.intercity-routes-clear-btn:hover {
+  color: #0f172a;
+}
+
+.intercity-routes-toggle-btn {
+  font-size: 20px;
+  font-weight: 600;
+  color: #0f172a;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.intercity-routes-toggle-btn:hover {
+  background-color: #eff6ff;
+  border-color: #93c5fd;
+  color: #0045e6;
+}
+
+.intercity-routes-scrollbox {
+  max-height: 300px;
+  overflow-y: auto;
+  padding-right: 12px;
+}
+
+.intercity-routes-scrollbox::-webkit-scrollbar {
+  width: 7px;
+}
+
+.intercity-routes-scrollbox::-webkit-scrollbar-track {
+  background: #f1f5f9;
+  border-radius: 8px;
+}
+
+.intercity-routes-scrollbox::-webkit-scrollbar-thumb {
+  background: #94a3b8;
+  border-radius: 8px;
+}
+
+.intercity-routes-scrollbox::-webkit-scrollbar-thumb:hover {
+  background: #64748b;
+}
+
+.intercity-routes-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px 14px;
+}
+
+.intercity-route-card {
+  display: block;
+  background: #ffffff;
+  color: #1e293b;
+  text-decoration: none;
+  font-size: 13.5px;
+  font-weight: 600;
+  padding: 13px 16px;
+  border-radius: 8px;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border: 1px solid #e2e8f0;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.intercity-route-card:hover {
+  background: #eff6ff;
+  color: #0045e6;
+  border-color: #93c5fd;
+  box-shadow: 0 4px 12px -4px rgba(0, 69, 230, 0.14);
+}
+
+.intercity-route-card:focus-visible {
+  outline: 2px solid #0045e6;
+  outline-offset: 2px;
+}
+
+.intercity-routes-empty {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 28px 20px;
+  text-align: center;
+  color: #475569;
+  font-size: 14px;
+}
+
+.intercity-routes-empty-btn {
+  margin-left: 10px;
+  background: transparent;
+  border: none;
+  color: #0045e6;
+  font-weight: 700;
+  font-size: 13.5px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+@media (max-width: 1024px) {
+  .intercity-routes-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .intercity-routes-section {
+    padding: 36px 16px 44px;
+  }
+
+  .intercity-routes-title {
+    font-size: 17px;
+  }
+
+  .intercity-routes-controls {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .intercity-routes-search-wrap {
+    flex: 1;
+  }
+
+  .intercity-routes-search {
+    width: 100%;
+  }
+
+  .intercity-routes-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .intercity-routes-scrollbox {
+    max-height: 320px;
+    padding-right: 8px;
+  }
+}

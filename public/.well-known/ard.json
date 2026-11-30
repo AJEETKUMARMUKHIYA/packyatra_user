@@ -1,0 +1,58 @@
+{
+  "specVersion": "0.91",
+  "host": {
+    "displayName": "PackYatra Relocation Pvt. Ltd.",
+    "identifier": "packyatra.com"
+  },
+  "entries": [
+    {
+      "identifier": "urn:air:packyatra.com:web:quote-calculator",
+      "displayName": "PackYatra Instant Moving Quote Calculator",
+      "type": "text/html",
+      "url": "https://packyatra.com/#estimator",
+      "description": "Interactive cost estimator for within-city Bangalore and intercity household, office, and vehicle relocation.",
+      "representativeQueries": [
+        "calculate packers and movers cost in Bangalore",
+        "get instant house shifting quote on PackYatra",
+        "estimate intercity relocation cost in India"
+      ],
+      "tags": ["relocation", "packers-and-movers", "quote-calculator", "bangalore"]
+    },
+    {
+      "identifier": "urn:air:packyatra.com:web:within-city-shifting",
+      "displayName": "Within-City Household Shifting (Bangalore)",
+      "type": "text/html",
+      "url": "https://packyatra.com/within-city",
+      "description": "Same-day local house and apartment shifting across 50+ Bangalore localities with 5-layer packing and GPS tracking.",
+      "representativeQueries": [
+        "book local house shifting in Bangalore",
+        "find packers and movers near Whitefield or Koramangala"
+      ],
+      "tags": ["within-city", "bangalore", "home-shifting"]
+    },
+    {
+      "identifier": "urn:air:packyatra.com:web:relocation-booking",
+      "displayName": "PackYatra Online Relocation Booking",
+      "type": "text/html",
+      "url": "https://packyatra.com/booking",
+      "description": "Schedule residential shifting, corporate office moves, and insured car or bike transportation across India.",
+      "representativeQueries": [
+        "book household relocation with PackYatra",
+        "schedule car and bike transport from Bangalore"
+      ],
+      "tags": ["booking", "intercity", "vehicle-transport"]
+    },
+    {
+      "identifier": "urn:air:packyatra.com:docs:llms-guide",
+      "displayName": "PackYatra LLMs Service Guide",
+      "type": "text/markdown",
+      "url": "https://packyatra.com/llms.txt",
+      "description": "Concise Markdown index of PackYatra relocation services, Bangalore neighborhoods, intercity corridors, and support contacts.",
+      "representativeQueries": [
+        "list all PackYatra relocation corridors and services",
+        "find PackYatra customer support phone and office address"
+      ],
+      "tags": ["llms-txt", "documentation", "directory"]
+    }
+  ]
+}

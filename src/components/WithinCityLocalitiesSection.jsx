@@ -1,0 +1,128 @@
+import React, { useState } from "react";
+import { Link } from "react-router-dom";
+import { Search } from "lucide-react";
+import { WITHIN_CITY_LOCALITIES } from "../data/withinCityLocalities";
+import "../styles/IntercityRoutes.css";
+
+const WithinCityLocalitiesSection = ({
+  title = "Within-City Packers and Movers in Bangalore",
+  excludeSlug = null,
+}) => {
+  const [isExpanded, setIsExpanded] = useState(true);
+  const [searchQuery, setSearchQuery] = useState("");
+
+  const baseLocalities = excludeSlug
+    ? WITHIN_CITY_LOCALITIES.filter((loc) => loc.slug !== excludeSlug)
+    : WITHIN_CITY_LOCALITIES;
+
+  const trimmedQuery = searchQuery.trim().toLowerCase();
+  const localitiesToRender = trimmedQuery
+    ? baseLocalities.filter(
+        (loc) =>
+          loc.name.toLowerCase().includes(trimmedQuery) ||
+          loc.zone.toLowerCase().includes(trimmedQuery) ||
+          loc.pincode.includes(trimmedQuery)
+      )
+    : baseLocalities;
+
+  return (
+    <section
+      id="within-city-localities"
+      className="intercity-routes-section"
+      aria-label="Within-City Packers and Movers in Bangalore"
+    >
+      <div className="intercity-routes-container">
+        <div className="intercity-routes-header-row">
+          <h2 className="intercity-routes-title">
+            <button
+              type="button"
+              className="intercity-routes-header"
+              onClick={() => setIsExpanded((prev) => !prev)}
+              aria-expanded={isExpanded}
+              aria-controls="within-city-localities-list"
+            >
+              <span>{title}</span>
+              <span className="intercity-routes-count">
+                · {localitiesToRender.length} Localities
+              </span>
+            </button>
+          </h2>
+
+          <div className="intercity-routes-controls">
+            {isExpanded && (
+              <div className="intercity-routes-search-wrap">
+                <Search size={14} className="intercity-routes-search-icon" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Filter locality..."
+                  aria-label="Filter locality"
+                  className="intercity-routes-search"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    className="intercity-routes-clear-btn"
+                    onClick={() => setSearchQuery("")}
+                    aria-label="Clear locality filter"
+                  >
+                    ×
+                  </button>
+                )}
+              </div>
+            )}
+
+            <button
+              type="button"
+              className="intercity-routes-toggle-btn"
+              onClick={() => setIsExpanded((prev) => !prev)}
+              aria-expanded={isExpanded}
+              aria-controls="within-city-localities-list"
+              aria-label={
+                isExpanded ? "Collapse locality list" : "Expand locality list"
+              }
+            >
+              {isExpanded ? "−" : "+"}
+            </button>
+          </div>
+        </div>
+
+        {isExpanded && (
+          <div
+            id="within-city-localities-list"
+            className="intercity-routes-scrollbox"
+          >
+            {localitiesToRender.length === 0 ? (
+              <div className="intercity-routes-empty">
+                No within-city localities matched "{searchQuery}".
+                <button
+                  type="button"
+                  className="intercity-routes-empty-btn"
+                  onClick={() => setSearchQuery("")}
+                >
+                  Show all localities
+                </button>
+              </div>
+            ) : (
+              <div className="intercity-routes-grid">
+                {localitiesToRender.map((loc) => (
+                  <Link
+                    key={loc.slug}
+                    to={`/within-city/${loc.slug}`}
+                    className="intercity-route-card"
+                    title={loc.title}
+                  >
+                    {loc.title}
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+};
+
+export default WithinCityLocalitiesSection;
