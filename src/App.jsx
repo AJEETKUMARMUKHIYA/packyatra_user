@@ -13,6 +13,7 @@ import { lazyWithRetry } from "./utils/lazyWithRetry.js";
 import { findHyderabadRouteBySlug } from "./data/hyderabadToBangaloreRoutes.js";
 import { findPatnaRouteBySlug } from "./data/patnaToBangaloreRoutes.js";
 import { resolveCorridorOrRouteBySlug } from "./data/originToBangaloreCorridors.js";
+import { findServicePageBySlug } from "./data/servicePagesCatalog.js";
 import "./App.css";
 
 // Lazy-loaded secondary, booking, admin, and route landing pages with retry recovery
@@ -36,9 +37,22 @@ const PatnaToBangalorePage = lazyWithRetry(() => import("./pages/PatnaToBangalor
 const CorridorToBangalorePage = lazyWithRetry(() => import("./pages/CorridorToBangalorePage.jsx"));
 const UserProfile = lazyWithRetry(() => import("./components/UserProfile"));
 const HomeAdmin = lazyWithRetry(() => import("./pages/HomeAdmin.jsx"));
+const ProgrammaticSeoPage = lazyWithRetry(() => import("./pages/ProgrammaticSeoPage.jsx"));
+const SeoArchitecturePage = lazyWithRetry(() => import("./pages/SeoArchitecturePage.jsx"));
 
 const RouteSlugDispatcher = ({ onLoginStatusChange }) => {
   const { routeSlug } = useParams();
+  const normalized = (routeSlug || "").toLowerCase().trim();
+
+  if (
+    normalized.startsWith("packers-and-movers-in-") ||
+    (normalized.startsWith("bangalore-to-") && normalized.endsWith("-packers-and-movers")) ||
+    normalized.endsWith("-to-bangalore-packers-and-movers") ||
+    findServicePageBySlug(normalized)
+  ) {
+    return <ProgrammaticSeoPage />;
+  }
+
   if (
     routeSlug === "hyderabad-to-bangalore" ||
     findHyderabadRouteBySlug(routeSlug)
@@ -101,12 +115,26 @@ const MainRoutesWithBoundary = ({ onLoginStatusChange }) => {
 
           {/* Static Pages */}
           <Route path="/about" element={<About />} />
+          <Route path="/about-us" element={<About />} />
           <Route path="/contact" element={<Contact />} />
+          <Route path="/contact-us" element={<Contact />} />
           <Route path="/faq" element={<FAQ />} />
           <Route path="/terms-and-conditions" element={<TermsAndConditions />} />
           <Route path="/refund-policy" element={<RefundPolicy />} />
           <Route path="/privacy-policy" element={<PravacyPolicies />} />
           <Route path="/sitemap" element={<Sitemap />} />
+          <Route path="/seo-architecture" element={<SeoArchitecturePage />} />
+
+          {/* Dedicated Service SEO Pages */}
+          <Route path="/household-shifting" element={<ProgrammaticSeoPage forcedSlug="household-shifting" />} />
+          <Route path="/local-shifting" element={<ProgrammaticSeoPage forcedSlug="local-shifting" />} />
+          <Route path="/domestic-relocation" element={<ProgrammaticSeoPage forcedSlug="domestic-relocation" />} />
+          <Route path="/office-relocation" element={<ProgrammaticSeoPage forcedSlug="office-relocation" />} />
+          <Route path="/bike-transport" element={<ProgrammaticSeoPage forcedSlug="bike-transport" />} />
+          <Route path="/car-transport" element={<ProgrammaticSeoPage forcedSlug="car-transport" />} />
+          <Route path="/packing-and-moving" element={<ProgrammaticSeoPage forcedSlug="packing-and-moving" />} />
+          <Route path="/storage-warehouse" element={<ProgrammaticSeoPage forcedSlug="storage-warehouse" />} />
+          <Route path="/loading-and-unloading" element={<ProgrammaticSeoPage forcedSlug="loading-and-unloading" />} />
 
           {/* Within City Bangalore Hub & Locality Pages */}
           <Route

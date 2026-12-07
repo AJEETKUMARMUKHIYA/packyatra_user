@@ -103,6 +103,7 @@ export const applyPageSeo = ({
   // OpenGraph
   upsertMetaTag("property", "og:type", ogType);
   upsertMetaTag("property", "og:site_name", SITE_NAME);
+  upsertMetaTag("property", "og:locale", "en_IN");
   upsertMetaTag("property", "og:title", finalTitle);
   upsertMetaTag("property", "og:description", finalDesc);
   upsertMetaTag("property", "og:url", canonicalUrl);

@@ -121,33 +121,33 @@ const Footer = () => {
               </Link>
             </li>
             <li>
-              <Link to="/booking">
+              <Link to="/household-shifting">
                 <ArrowRight size={12} className="arrow-icon" />
                 <span>Household Shifting</span>
               </Link>
             </li>
             <li>
-              <Link to="/hyderabad-to-bangalore">
+              <Link to="/office-relocation">
                 <ArrowRight size={12} className="arrow-icon" />
-                <span>Intercity Relocation</span>
+                <span>Office Relocation</span>
               </Link>
             </li>
             <li>
-              <Link to="/mumbai-to-bangalore">
+              <Link to="/car-transport">
                 <ArrowRight size={12} className="arrow-icon" />
-                <span>Vehicle Transportation</span>
+                <span>Car Transport</span>
               </Link>
             </li>
             <li>
-              <Link to="/pune-to-bangalore">
+              <Link to="/bike-transport">
                 <ArrowRight size={12} className="arrow-icon" />
-                <span>Corporate Office Move</span>
+                <span>Bike Transport</span>
               </Link>
             </li>
             <li>
-              <Link to="/faq">
+              <Link to="/storage-warehouse">
                 <ArrowRight size={12} className="arrow-icon" />
-                <span>Packing &amp; Transit Insurance</span>
+                <span>Storage &amp; Warehousing</span>
               </Link>
             </li>
           </ul>
@@ -275,6 +275,10 @@ const Footer = () => {
           </div>
           <div className="footer-bottom-right">
             <div className="footer-legal-links">
+              <Link to="/seo-architecture">SEO Hub</Link>
+              <span className="legal-dot">•</span>
+              <Link to="/sitemap">Sitemap</Link>
+              <span className="legal-dot">•</span>
               <Link to="/terms-and-conditions">Terms</Link>
               <span className="legal-dot">•</span>
               <Link to="/refund-policy">Payments</Link>

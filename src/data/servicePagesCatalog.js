@@ -1,0 +1,150 @@
+// src/data/servicePagesCatalog.js
+// Dedicated catalog for all PackYatra service pages and long-tail service-location combinations
+
+export const SERVICE_PAGES_CATALOG = [
+  {
+    slug: "household-shifting",
+    name: "Household Shifting",
+    shortName: "Household Shifting",
+    seoTitle: "Household Shifting Services in Bangalore & Pan-India | PackYatra",
+    tagline: "End-to-end 5-layer packed apartment, villa & independent house relocation with zero damage assurance.",
+    startingPrice: 2800,
+    transitWindow: "Same-Day Local · 1–6 Days Pan-India",
+    highlights: [
+      "5-layer bubble wrap, foam sheets, corrugated rolls & waterproof stretch film",
+      "Trained carpentry crew for modular beds, wardrobes, dining tables & AC uninstallation",
+      "Dedicated closed containers, barcoded boxes & full transit insurance coverage",
+    ],
+  },
+  {
+    slug: "local-shifting",
+    name: "Local Shifting",
+    shortName: "Local Shifting",
+    seoTitle: "Local Shifting Services in Bangalore (Within 100 KM) | PackYatra",
+    tagline: "Same-day 3–5 hour intra-city relocation across 500+ Bangalore layouts, villages & satellite towns.",
+    startingPrice: 2700,
+    transitWindow: "2–6 Hours Same-Day Doorstep Delivery",
+    highlights: [
+      "Fleet options from Tata Ace & Bolero Pickup to 14ft & 17ft closed containers",
+      "Gated society elevator padding, gate-pass management & Sunday shifting support",
+      "1 RK, PG luggage, 1 BHK, 2 BHK, 3 BHK & villa local shifting packages",
+    ],
+  },
+  {
+    slug: "domestic-relocation",
+    name: "Domestic Relocation",
+    shortName: "Domestic Relocation",
+    seoTitle: "Domestic Relocation & Intercity Movers from Bangalore | PackYatra",
+    tagline: "Pan-India door-to-door domestic relocation connecting Bangalore with 550+ cities across 28 states.",
+    startingPrice: 6500,
+    transitWindow: "1–7 Days Express Line-Haul",
+    highlights: [
+      "Dedicated GPS-tracked containers & budget part-load shared truck options",
+      "IBA-compliant GST invoices accepted by MNCs & PSU banks for reimbursement",
+      "Real-time shipment tracking & dedicated move coordinator from pickup to unwrapping",
+    ],
+  },
+  {
+    slug: "office-relocation",
+    name: "Office Relocation",
+    shortName: "Office Relocation",
+    seoTitle: "Corporate & Office Relocation Services in Bangalore | PackYatra",
+    tagline: "Zero-downtime IT park, startup & enterprise office moves with anti-static server & workstation crating.",
+    startingPrice: 5500,
+    transitWindow: "Overnight & Weekend Zero-Downtime Execution",
+    highlights: [
+      "Anti-static bubble sleeves & custom wooden crates for servers, monitors & IT racks",
+      "Color-coded bay & workstation numbering for Monday-morning plug-and-play readiness",
+      "Confidential file archive sealing, modular cubicle dismantling & GST corporate billing",
+    ],
+  },
+  {
+    slug: "bike-transport",
+    name: "Bike Transport",
+    shortName: "Bike Transport",
+    seoTitle: "Bike Transport Services in Bangalore & Pan-India | PackYatra",
+    tagline: "Scratch-free two-wheeler & superbike shifting with foam-armor crating and wheel-locked carriers.",
+    startingPrice: 2200,
+    transitWindow: "1–6 Days Door-to-Door Pan-India",
+    highlights: [
+      "3-layer foam sheet, bubble wrap & corrugated guard protection over mirrors, tank & panels",
+      "Hydraulic ramp loading into dedicated two-wheeler carriers with wheel chocks",
+      "Doorstep pickup & delivery across Bangalore and 550+ Indian cities with RC/insurance docs",
+    ],
+  },
+  {
+    slug: "car-transport",
+    name: "Car Transport",
+    shortName: "Car Transport",
+    seoTitle: "Car Transport Services in Bangalore & Pan-India | PackYatra",
+    tagline: "Enclosed hydraulic car carriers for sedans, SUVs, luxury & electric vehicles with zero-kilometer transit.",
+    startingPrice: 6500,
+    transitWindow: "2–7 Days Enclosed Carrier Transit",
+    highlights: [
+      "Wheel-strap locking inside enclosed weather-sealed car carrier trailers",
+      "Pre-pickup 360-degree digital condition inspection & odometer verification",
+      "Standalone car shifting or combo household + car relocation packages",
+    ],
+  },
+  {
+    slug: "packing-and-moving",
+    name: "Packing and Moving",
+    shortName: "Packing and Moving",
+    seoTitle: "Professional Packing and Moving Services in Bangalore | PackYatra",
+    tagline: "Multi-grade 5-layer protective packing, fragile glassware crating & full-service relocation.",
+    startingPrice: 2500,
+    transitWindow: "Same-Day Packing & Scheduled Dispatch",
+    highlights: [
+      "5-ply heavy-duty cartons, wardrobe hangers, edge protectors & moisture barriers",
+      "Specialized crating for LED TVs, marble dining tops, chandeliers & pianos",
+      "Complete unpacking, furniture reassembly & debris carton removal",
+    ],
+  },
+  {
+    slug: "storage-warehouse",
+    name: "Storage and Warehousing",
+    shortName: "Storage & Warehousing",
+    seoTitle: "Storage and Warehousing Services in Bangalore | PackYatra",
+    tagline: "24/7 CCTV-monitored, pest-controlled & palletized household and commercial storage hubs.",
+    startingPrice: 2500,
+    transitWindow: "Flexible Weekly, Monthly & Annual Plans",
+    highlights: [
+      "Climate-conscious, damp-free, pest-controlled warehouses across East, South & North Bangalore",
+      "Barcoded sealed pallets with biometric entry & 24/7 CCTV surveillance",
+      "Flexible pickup, partial retrieval & on-demand redelivery anywhere in India",
+    ],
+  },
+  {
+    slug: "loading-and-unloading",
+    name: "Loading and Unloading Services",
+    shortName: "Loading & Unloading",
+    seoTitle: "Trained Loading and Unloading Services in Bangalore | PackYatra",
+    tagline: "Uniformed, background-verified rigging & heavy-lifting specialists for homes, offices & warehouses.",
+    startingPrice: 1800,
+    transitWindow: "On-Demand 2-Hour Crew Dispatch",
+    highlights: [
+      "Hydraulic tail-lifts, appliance dollies, floor runners & corner-guard protection",
+      "Safe stair-carry & hoist rigging for oversized refrigerators, safes & sofas",
+      "Trained in-house crew—zero unverified daily-wage labor",
+    ],
+  },
+];
+
+export const findServicePageBySlug = (rawSlug) => {
+  if (!rawSlug) return null;
+  const normalized = rawSlug.toLowerCase().trim();
+  const exact = SERVICE_PAGES_CATALOG.find((s) => s.slug === normalized);
+  if (exact) return { service: exact, localitySlug: null };
+
+  // Support long-tail combinations like /household-shifting-in-whitefield
+  for (const srv of SERVICE_PAGES_CATALOG) {
+    const prefix = `${srv.slug}-in-`;
+    if (normalized.startsWith(prefix)) {
+      const localitySlug = normalized.slice(prefix.length);
+      if (localitySlug) {
+        return { service: srv, localitySlug };
+      }
+    }
+  }
+  return null;
+};

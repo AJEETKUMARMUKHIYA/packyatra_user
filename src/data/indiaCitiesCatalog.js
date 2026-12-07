@@ -1,0 +1,1003 @@
+// src/data/indiaCitiesCatalog.js
+// Comprehensive Pan-India Cities Catalog (550+ Cities, State Capitals, District HQs,
+// Tier 1/2/3 Cities, Major Towns & Industrial Hubs) for bidirectional Bangalore <-> India SEO routes.
+
+export const toCitySlug = (name) =>
+  String(name || "")
+    .toLowerCase()
+    .trim()
+    .replace(/&/g, "and")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/(^-|-$)/g, "");
+
+const hashCity = (str) => {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i += 1) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return Math.abs(h);
+};
+
+// State metadata: [state, region, highwayCorridor, defaultDistKm, baseLat, baseLon, sampleWaypoints]
+const STATE_PROFILES = {
+  "Karnataka": ["South India", "NH-48 / NH-75 / NH-275 Karnataka Express Corridor", 380, 14.8, 75.7, "Tumkur, Chitradurga, Davangere, and Hubli"],
+  "Tamil Nadu": ["South India", "NH-44 & NH-48 Southern Highway Corridor", 380, 11.1, 78.6, "Hosur, Krishnagiri, Dharmapuri, and Salem"],
+  "Kerala": ["South India", "NH-544 & NH-66 Malabar Express Corridor", 540, 10.5, 76.3, "Hosur, Salem, Coimbatore, and Palakkad"],
+  "Andhra Pradesh": ["South India", "NH-44 & NH-16 Andhra Express Corridor", 520, 15.9, 79.7, "Anantapur, Kurnool, Tirupati, and Vijayawada"],
+  "Telangana": ["South India", "NH-44 Deccan Logistics Express Corridor", 620, 17.8, 79.1, "Anantapur, Kurnool, Jadcherla, and Hyderabad"],
+  "Maharashtra": ["West India", "NH-48 Pune–Mumbai Golden Quadrilateral Corridor", 980, 19.7, 75.7, "Tumkur, Hubli, Belgaum, Kolhapur, and Pune"],
+  "Goa": ["West India", "NH-48 & NH-748 Western Ghats Corridor", 570, 15.3, 74.1, "Chitradurga, Hubli, Dharwad, and Belgaum"],
+  "Gujarat": ["West India", "NH-48 Western Industrial Freight Corridor", 1480, 22.3, 72.6, "Pune, Mumbai, Surat, Vadodara, and Ahmedabad"],
+  "Rajasthan": ["North-West India", "NH-48 & NH-52 Desert Express Corridor", 1920, 26.9, 75.8, "Pune, Vadodara, Udaipur, and Jaipur"],
+  "Delhi NCR": ["North India", "NH-44 North–South Express Corridor", 2175, 28.6, 77.2, "Hyderabad, Nagpur, Jhansi, and Agra"],
+  "Haryana": ["North India", "NH-44 & KMP Expressway Corridor", 2240, 29.0, 76.8, "Hyderabad, Nagpur, Agra, and Delhi NCR"],
+  "Uttar Pradesh": ["North India", "NH-44 & NH-27 Ganga Plain Corridor", 1940, 26.8, 80.9, "Hyderabad, Nagpur, Jabalpur, and Prayagraj"],
+  "Uttarakhand": ["North India", "NH-44 & NH-334 Himalayan Foothills Corridor", 2380, 30.2, 78.2, "Nagpur, Agra, Meerut, and Haridwar"],
+  "Punjab": ["North India", "NH-44 Grand Trunk Express Corridor", 2480, 30.9, 75.8, "Nagpur, Delhi NCR, Ambala, and Ludhiana"],
+  "Chandigarh": ["North India", "NH-44 & NH-5 Tricity Express Corridor", 2420, 30.7, 76.8, "Hyderabad, Nagpur, Delhi, and Ambala"],
+  "Himachal Pradesh": ["North India", "NH-44 & NH-5 Hill Logistics Corridor", 2540, 31.1, 77.1, "Delhi, Chandigarh, Solan, and Shimla"],
+  "Jammu & Kashmir": ["North India", "NH-44 Kashmir Valley Express Corridor", 2790, 33.2, 74.9, "Nagpur, Delhi, Ambala, and Pathankot"],
+  "Ladakh": ["North India", "NH-44 & NH-3 Trans-Himalayan Corridor", 3150, 34.1, 77.5, "Delhi, Chandigarh, Manali, and Keylong"],
+  "Madhya Pradesh": ["Central India", "NH-44 & NH-46 Central India Corridor", 1420, 23.2, 77.4, "Hyderabad, Adilabad, Nagpur, and Bhopal"],
+  "Chhattisgarh": ["Central India", "NH-44 & NH-53 Deccan–Chhattisgarh Corridor", 1290, 21.2, 81.6, "Hyderabad, Nagpur, and Durg–Bhilai"],
+  "Bihar": ["East India", "NH-44 & NH-27 East–North Logistics Corridor", 2070, 25.6, 85.1, "Hyderabad, Nagpur, Jabalpur, and Varanasi"],
+  "Jharkhand": ["East India", "NH-16 & NH-18 Mineral Belt Corridor", 1760, 23.3, 85.3, "Vijayawada, Bhubaneswar, Sambalpur, and Rourkela"],
+  "Odisha": ["East India", "NH-16 East Coast Golden Quadrilateral", 1420, 20.3, 85.8, "Tirupati, Vijayawada, Visakhapatnam, and Berhampur"],
+  "West Bengal": ["East India", "NH-16 East Coast Express Corridor", 1870, 22.6, 88.3, "Chennai, Visakhapatnam, Bhubaneswar, and Kharagpur"],
+  "Assam": ["North-East India", "NH-16 & NH-27 Brahmaputra Valley Corridor", 2890, 26.1, 91.7, "Bhubaneswar, Kolkata, Siliguri, and Bongaigaon"],
+  "Sikkim": ["North-East India", "NH-16 & NH-10 Eastern Himalayan Corridor", 2460, 27.3, 88.6, "Bhubaneswar, Kolkata, Malda, and Siliguri"],
+  "Meghalaya": ["North-East India", "NH-16 & NH-6 Khasi Hills Corridor", 2980, 25.5, 91.9, "Kolkata, Siliguri, and Guwahati"],
+  "Tripura": ["North-East India", "NH-16 & NH-8 Barak–Agartala Corridor", 3290, 23.8, 91.3, "Kolkata, Guwahati, and Silchar"],
+  "Manipur": ["North-East India", "NH-27 & NH-2 Imphal Valley Corridor", 3360, 24.8, 93.9, "Kolkata, Guwahati, and Dimapur"],
+  "Nagaland": ["North-East India", "NH-27 & NH-29 Naga Hills Corridor", 3240, 25.7, 93.9, "Kolkata, Guwahati, and Dimapur"],
+  "Mizoram": ["North-East India", "NH-27 & NH-306 Lushai Hills Corridor", 3380, 23.7, 92.7, "Kolkata, Guwahati, and Silchar"],
+  "Arunachal Pradesh": ["North-East India", "NH-27 & NH-415 Frontier Corridor", 3260, 27.1, 93.6, "Kolkata, Guwahati, and Tezpur"],
+  "Puducherry": ["South India", "NH-48 & NH-32 Coromandel Corridor", 315, 11.9, 79.8, "Hosur, Krishnagiri, Tiruvannamalai, and Tindivanam"],
+  "Dadra & Nagar Haveli and Daman & Diu": ["West India", "NH-48 Coastal Gujarat Industrial Corridor", 1160, 20.4, 72.8, "Pune, Mumbai, Thane, and Vapi"],
+  "Andaman & Nicobar": ["Island Territory", "Chennai Port Sea-Air Multimodal Container Corridor", 1720, 11.6, 92.7, "Hosur, Chennai Port, and Port Blair"],
+  "Lakshadweep": ["Island Territory", "Kochi Port Sea-Container Logistics Corridor", 920, 10.6, 72.6, "Salem, Coimbatore, Kochi Port, and Agatti"],
+};
+
+// State-grouped catalog of 550+ Indian Cities: [cityName, category, tier, pincode, distOverrideKm]
+const CITIES_BY_STATE = {
+  "Delhi NCR": [
+    ["Delhi", "State Capital", "Tier 1", "110001", 2175],
+    ["New Delhi", "National Capital", "Tier 1", "110001", 2170],
+    ["Dwarka Delhi", "District HQ", "Tier 1", "110075", 2162],
+    ["Rohini Delhi", "District HQ", "Tier 1", "110085", 2190],
+    ["South Delhi", "District HQ", "Tier 1", "110017", 2168],
+    ["East Delhi", "District HQ", "Tier 1", "110092", 2182],
+    ["North Delhi", "District HQ", "Tier 1", "110007", 2184],
+    ["West Delhi", "District HQ", "Tier 1", "110018", 2176],
+    ["Shahdara", "District HQ", "Tier 1", "110032", 2185],
+    ["Janakpuri", "Major Town", "Tier 1", "110058", 2170],
+    ["Pitampura", "Major Town", "Tier 1", "110034", 2186],
+    ["Karol Bagh", "Major Town", "Tier 1", "110005", 2176],
+  ],
+  "Maharashtra": [
+    ["Mumbai", "State Capital", "Tier 1", "400001", 984],
+    ["Pune", "Tier 1 City", "Tier 1", "411001", 842],
+    ["Nagpur", "District HQ", "Tier 2", "440001", 1080],
+    ["Thane", "District HQ", "Tier 1", "400601", 992],
+    ["Navi Mumbai", "Industrial Hub", "Tier 1", "400703", 965],
+    ["Pimpri-Chinchwad", "Industrial Hub", "Tier 1", "411018", 856],
+    ["Nashik", "District HQ", "Tier 2", "422001", 1045],
+    ["Aurangabad", "District HQ", "Tier 2", "431001", 955],
+    ["Solapur", "District HQ", "Tier 2", "413001", 625],
+    ["Kolhapur", "District HQ", "Tier 2", "416001", 615],
+    ["Amravati", "District HQ", "Tier 2", "444601", 1020],
+    ["Sangli", "District HQ", "Tier 2", "416416", 625],
+    ["Satara", "District HQ", "Tier 2", "415001", 735],
+    ["Jalgaon", "District HQ", "Tier 2", "425001", 1125],
+    ["Akola", "District HQ", "Tier 2", "444001", 1030],
+    ["Latur", "District HQ", "Tier 2", "413512", 715],
+    ["Ahmednagar", "District HQ", "Tier 2", "414001", 895],
+    ["Dhule", "District HQ", "Tier 3", "424001", 1150],
+    ["Nanded", "District HQ", "Tier 2", "431601", 760],
+    ["Chandrapur", "Industrial Hub", "Tier 3", "442401", 930],
+    ["Parbhani", "District HQ", "Tier 3", "431401", 820],
+    ["Ratnagiri", "District HQ", "Tier 3", "415612", 760],
+    ["Panvel", "Major Town", "Tier 2", "410206", 945],
+    ["Kalyan", "Major Town", "Tier 2", "421301", 995],
+    ["Vasai-Virar", "Major Town", "Tier 2", "401202", 1025],
+    ["Wardha", "District HQ", "Tier 3", "442001", 1015],
+    ["Yavatmal", "District HQ", "Tier 3", "445001", 985],
+    ["Beed", "District HQ", "Tier 3", "431122", 830],
+    ["Osmanabad", "District HQ", "Tier 3", "413501", 695],
+    ["Jalna", "District HQ", "Tier 3", "431203", 925],
+    ["Palghar", "District HQ", "Tier 3", "401404", 1060],
+    ["Sindhudurg", "District HQ", "Tier 3", "416812", 640],
+    ["Raigad", "District HQ", "Tier 3", "402201", 920],
+    ["Bhandara", "District HQ", "Tier 3", "441904", 1120],
+    ["Gondia", "District HQ", "Tier 3", "441601", 1185],
+    ["Buldhana", "District HQ", "Tier 3", "443001", 1020],
+    ["Washim", "District HQ", "Tier 3", "444505", 940],
+    ["Hingoli", "District HQ", "Tier 3", "431513", 860],
+    ["Nandurbar", "District HQ", "Tier 3", "425412", 1210],
+    ["Gadchiroli", "District HQ", "Tier 3", "442605", 1035],
+    ["Boisar", "Industrial Hub", "Tier 3", "401501", 1075],
+    ["Chakan", "Industrial Hub", "Tier 3", "410501", 870],
+    ["Ranjangaon", "Industrial Hub", "Tier 3", "412209", 865],
+    ["Baramati", "Industrial Hub", "Tier 3", "413102", 775],
+    ["Ichalkaranji", "Industrial Hub", "Tier 3", "416115", 605],
+    ["Karad", "Major Town", "Tier 3", "415110", 685],
+    ["Lonavala", "Major Town", "Tier 3", "410401", 905],
+  ],
+  "Telangana": [
+    ["Hyderabad", "State Capital", "Tier 1", "500001", 575],
+    ["Secunderabad", "Tier 1 City", "Tier 1", "500003", 585],
+    ["Warangal", "District HQ", "Tier 2", "506002", 720],
+    ["Nizamabad", "District HQ", "Tier 2", "503001", 755],
+    ["Karimnagar", "District HQ", "Tier 2", "505001", 740],
+    ["Khammam", "District HQ", "Tier 2", "507001", 765],
+    ["Ramagundam", "Industrial Hub", "Tier 3", "505208", 815],
+    ["Mahbubnagar", "District HQ", "Tier 3", "509001", 480],
+    ["Nalgonda", "District HQ", "Tier 3", "508001", 625],
+    ["Adilabad", "District HQ", "Tier 3", "504001", 885],
+    ["Suryapet", "District HQ", "Tier 3", "508213", 680],
+    ["Siddipet", "District HQ", "Tier 3", "502103", 680],
+    ["Miryalaguda", "Major Town", "Tier 3", "508207", 635],
+    ["Mancherial", "District HQ", "Tier 3", "504208", 835],
+    ["Sangareddy", "District HQ", "Tier 3", "502001", 615],
+    ["Patancheru", "Industrial Hub", "Tier 2", "502319", 605],
+    ["Medak", "District HQ", "Tier 3", "502110", 675],
+    ["Kamareddy", "District HQ", "Tier 3", "503111", 700],
+    ["Jagtial", "District HQ", "Tier 3", "505327", 775],
+    ["Nirmal", "District HQ", "Tier 3", "504106", 815],
+    ["Kothagudem", "Industrial Hub", "Tier 3", "507101", 825],
+    ["Vikarabad", "District HQ", "Tier 3", "501101", 565],
+    ["Wanaparthy", "District HQ", "Tier 3", "509103", 435],
+    ["Gadwal", "District HQ", "Tier 3", "509125", 395],
+  ],
+  "Andhra Pradesh": [
+    ["Visakhapatnam", "Tier 1 City", "Tier 1", "530001", 1010],
+    ["Vijayawada", "Tier 2 City", "Tier 2", "520001", 660],
+    ["Amaravati", "State Capital", "Tier 2", "522237", 650],
+    ["Guntur", "District HQ", "Tier 2", "522002", 635],
+    ["Tirupati", "District HQ", "Tier 2", "517501", 250],
+    ["Nellore", "District HQ", "Tier 2", "524001", 385],
+    ["Kurnool", "District HQ", "Tier 2", "518001", 360],
+    ["Rajahmundry", "Tier 2 City", "Tier 2", "533101", 815],
+    ["Kakinada", "District HQ", "Tier 2", "533001", 875],
+    ["Anantapur", "District HQ", "Tier 2", "515001", 215],
+    ["Kadapa", "District HQ", "Tier 2", "516001", 255],
+    ["Ongole", "District HQ", "Tier 3", "523001", 510],
+    ["Eluru", "District HQ", "Tier 3", "534001", 720],
+    ["Vizianagaram", "District HQ", "Tier 3", "535001", 1055],
+    ["Srikakulam", "District HQ", "Tier 3", "532001", 1115],
+    ["Chittoor", "District HQ", "Tier 3", "517001", 185],
+    ["Hindupur", "Major Town", "Tier 3", "515201", 105],
+    ["Machilipatnam", "District HQ", "Tier 3", "521001", 725],
+    ["Nandyal", "District HQ", "Tier 3", "518501", 395],
+    ["Tenali", "Major Town", "Tier 3", "522201", 650],
+    ["Proddatur", "Major Town", "Tier 3", "516360", 295],
+    ["Adoni", "Major Town", "Tier 3", "518301", 345],
+    ["Bhimavaram", "District HQ", "Tier 3", "534201", 765],
+    ["Madanapalle", "District HQ", "Tier 3", "517325", 135],
+    ["Sri City", "Industrial Hub", "Tier 3", "517646", 295],
+    ["Tadipatri", "Industrial Hub", "Tier 3", "515411", 265],
+    ["Dharmavaram", "Major Town", "Tier 3", "515671", 180],
+    ["Guntakal", "Major Town", "Tier 3", "515801", 285],
+    ["Narasaraopet", "District HQ", "Tier 3", "522601", 590],
+    ["Amalapuram", "District HQ", "Tier 3", "533201", 830],
+    ["Puttaparthi", "District HQ", "Tier 3", "515134", 155],
+  ],
+  "Tamil Nadu": [
+    ["Chennai", "State Capital", "Tier 1", "600001", 346],
+    ["Coimbatore", "Tier 1 City", "Tier 1", "641001", 365],
+    ["Madurai", "District HQ", "Tier 2", "625001", 435],
+    ["Trichy", "District HQ", "Tier 2", "620001", 340],
+    ["Salem", "District HQ", "Tier 2", "636001", 205],
+    ["Tirupur", "Industrial Hub", "Tier 2", "641601", 320],
+    ["Erode", "District HQ", "Tier 2", "638001", 265],
+    ["Vellore", "District HQ", "Tier 2", "632001", 215],
+    ["Thoothukudi", "District HQ", "Tier 2", "628001", 575],
+    ["Tirunelveli", "District HQ", "Tier 2", "627001", 590],
+    ["Thanjavur", "District HQ", "Tier 2", "613001", 395],
+    ["Dindigul", "District HQ", "Tier 3", "624001", 385],
+    ["Nagercoil", "District HQ", "Tier 3", "629001", 660],
+    ["Hosur", "Industrial Hub", "Tier 2", "635109", 42],
+    ["Krishnagiri", "District HQ", "Tier 3", "635001", 92],
+    ["Dharmapuri", "District HQ", "Tier 3", "636701", 138],
+    ["Karur", "District HQ", "Tier 3", "639001", 325],
+    ["Namakkal", "District HQ", "Tier 3", "637001", 255],
+    ["Pollachi", "Major Town", "Tier 3", "642001", 405],
+    ["Kanchipuram", "District HQ", "Tier 3", "631501", 285],
+    ["Sriperumbudur", "Industrial Hub", "Tier 3", "602105", 310],
+    ["Oragadam", "Industrial Hub", "Tier 3", "602105", 325],
+    ["Ranipet", "Industrial Hub", "Tier 3", "632401", 240],
+    ["Cuddalore", "District HQ", "Tier 3", "607001", 355],
+    ["Kumbakonam", "Major Town", "Tier 3", "612001", 415],
+    ["Tiruvannamalai", "District HQ", "Tier 3", "606601", 245],
+    ["Villupuram", "District HQ", "Tier 3", "605602", 310],
+    ["Sivakasi", "Industrial Hub", "Tier 3", "626123", 505],
+    ["Virudhunagar", "District HQ", "Tier 3", "626001", 480],
+    ["Ooty", "District HQ", "Tier 3", "643001", 275],
+    ["Kodaikanal", "Major Town", "Tier 3", "624101", 460],
+    ["Karaikudi", "Major Town", "Tier 3", "630001", 425],
+    ["Pudukkottai", "District HQ", "Tier 3", "622001", 395],
+    ["Nagapattinam", "District HQ", "Tier 3", "611001", 470],
+    ["Theni", "District HQ", "Tier 3", "625531", 470],
+    ["Ramanathapuram", "District HQ", "Tier 3", "623501", 545],
+    ["Tenkasi", "District HQ", "Tier 3", "627811", 595],
+    ["Tiruvallur", "District HQ", "Tier 3", "602001", 315],
+    ["Chengalpattu", "District HQ", "Tier 3", "603001", 335],
+    ["Avadi", "Major Town", "Tier 2", "600054", 335],
+    ["Tambaram", "Major Town", "Tier 2", "600045", 345],
+  ],
+  "Kerala": [
+    ["Kochi", "Tier 1 City", "Tier 1", "682001", 548],
+    ["Trivandrum", "State Capital", "Tier 2", "695001", 730],
+    ["Calicut", "District HQ", "Tier 2", "673001", 355],
+    ["Thrissur", "District HQ", "Tier 2", "680001", 475],
+    ["Kollam", "District HQ", "Tier 2", "691001", 675],
+    ["Palakkad", "District HQ", "Tier 2", "678001", 415],
+    ["Kannur", "District HQ", "Tier 2", "670001", 315],
+    ["Kottayam", "District HQ", "Tier 2", "686001", 580],
+    ["Alappuzha", "District HQ", "Tier 3", "688001", 605],
+    ["Malappuram", "District HQ", "Tier 3", "676505", 395],
+    ["Kasaragod", "District HQ", "Tier 3", "671121", 385],
+    ["Pathanamthitta", "District HQ", "Tier 3", "689645", 635],
+    ["Idukki", "District HQ", "Tier 3", "685603", 575],
+    ["Wayanad", "District HQ", "Tier 3", "673121", 280],
+    ["Ernakulam", "District HQ", "Tier 1", "682011", 545],
+    ["Thalassery", "Major Town", "Tier 3", "670101", 330],
+    ["Tirur", "Major Town", "Tier 3", "676101", 415],
+    ["Guruvayur", "Major Town", "Tier 3", "680101", 495],
+    ["Munnar", "Major Town", "Tier 3", "685612", 475],
+    ["Kakkanad", "Industrial Hub", "Tier 2", "682030", 540],
+  ],
+  "Karnataka": [
+    ["Mysore", "Tier 2 City", "Tier 2", "570001", 145],
+    ["Mangalore", "District HQ", "Tier 2", "575001", 352],
+    ["Hubli", "Tier 2 City", "Tier 2", "580020", 410],
+    ["Dharwad", "District HQ", "Tier 2", "580001", 430],
+    ["Belgaum", "District HQ", "Tier 2", "590001", 505],
+    ["Gulbarga", "District HQ", "Tier 2", "585101", 575],
+    ["Davangere", "District HQ", "Tier 2", "577001", 265],
+    ["Bellary", "District HQ", "Tier 2", "583101", 310],
+    ["Shimoga", "District HQ", "Tier 2", "577201", 305],
+    ["Tumkur", "District HQ", "Tier 2", "572101", 70],
+    ["Udupi", "District HQ", "Tier 2", "576101", 405],
+    ["Manipal", "Major Town", "Tier 2", "576104", 408],
+    ["Bijapur", "District HQ", "Tier 3", "586101", 530],
+    ["Raichur", "District HQ", "Tier 3", "584101", 425],
+    ["Bidar", "District HQ", "Tier 3", "585401", 685],
+    ["Hassan", "District HQ", "Tier 3", "573201", 185],
+    ["Chitradurga", "District HQ", "Tier 3", "577501", 202],
+    ["Mandya", "District HQ", "Tier 3", "571401", 98],
+    ["Chikmagalur", "District HQ", "Tier 3", "577101", 245],
+    ["Kolar", "District HQ", "Tier 3", "563101", 67],
+    ["Chikkaballapur", "District HQ", "Tier 3", "562101", 58],
+    ["Ramanagara", "District HQ", "Tier 3", "562159", 47],
+    ["Karwar", "District HQ", "Tier 3", "581301", 520],
+    ["Sirsi", "Major Town", "Tier 3", "581401", 415],
+    ["Gadag", "District HQ", "Tier 3", "582101", 420],
+    ["Haveri", "District HQ", "Tier 3", "581110", 335],
+    ["Bagalkot", "District HQ", "Tier 3", "587101", 480],
+    ["Koppal", "District HQ", "Tier 3", "583231", 375],
+    ["Yadgir", "District HQ", "Tier 3", "585201", 505],
+    ["Chamarajanagar", "District HQ", "Tier 3", "571313", 178],
+    ["Madikeri", "District HQ", "Tier 3", "571201", 265],
+    ["Hospet", "Industrial Hub", "Tier 3", "583201", 335],
+    ["Bhadravati", "Industrial Hub", "Tier 3", "577301", 285],
+    ["Gokak", "Major Town", "Tier 3", "591307", 545],
+    ["Ranebennur", "Major Town", "Tier 3", "581115", 300],
+  ],
+  "Gujarat": [
+    ["Ahmedabad", "Tier 1 City", "Tier 1", "380001", 1490],
+    ["Surat", "Tier 1 City", "Tier 1", "395001", 1260],
+    ["Vadodara", "District HQ", "Tier 2", "390001", 1380],
+    ["Rajkot", "District HQ", "Tier 2", "360001", 1645],
+    ["Gandhinagar", "State Capital", "Tier 2", "382010", 1515],
+    ["Bhavnagar", "District HQ", "Tier 2", "364001", 1595],
+    ["Jamnagar", "Industrial Hub", "Tier 2", "361001", 1735],
+    ["Junagadh", "District HQ", "Tier 3", "362001", 1740],
+    ["Anand", "District HQ", "Tier 3", "388001", 1420],
+    ["Bharuch", "Industrial Hub", "Tier 3", "392001", 1315],
+    ["Vapi", "Industrial Hub", "Tier 3", "396191", 1165],
+    ["Ankleshwar", "Industrial Hub", "Tier 3", "393001", 1305],
+    ["Navsari", "District HQ", "Tier 3", "396445", 1230],
+    ["Valsad", "District HQ", "Tier 3", "396001", 1190],
+    ["Mehsana", "District HQ", "Tier 3", "384001", 1565],
+    ["Morbi", "Industrial Hub", "Tier 3", "363641", 1685],
+    ["Gandhidham", "Industrial Hub", "Tier 3", "370201", 1790],
+    ["Bhuj", "District HQ", "Tier 3", "370001", 1845],
+    ["Mundra", "Industrial Hub", "Tier 3", "370421", 1820],
+    ["Nadiad", "District HQ", "Tier 3", "387001", 1435],
+    ["Surendranagar", "District HQ", "Tier 3", "363001", 1585],
+    ["Porbandar", "District HQ", "Tier 3", "360575", 1830],
+    ["Palanpur", "District HQ", "Tier 3", "385001", 1635],
+    ["Godhra", "District HQ", "Tier 3", "389001", 1445],
+    ["Dahod", "District HQ", "Tier 3", "389151", 1485],
+    ["Sanand", "Industrial Hub", "Tier 3", "382110", 1510],
+    ["Hazira", "Industrial Hub", "Tier 3", "394270", 1280],
+    ["Dahej", "Industrial Hub", "Tier 3", "392130", 1355],
+  ],
+  "Rajasthan": [
+    ["Jaipur", "State Capital", "Tier 1", "302001", 1920],
+    ["Jodhpur", "District HQ", "Tier 2", "342001", 1965],
+    ["Udaipur", "District HQ", "Tier 2", "313001", 1685],
+    ["Kota", "District HQ", "Tier 2", "324001", 1705],
+    ["Ajmer", "District HQ", "Tier 2", "305001", 1885],
+    ["Bikaner", "District HQ", "Tier 2", "334001", 2155],
+    ["Alwar", "District HQ", "Tier 2", "301001", 2045],
+    ["Bhilwara", "Industrial Hub", "Tier 3", "311001", 1765],
+    ["Sikar", "District HQ", "Tier 3", "332001", 2030],
+    ["Sri Ganganagar", "District HQ", "Tier 3", "335001", 2385],
+    ["Bhiwadi", "Industrial Hub", "Tier 3", "301019", 2110],
+    ["Neemrana", "Industrial Hub", "Tier 3", "301705", 2060],
+    ["Bharatpur", "District HQ", "Tier 3", "321001", 1995],
+    ["Pali", "District HQ", "Tier 3", "306401", 1900],
+    ["Chittorgarh", "District HQ", "Tier 3", "312001", 1725],
+    ["Barmer", "District HQ", "Tier 3", "344001", 2020],
+    ["Jaisalmer", "District HQ", "Tier 3", "345001", 2195],
+    ["Jhunjhunu", "District HQ", "Tier 3", "333001", 2095],
+    ["Nagaur", "District HQ", "Tier 3", "341001", 2045],
+    ["Tonk", "District HQ", "Tier 3", "304001", 1845],
+    ["Bundi", "District HQ", "Tier 3", "323001", 1740],
+    ["Jhalawar", "District HQ", "Tier 3", "326001", 1625],
+    ["Mount Abu", "Major Town", "Tier 3", "307501", 1755],
+    ["Kishangarh", "Industrial Hub", "Tier 3", "305801", 1910],
+  ],
+  "Uttar Pradesh": [
+    ["Lucknow", "State Capital", "Tier 1", "226001", 1960],
+    ["Noida", "Tier 1 City", "Tier 1", "201301", 2170],
+    ["Greater Noida", "Industrial Hub", "Tier 1", "201310", 2160],
+    ["Ghaziabad", "Tier 1 City", "Tier 1", "201001", 2180],
+    ["Kanpur", "Tier 1 City", "Tier 1", "208001", 1880],
+    ["Agra", "District HQ", "Tier 2", "282001", 1970],
+    ["Varanasi", "District HQ", "Tier 2", "221001", 1895],
+    ["Allahabad", "District HQ", "Tier 2", "211001", 1790],
+    ["Prayagraj", "District HQ", "Tier 2", "211001", 1790],
+    ["Meerut", "District HQ", "Tier 2", "250001", 2235],
+    ["Bareilly", "District HQ", "Tier 2", "243001", 2165],
+    ["Aligarh", "District HQ", "Tier 2", "202001", 2060],
+    ["Moradabad", "Industrial Hub", "Tier 2", "244001", 2215],
+    ["Gorakhpur", "District HQ", "Tier 2", "273001", 2095],
+    ["Saharanpur", "District HQ", "Tier 2", "247001", 2340],
+    ["Jhansi", "District HQ", "Tier 2", "284001", 1745],
+    ["Muzaffarnagar", "District HQ", "Tier 3", "251001", 2285],
+    ["Mathura", "District HQ", "Tier 3", "281001", 2025],
+    ["Ayodhya", "District HQ", "Tier 3", "224001", 1995],
+    ["Firozabad", "Industrial Hub", "Tier 3", "283203", 1985],
+    ["Shahjahanpur", "District HQ", "Tier 3", "242001", 2115],
+    ["Rampur", "District HQ", "Tier 3", "244901", 2205],
+    ["Mirzapur", "District HQ", "Tier 3", "231001", 1835],
+    ["Sitapur", "District HQ", "Tier 3", "261001", 2045],
+    ["Unnao", "Industrial Hub", "Tier 3", "209801", 1900],
+    ["Etawah", "District HQ", "Tier 3", "206001", 1945],
+    ["Basti", "District HQ", "Tier 3", "272001", 2045],
+    ["Gonda", "District HQ", "Tier 3", "271001", 2040],
+    ["Sultanpur", "District HQ", "Tier 3", "228001", 1925],
+    ["Jaunpur", "District HQ", "Tier 3", "222001", 1885],
+    ["Azamgarh", "District HQ", "Tier 3", "276001", 1965],
+    ["Ballia", "District HQ", "Tier 3", "277001", 1995],
+    ["Mau", "District HQ", "Tier 3", "275101", 1975],
+    ["Deoria", "District HQ", "Tier 3", "274001", 2075],
+    ["Banda", "District HQ", "Tier 3", "210001", 1755],
+    ["Raebareli", "District HQ", "Tier 3", "229001", 1885],
+    ["Barabanki", "District HQ", "Tier 3", "225001", 1985],
+    ["Bulandshahr", "District HQ", "Tier 3", "203001", 2135],
+    ["Hapur", "District HQ", "Tier 3", "245101", 2195],
+    ["Bahraich", "District HQ", "Tier 3", "271801", 2085],
+    ["Lakhimpur Kheri", "District HQ", "Tier 3", "262701", 2095],
+    ["Pilibhit", "District HQ", "Tier 3", "262001", 2185],
+    ["Bijnor", "District HQ", "Tier 3", "246701", 2295],
+    ["Sonbhadra", "Industrial Hub", "Tier 3", "231216", 1795],
+    ["Modinagar", "Industrial Hub", "Tier 3", "201204", 2210],
+  ],
+  "Haryana": [
+    ["Gurgaon", "Tier 1 City", "Tier 1", "122001", 2150],
+    ["Gurugram", "Tier 1 City", "Tier 1", "122001", 2150],
+    ["Faridabad", "Industrial Hub", "Tier 1", "121001", 2140],
+    ["Panipat", "Industrial Hub", "Tier 2", "132103", 2265],
+    ["Ambala", "District HQ", "Tier 2", "134003", 2375],
+    ["Karnal", "District HQ", "Tier 2", "132001", 2295],
+    ["Hisar", "District HQ", "Tier 2", "125001", 2295],
+    ["Rohtak", "District HQ", "Tier 2", "124001", 2235],
+    ["Sonipat", "Industrial Hub", "Tier 2", "131001", 2220],
+    ["Panchkula", "District HQ", "Tier 2", "134109", 2415],
+    ["Yamunanagar", "Industrial Hub", "Tier 3", "135001", 2365],
+    ["Bhiwani", "District HQ", "Tier 3", "127021", 2245],
+    ["Sirsa", "District HQ", "Tier 3", "125055", 2385],
+    ["Rewari", "Industrial Hub", "Tier 3", "123401", 2135],
+    ["Manesar", "Industrial Hub", "Tier 2", "122051", 2130],
+    ["Kurukshetra", "District HQ", "Tier 3", "136118", 2335],
+    ["Kaithal", "District HQ", "Tier 3", "136027", 2345],
+    ["Jind", "District HQ", "Tier 3", "126102", 2295],
+    ["Bahadurgarh", "Industrial Hub", "Tier 3", "124507", 2195],
+    ["Palwal", "District HQ", "Tier 3", "121102", 2110],
+  ],
+  "Punjab": [
+    ["Chandigarh", "State Capital", "Tier 1", "160001", 2420],
+    ["Ludhiana", "Industrial Hub", "Tier 2", "141001", 2480],
+    ["Amritsar", "District HQ", "Tier 2", "143001", 2620],
+    ["Jalandhar", "District HQ", "Tier 2", "144001", 2540],
+    ["Patiala", "District HQ", "Tier 2", "147001", 2415],
+    ["Bathinda", "District HQ", "Tier 2", "151001", 2450],
+    ["Mohali", "IT Corridor", "Tier 2", "160055", 2415],
+    ["Zirakpur", "Major Town", "Tier 2", "140603", 2405],
+    ["Pathankot", "District HQ", "Tier 3", "145001", 2655],
+    ["Hoshiarpur", "District HQ", "Tier 3", "146001", 2565],
+    ["Moga", "District HQ", "Tier 3", "142001", 2515],
+    ["Batala", "Major Town", "Tier 3", "143505", 2625],
+    ["Phagwara", "Industrial Hub", "Tier 3", "144401", 2520],
+    ["Ferozepur", "District HQ", "Tier 3", "152002", 2565],
+    ["Sangrur", "District HQ", "Tier 3", "148001", 2415],
+    ["Barnala", "District HQ", "Tier 3", "148101", 2435],
+    ["Kapurthala", "District HQ", "Tier 3", "144601", 2555],
+    ["Rupnagar", "District HQ", "Tier 3", "140001", 2465],
+    ["Rajpura", "Industrial Hub", "Tier 3", "140401", 2395],
+  ],
+  "Uttarakhand": [
+    ["Dehradun", "State Capital", "Tier 2", "248001", 2410],
+    ["Haridwar", "Industrial Hub", "Tier 2", "249401", 2365],
+    ["Roorkee", "Industrial Hub", "Tier 3", "247667", 2335],
+    ["Haldwani", "Major Town", "Tier 3", "263139", 2295],
+    ["Rudrapur", "Industrial Hub", "Tier 3", "263153", 2255],
+    ["Kashipur", "Industrial Hub", "Tier 3", "244713", 2265],
+    ["Rishikesh", "Major Town", "Tier 3", "249201", 2395],
+    ["Nainital", "District HQ", "Tier 3", "263001", 2325],
+    ["Almora", "District HQ", "Tier 3", "263601", 2365],
+    ["Pithoragarh", "District HQ", "Tier 3", "262501", 2450],
+    ["Kotdwar", "Major Town", "Tier 3", "246149", 2350],
+  ],
+  "Himachal Pradesh": [
+    ["Shimla", "State Capital", "Tier 2", "171001", 2530],
+    ["Baddi", "Industrial Hub", "Tier 3", "173205", 2455],
+    ["Solan", "District HQ", "Tier 3", "173212", 2485],
+    ["Dharamshala", "District HQ", "Tier 3", "176215", 2655],
+    ["Mandi", "District HQ", "Tier 3", "175001", 2595],
+    ["Kangra", "District HQ", "Tier 3", "176001", 2645],
+    ["Hamirpur HP", "District HQ", "Tier 3", "177001", 2610],
+    ["Una", "District HQ", "Tier 3", "174303", 2565],
+    ["Kullu", "District HQ", "Tier 3", "175101", 2665],
+    ["Manali", "Major Town", "Tier 3", "175131", 2705],
+    ["Bilaspur HP", "District HQ", "Tier 3", "174001", 2555],
+    ["Nahan", "District HQ", "Tier 3", "173001", 2435],
+    ["Palampur", "Major Town", "Tier 3", "176061", 2645],
+  ],
+  "Jammu & Kashmir": [
+    ["Jammu", "Winter Capital", "Tier 2", "180001", 2760],
+    ["Srinagar", "State Capital", "Tier 2", "190001", 2995],
+    ["Udhampur", "District HQ", "Tier 3", "182101", 2820],
+    ["Anantnag", "District HQ", "Tier 3", "192101", 2945],
+    ["Baramulla", "District HQ", "Tier 3", "193101", 3045],
+    ["Kathua", "District HQ", "Tier 3", "184101", 2685],
+    ["Katra", "Major Town", "Tier 3", "182301", 2810],
+    ["Samba", "Industrial Hub", "Tier 3", "184121", 2720],
+  ],
+  "Madhya Pradesh": [
+    ["Indore", "Tier 1 City", "Tier 1", "452001", 1400],
+    ["Bhopal", "State Capital", "Tier 2", "462001", 1440],
+    ["Jabalpur", "District HQ", "Tier 2", "482001", 1410],
+    ["Gwalior", "District HQ", "Tier 2", "474001", 1845],
+    ["Ujjain", "District HQ", "Tier 2", "456001", 1455],
+    ["Sagar", "District HQ", "Tier 3", "470001", 1560],
+    ["Dewas", "Industrial Hub", "Tier 3", "455001", 1435],
+    ["Satna", "District HQ", "Tier 3", "485001", 1605],
+    ["Ratlam", "District HQ", "Tier 3", "457001", 1465],
+    ["Rewa", "District HQ", "Tier 3", "486001", 1635],
+    ["Katni", "Industrial Hub", "Tier 3", "483501", 1495],
+    ["Singrauli", "Industrial Hub", "Tier 3", "486889", 1745],
+    ["Chhindwara", "District HQ", "Tier 3", "480001", 1210],
+    ["Khandwa", "District HQ", "Tier 3", "450001", 1265],
+    ["Burhanpur", "District HQ", "Tier 3", "450331", 1195],
+    ["Morena", "District HQ", "Tier 3", "476001", 1885],
+    ["Bhind", "District HQ", "Tier 3", "477001", 1910],
+    ["Guna", "District HQ", "Tier 3", "473001", 1650],
+    ["Shivpuri", "District HQ", "Tier 3", "473551", 1735],
+    ["Vidisha", "District HQ", "Tier 3", "464001", 1495],
+    ["Hoshangabad", "District HQ", "Tier 3", "461001", 1365],
+    ["Itarsi", "Major Town", "Tier 3", "461111", 1345],
+    ["Neemuch", "District HQ", "Tier 3", "458441", 1595],
+    ["Mandsaur", "District HQ", "Tier 3", "458001", 1545],
+    ["Pithampur", "Industrial Hub", "Tier 3", "454775", 1385],
+    ["Mandideep", "Industrial Hub", "Tier 3", "462046", 1415],
+    ["Betul", "District HQ", "Tier 3", "460001", 1255],
+    ["Damoh", "District HQ", "Tier 3", "470661", 1515],
+    ["Seoni", "District HQ", "Tier 3", "480661", 1215],
+  ],
+  "Chhattisgarh": [
+    ["Raipur", "State Capital", "Tier 2", "492001", 1260],
+    ["Bhilai", "Industrial Hub", "Tier 2", "490001", 1245],
+    ["Bilaspur", "District HQ", "Tier 2", "495001", 1380],
+    ["Korba", "Industrial Hub", "Tier 3", "495677", 1465],
+    ["Durg", "District HQ", "Tier 2", "491001", 1235],
+    ["Rajnandgaon", "District HQ", "Tier 3", "491441", 1205],
+    ["Raigarh", "Industrial Hub", "Tier 3", "496001", 1485],
+    ["Jagdalpur", "District HQ", "Tier 3", "494001", 1045],
+    ["Ambikapur", "District HQ", "Tier 3", "497001", 1595],
+    ["Dhamtari", "District HQ", "Tier 3", "493773", 1210],
+    ["Champa", "Major Town", "Tier 3", "495671", 1435],
+    ["Mahasamund", "District HQ", "Tier 3", "493445", 1295],
+    ["Kanker", "District HQ", "Tier 3", "494334", 1165],
+  ],
+  "Bihar": [
+    ["Patna", "State Capital", "Tier 1", "800001", 2070],
+    ["Gaya", "District HQ", "Tier 2", "823001", 1975],
+    ["Bhagalpur", "District HQ", "Tier 2", "812001", 2195],
+    ["Muzaffarpur", "District HQ", "Tier 2", "842001", 2140],
+    ["Darbhanga", "District HQ", "Tier 2", "846004", 2195],
+    ["Purnia", "District HQ", "Tier 3", "854301", 2290],
+    ["Arrah", "District HQ", "Tier 3", "802301", 2020],
+    ["Begusarai", "Industrial Hub", "Tier 3", "851101", 2185],
+    ["Katihar", "District HQ", "Tier 3", "854105", 2280],
+    ["Munger", "District HQ", "Tier 3", "811201", 2160],
+    ["Chapra", "District HQ", "Tier 3", "841301", 2075],
+    ["Bettiah", "District HQ", "Tier 3", "845438", 2190],
+    ["Saharsa", "District HQ", "Tier 3", "852201", 2265],
+    ["Sasaram", "District HQ", "Tier 3", "821115", 1955],
+    ["Hajipur", "District HQ", "Tier 3", "844101", 2085],
+    ["Dehri", "Major Town", "Tier 3", "821307", 1945],
+    ["Siwan", "District HQ", "Tier 3", "841226", 2095],
+    ["Motihari", "District HQ", "Tier 3", "845401", 2175],
+    ["Nawada", "District HQ", "Tier 3", "805110", 2025],
+    ["Bagaha", "Major Town", "Tier 3", "845101", 2215],
+    ["Buxar", "District HQ", "Tier 3", "802101", 1975],
+    ["Kishanganj", "District HQ", "Tier 3", "855107", 2345],
+    ["Sitamarhi", "District HQ", "Tier 3", "843302", 2205],
+    ["Jamalpur", "Industrial Hub", "Tier 3", "811214", 2150],
+    ["Jehanabad", "District HQ", "Tier 3", "804408", 2025],
+    ["Aurangabad Bihar", "District HQ", "Tier 3", "824101", 1930],
+    ["Samastipur", "District HQ", "Tier 3", "848101", 2165],
+    ["Madhubani", "District HQ", "Tier 3", "847211", 2225],
+    ["Nalanda", "District HQ", "Tier 3", "803111", 2055],
+    ["Bihar Sharif", "District HQ", "Tier 3", "803101", 2060],
+    ["Gopalganj", "District HQ", "Tier 3", "841428", 2105],
+    ["Khagaria", "District HQ", "Tier 3", "851204", 2210],
+    ["Madhepura", "District HQ", "Tier 3", "852113", 2275],
+    ["Supaul", "District HQ", "Tier 3", "852131", 2285],
+    ["Araria", "District HQ", "Tier 3", "854311", 2325],
+    ["Banka", "District HQ", "Tier 3", "813102", 2165],
+    ["Jamui", "District HQ", "Tier 3", "811307", 2085],
+    ["Lakhisarai", "District HQ", "Tier 3", "811311", 2125],
+    ["Vaishali", "District HQ", "Tier 3", "844128", 2095],
+    ["Danapur", "Major Town", "Tier 2", "801503", 2065],
+  ],
+  "Jharkhand": [
+    ["Ranchi", "State Capital", "Tier 2", "834001", 1750],
+    ["Jamshedpur", "Industrial Hub", "Tier 2", "831001", 1735],
+    ["Dhanbad", "Industrial Hub", "Tier 2", "826001", 1845],
+    ["Bokaro", "Industrial Hub", "Tier 2", "827001", 1805],
+    ["Hazaribagh", "District HQ", "Tier 3", "825301", 1840],
+    ["Deoghar", "District HQ", "Tier 3", "814112", 1975],
+    ["Giridih", "District HQ", "Tier 3", "815301", 1905],
+    ["Ramgarh", "Industrial Hub", "Tier 3", "829122", 1785],
+    ["Medininagar", "District HQ", "Tier 3", "822101", 1765],
+    ["Chaibasa", "District HQ", "Tier 3", "833201", 1695],
+    ["Dumka", "District HQ", "Tier 3", "814101", 1985],
+    ["Phusro", "Industrial Hub", "Tier 3", "829144", 1815],
+    ["Adityapur", "Industrial Hub", "Tier 3", "831013", 1730],
+    ["Koderma", "District HQ", "Tier 3", "825410", 1885],
+    ["Gumla", "District HQ", "Tier 3", "835207", 1685],
+    ["Lohardaga", "District HQ", "Tier 3", "835302", 1715],
+  ],
+  "Odisha": [
+    ["Bhubaneswar", "State Capital", "Tier 2", "751001", 1420],
+    ["Cuttack", "District HQ", "Tier 2", "753001", 1445],
+    ["Rourkela", "Industrial Hub", "Tier 2", "769001", 1625],
+    ["Brahmapur", "Major Town", "Tier 2", "760001", 1255],
+    ["Berhampur", "Major Town", "Tier 2", "760001", 1255],
+    ["Sambalpur", "District HQ", "Tier 2", "768001", 1510],
+    ["Puri", "District HQ", "Tier 3", "752001", 1438],
+    ["Balasore", "District HQ", "Tier 3", "756001", 1615],
+    ["Bhadrak", "District HQ", "Tier 3", "756100", 1550],
+    ["Baripada", "District HQ", "Tier 3", "757001", 1660],
+    ["Jharsuguda", "Industrial Hub", "Tier 3", "768201", 1555],
+    ["Angul", "Industrial Hub", "Tier 3", "759122", 1485],
+    ["Paradip", "Industrial Hub", "Tier 3", "754142", 1495],
+    ["Jeypore", "Major Town", "Tier 3", "764001", 1110],
+    ["Koraput", "District HQ", "Tier 3", "764020", 1120],
+    ["Rayagada", "District HQ", "Tier 3", "765001", 1165],
+    ["Bargarh", "District HQ", "Tier 3", "768028", 1490],
+    ["Balangir", "District HQ", "Tier 3", "767001", 1425],
+    ["Jajpur", "District HQ", "Tier 3", "755001", 1512],
+    ["Dhenkanal", "District HQ", "Tier 3", "759001", 1465],
+    ["Kendrapara", "District HQ", "Tier 3", "754211", 1505],
+    ["Bhawanipatna", "District HQ", "Tier 3", "766001", 1315],
+    ["Keonjhar", "District HQ", "Tier 3", "758001", 1575],
+    ["Talcher", "Industrial Hub", "Tier 3", "759100", 1495],
+  ],
+  "West Bengal": [
+    ["Kolkata", "State Capital", "Tier 1", "700001", 1870],
+    ["Howrah", "District HQ", "Tier 1", "711101", 1864],
+    ["Siliguri", "Tier 2 City", "Tier 2", "734001", 2365],
+    ["Asansol", "Industrial Hub", "Tier 2", "713301", 1925],
+    ["Durgapur", "Industrial Hub", "Tier 2", "713201", 1915],
+    ["Kharagpur", "Industrial Hub", "Tier 2", "721301", 1755],
+    ["Bardhaman", "District HQ", "Tier 2", "713101", 1905],
+    ["Malda", "District HQ", "Tier 3", "732101", 2165],
+    ["Baharampur", "District HQ", "Tier 3", "742101", 2045],
+    ["Haldia", "Industrial Hub", "Tier 3", "721602", 1815],
+    ["Jalpaiguri", "District HQ", "Tier 3", "735101", 2395],
+    ["Darjeeling", "District HQ", "Tier 3", "734101", 2425],
+    ["Krishnanagar", "District HQ", "Tier 3", "741101", 1975],
+    ["Bankura", "District HQ", "Tier 3", "722101", 1865],
+    ["Purulia", "District HQ", "Tier 3", "723101", 1815],
+    ["Medinipur", "District HQ", "Tier 3", "721101", 1765],
+    ["Cooch Behar", "District HQ", "Tier 3", "736101", 2485],
+    ["Alipurduar", "District HQ", "Tier 3", "736121", 2505],
+    ["Raiganj", "District HQ", "Tier 3", "733134", 2245],
+    ["Balurghat", "District HQ", "Tier 3", "733101", 2265],
+    ["Hooghly", "District HQ", "Tier 2", "712103", 1895],
+    ["Serampore", "Major Town", "Tier 2", "712201", 1885],
+    ["Barrackpore", "Major Town", "Tier 2", "700120", 1894],
+    ["Barasat", "District HQ", "Tier 2", "700124", 1892],
+    ["Kalyani", "Major Town", "Tier 3", "741235", 1920],
+    ["Bolpur", "Major Town", "Tier 3", "731204", 1955],
+    ["Raniganj", "Industrial Hub", "Tier 3", "713347", 1920],
+  ],
+  "Goa": [
+    ["Goa", "State Capital", "Tier 2", "403001", 560],
+    ["Panaji", "State Capital", "Tier 2", "403001", 575],
+    ["Margao", "District HQ", "Tier 2", "403601", 545],
+    ["Vasco da Gama", "Industrial Hub", "Tier 2", "403802", 570],
+    ["Mapusa", "Major Town", "Tier 3", "403507", 585],
+    ["Ponda", "Industrial Hub", "Tier 3", "403401", 545],
+  ],
+  "Assam": [
+    ["Guwahati", "Tier 1 City", "Tier 2", "781001", 2890],
+    ["Dispur", "State Capital", "Tier 2", "781006", 2895],
+    ["Silchar", "District HQ", "Tier 3", "788001", 3165],
+    ["Dibrugarh", "District HQ", "Tier 3", "786001", 3315],
+    ["Jorhat", "District HQ", "Tier 3", "785001", 3185],
+    ["Tezpur", "District HQ", "Tier 3", "784001", 3065],
+    ["Nagaon", "District HQ", "Tier 3", "782001", 3005],
+    ["Tinsukia", "Industrial Hub", "Tier 3", "786125", 3365],
+    ["Bongaigaon", "Industrial Hub", "Tier 3", "783380", 2725],
+    ["Sivasagar", "District HQ", "Tier 3", "785640", 3245],
+    ["Barpeta", "District HQ", "Tier 3", "781301", 2795],
+    ["Goalpara", "District HQ", "Tier 3", "783101", 2765],
+    ["Karimganj", "District HQ", "Tier 3", "788710", 3125],
+  ],
+  "Sikkim": [
+    ["Gangtok", "State Capital", "Tier 3", "737101", 2475],
+    ["Namchi", "District HQ", "Tier 3", "737126", 2450],
+    ["Gyalshing", "District HQ", "Tier 3", "737111", 2465],
+  ],
+  "Meghalaya": [
+    ["Shillong", "State Capital", "Tier 2", "793001", 2985],
+    ["Tura", "District HQ", "Tier 3", "794001", 2845],
+  ],
+  "Tripura": [
+    ["Agartala", "State Capital", "Tier 2", "799001", 3290],
+    ["Udaipur Tripura", "District HQ", "Tier 3", "799120", 3325],
+    ["Dharmanagar", "District HQ", "Tier 3", "799250", 3210],
+  ],
+  "Manipur": [
+    ["Imphal", "State Capital", "Tier 2", "795001", 3360],
+    ["Thoubal", "District HQ", "Tier 3", "795138", 3380],
+    ["Churachandpur", "District HQ", "Tier 3", "795128", 3395],
+  ],
+  "Nagaland": [
+    ["Kohima", "State Capital", "Tier 3", "797001", 3245],
+    ["Dimapur", "Industrial Hub", "Tier 2", "797112", 3185],
+    ["Mokokchung", "District HQ", "Tier 3", "798601", 3310],
+  ],
+  "Mizoram": [
+    ["Aizawl", "State Capital", "Tier 3", "796001", 3375],
+    ["Lunglei", "District HQ", "Tier 3", "796701", 3495],
+  ],
+  "Arunachal Pradesh": [
+    ["Itanagar", "State Capital", "Tier 3", "791111", 3235],
+    ["Naharlagun", "Major Town", "Tier 3", "791110", 3245],
+    ["Pasighat", "District HQ", "Tier 3", "791102", 3415],
+  ],
+  "Puducherry": [
+    ["Pondicherry", "State Capital", "Tier 2", "605001", 315],
+    ["Puducherry", "State Capital", "Tier 2", "605001", 315],
+    ["Karaikal", "District HQ", "Tier 3", "609602", 445],
+  ],
+  "Dadra & Nagar Haveli and Daman & Diu": [
+    ["Silvassa", "State Capital", "Tier 3", "396230", 1155],
+    ["Daman", "State Capital", "Tier 3", "396210", 1175],
+    ["Diu", "District HQ", "Tier 3", "362520", 1745],
+  ],
+  "Ladakh": [
+    ["Leh", "State Capital", "Tier 3", "194101", 3180],
+    ["Kargil", "District HQ", "Tier 3", "194103", 3110],
+  ],
+  "Andaman & Nicobar": [
+    ["Port Blair", "State Capital", "Tier 3", "744101", 1720],
+  ],
+  "Lakshadweep": [
+    ["Kavaratti", "State Capital", "Tier 3", "682555", 920],
+  ],
+};
+
+// Extra Tier-2/3 District HQs and Industrial Towns across major states to ensure 550+ coverage
+const EXTRA_STATE_TOWNS = {
+  "Karnataka": [
+    ["Kundapura", "Major Town", "Tier 3", "576201", 435],
+    ["Puttur", "Major Town", "Tier 3", "574201", 315],
+    ["Sagara", "Major Town", "Tier 3", "577401", 365],
+    ["Tiptur", "Major Town", "Tier 3", "572201", 142],
+    ["Arsikere", "Major Town", "Tier 3", "573103", 175],
+    ["Bhatkal", "Major Town", "Tier 3", "581320", 485],
+    ["Dandeli", "Industrial Hub", "Tier 3", "581325", 475],
+    ["Gangavathi", "Major Town", "Tier 3", "583227", 365],
+    ["Sindhanur", "Major Town", "Tier 3", "584128", 405],
+    ["Nippani", "Major Town", "Tier 3", "591237", 575],
+    ["Jamkhandi", "Major Town", "Tier 3", "587301", 525],
+    ["Channarayapatna", "Major Town", "Tier 3", "573116", 150],
+    ["Srirangapatna", "Major Town", "Tier 3", "571438", 128],
+    ["Nanjangud", "Industrial Hub", "Tier 3", "571301", 168],
+    ["Kushalnagar", "Major Town", "Tier 3", "571234", 235],
+  ],
+  "Tamil Nadu": [
+    ["Kovilpatti", "Major Town", "Tier 3", "628501", 525],
+    ["Rajapalayam", "Industrial Hub", "Tier 3", "626117", 525],
+    ["Ambur", "Industrial Hub", "Tier 3", "635802", 185],
+    ["Vaniyambadi", "Major Town", "Tier 3", "635751", 168],
+    ["Gudiyatham", "Major Town", "Tier 3", "632602", 205],
+    ["Arakkonam", "Major Town", "Tier 3", "631001", 275],
+    ["Neyveli", "Industrial Hub", "Tier 3", "607801", 345],
+    ["Chidambaram", "Major Town", "Tier 3", "608001", 395],
+    ["Mayiladuthurai", "District HQ", "Tier 3", "609001", 435],
+    ["Tiruvarur", "District HQ", "Tier 3", "610001", 445],
+    ["Mettupalayam", "Major Town", "Tier 3", "641301", 340],
+    ["Udumalpet", "Major Town", "Tier 3", "642126", 425],
+    ["Palani", "Major Town", "Tier 3", "624601", 425],
+    ["Gobichettipalayam", "Major Town", "Tier 3", "638452", 295],
+    ["Perambalur", "District HQ", "Tier 3", "621212", 310],
+    ["Ariyalur", "District HQ", "Tier 3", "621704", 335],
+    ["Kallakurichi", "District HQ", "Tier 3", "606202", 275],
+    ["Tirupattur", "District HQ", "Tier 3", "635601", 152],
+    ["Ranipet SIPCOT", "Industrial Hub", "Tier 3", "632403", 242],
+  ],
+  "Maharashtra": [
+    ["Alibag", "District HQ", "Tier 3", "402201", 955],
+    ["Chiplun", "Industrial Hub", "Tier 3", "415605", 795],
+    ["Miraj", "Major Town", "Tier 3", "416410", 620],
+    ["Pandharpur", "Major Town", "Tier 3", "413304", 665],
+    ["Barshi", "Major Town", "Tier 3", "413401", 695],
+    ["Malegaon", "Major Town", "Tier 3", "423203", 1095],
+    ["Shirdi", "Major Town", "Tier 3", "423109", 965],
+    ["Ambernath", "Industrial Hub", "Tier 3", "421501", 980],
+    ["Bhiwandi", "Industrial Hub", "Tier 2", "421302", 1005],
+    ["Dombivli", "Major Town", "Tier 2", "421201", 990],
+    ["Ulhasnagar", "Major Town", "Tier 2", "421003", 992],
+    ["Mira-Bhayandar", "Major Town", "Tier 2", "401107", 1015],
+  ],
+  "Uttar Pradesh": [
+    ["Vrindavan", "Major Town", "Tier 3", "281121", 2035],
+    ["Hathras", "District HQ", "Tier 3", "204101", 2025],
+    ["Mainpuri", "District HQ", "Tier 3", "205001", 1985],
+    ["Farrukhabad", "District HQ", "Tier 3", "209625", 2035],
+    ["Kannauj", "District HQ", "Tier 3", "209725", 1975],
+    ["Orai", "District HQ", "Tier 3", "285001", 1815],
+    ["Lalitpur", "District HQ", "Tier 3", "284403", 1665],
+    ["Fatehpur", "District HQ", "Tier 3", "212601", 1835],
+    ["Pratapgarh UP", "District HQ", "Tier 3", "230001", 1865],
+    ["Amethi", "District HQ", "Tier 3", "227405", 1915],
+    ["Hardoi", "District HQ", "Tier 3", "241001", 2035],
+    ["Budaun", "District HQ", "Tier 3", "243601", 2135],
+    ["Sambhal", "District HQ", "Tier 3", "244302", 2185],
+    ["Amroha", "District HQ", "Tier 3", "244221", 2215],
+    ["Shamli", "District HQ", "Tier 3", "247776", 2295],
+    ["Mughalsarai", "Major Town", "Tier 3", "232101", 1905],
+  ],
+  "Rajasthan": [
+    ["Beawar", "Industrial Hub", "Tier 3", "305901", 1855],
+    ["Makrana", "Industrial Hub", "Tier 3", "341505", 1965],
+    ["Hanumangarh", "District HQ", "Tier 3", "335512", 2345],
+    ["Churu", "District HQ", "Tier 3", "331001", 2125],
+    ["Dausa", "District HQ", "Tier 3", "303303", 1955],
+    ["Sawai Madhopur", "District HQ", "Tier 3", "322001", 1835],
+    ["Banswara", "District HQ", "Tier 3", "327001", 1595],
+    ["Dungarpur", "District HQ", "Tier 3", "314001", 1615],
+    ["Jalore", "District HQ", "Tier 3", "343001", 1885],
+    ["Sirohi", "District HQ", "Tier 3", "307001", 1805],
+  ],
+  "Andhra Pradesh": [
+    ["Kavali", "Major Town", "Tier 3", "524201", 435],
+    ["Gudur", "Major Town", "Tier 3", "524101", 345],
+    ["Sullurpeta", "Major Town", "Tier 3", "524121", 310],
+    ["Tadepalligudem", "Major Town", "Tier 3", "534101", 755],
+    ["Tanuku", "Major Town", "Tier 3", "534211", 775],
+    ["Palakollu", "Major Town", "Tier 3", "534260", 785],
+    ["Anakapalle", "District HQ", "Tier 3", "531001", 985],
+    ["Parvathipuram", "District HQ", "Tier 3", "535501", 1115],
+    ["Paderu", "District HQ", "Tier 3", "531024", 1045],
+  ],
+  "Kerala": [
+    ["Aluva", "Industrial Hub", "Tier 2", "683101", 530],
+    ["Angamaly", "Major Town", "Tier 3", "683572", 520],
+    ["Chalakudy", "Major Town", "Tier 3", "680307", 505],
+    ["Perinthalmanna", "Major Town", "Tier 3", "679322", 405],
+    ["Manjeri", "Major Town", "Tier 3", "676121", 375],
+    ["Kanhangad", "Major Town", "Tier 3", "671315", 365],
+    ["Pala", "Major Town", "Tier 3", "686575", 565],
+    ["Thiruvalla", "Major Town", "Tier 3", "689101", 605],
+    ["Kayamkulam", "Major Town", "Tier 3", "690502", 645],
+    ["Neyyattinkara", "Major Town", "Tier 3", "695121", 745],
+  ],
+};
+
+const computeTransitDays = (distanceKm) => {
+  if (distanceKm <= 150) return "Same Day / 1 Day";
+  if (distanceKm <= 400) return "1–2 Days";
+  if (distanceKm <= 750) return "2–3 Days";
+  if (distanceKm <= 1250) return "2–4 Days";
+  if (distanceKm <= 1700) return "3–4 Days";
+  if (distanceKm <= 2300) return "4–5 Days";
+  if (distanceKm <= 2800) return "5–6 Days";
+  return "6–8 Days";
+};
+
+const computeBasePrice = (distanceKm) => {
+  if (distanceKm <= 100) return 4500;
+  if (distanceKm <= 250) return 6200;
+  if (distanceKm <= 450) return 7800;
+  if (distanceKm <= 700) return 9800;
+  if (distanceKm <= 1100) return 13500;
+  if (distanceKm <= 1600) return 15500;
+  if (distanceKm <= 2100) return 17800;
+  if (distanceKm <= 2600) return 19500;
+  return 22500;
+};
+
+const buildCityRecord = (city, category, tier, pincode, distanceKm, state) => {
+  const slug = toCitySlug(city);
+  const seed = hashCity(slug);
+  const stateInfo = STATE_PROFILES[state] || [
+    "India",
+    "National Highway Express Corridor",
+    distanceKm || 1200,
+    20.5,
+    78.9,
+    "Nagpur, Hyderabad, and Pune",
+  ];
+  const [region, highwayCorridor, defaultDist, baseLat, baseLon, waypoints] = stateInfo;
+  const dist = distanceKm || defaultDist;
+  const transitDays = computeTransitDays(dist);
+  const basePrice = computeBasePrice(dist);
+
+  return {
+    city,
+    slug,
+    state,
+    region,
+    category,
+    tier,
+    pincode,
+    distanceKm: dist,
+    transitDays,
+    basePrice,
+    highwayCorridor,
+    waypoints,
+    lat: Number((baseLat + ((seed % 30) - 15) * 0.04).toFixed(4)),
+    lon: Number((baseLon + (((seed >> 4) % 30) - 15) * 0.04).toFixed(4)),
+    coords: {
+      lat: Number((baseLat + ((seed % 30) - 15) * 0.04).toFixed(4)),
+      lon: Number((baseLon + (((seed >> 4) % 30) - 15) * 0.04).toFixed(4)),
+    },
+    bangaloreToCitySlug: `bangalore-to-${slug}-packers-and-movers`,
+    cityToBangaloreSlug: `${slug}-to-bangalore-packers-and-movers`,
+    legacyBangaloreToCitySlug: `bangalore-to-${slug}`,
+    legacyCityToBangaloreSlug: `${slug}-to-bangalore`,
+    landmarks: [
+      `${city} City Center & Main Market`,
+      `${city} Railway Junction`,
+      `${city} Industrial & Commercial Hub`,
+    ],
+    railwayStation: `${city} Railway Junction`,
+    busTerminus: `${city} Central Bus Terminus`,
+    airport: `${city} Regional / Nearest Airport`,
+    industrialHubs: `${city} MIDC / KIADB / Industrial Estate`,
+  };
+};
+
+const seenCitySlugs = new Set();
+const allCities = [];
+
+const ingestStateMap = (mapObj) => {
+  for (const [state, list] of Object.entries(mapObj)) {
+    for (const item of list) {
+      const [city, category, tier, pincode, dist] = item;
+      const slug = toCitySlug(city);
+      if (seenCitySlugs.has(slug)) continue;
+      seenCitySlugs.add(slug);
+      allCities.push(buildCityRecord(city, category, tier, pincode, dist, state));
+    }
+  }
+};
+
+ingestStateMap(CITIES_BY_STATE);
+ingestStateMap(EXTRA_STATE_TOWNS);
+
+// Add nearbyCities references per state
+const citiesByStateIndex = {};
+for (const c of allCities) {
+  if (!citiesByStateIndex[c.state]) citiesByStateIndex[c.state] = [];
+  citiesByStateIndex[c.state].push(c.city);
+}
+
+export const INDIA_CITIES_CATALOG = allCities.map((c, idx) => {
+  const sameState = (citiesByStateIndex[c.state] || []).filter((n) => n !== c.city);
+  const nearbyCities = sameState.slice(0, 6);
+  if (nearbyCities.length < 4) {
+    const extras = ["Mumbai", "Delhi", "Hyderabad", "Pune", "Chennai", "Kolkata"].filter(
+      (n) => n !== c.city && !nearbyCities.includes(n)
+    );
+    nearbyCities.push(...extras.slice(0, 6 - nearbyCities.length));
+  }
+  return {
+    ...c,
+    index: idx,
+    nearbyCities,
+  };
+});
+
+export const findIndiaCityBySlug = (citySlug) => {
+  if (!citySlug) return null;
+  const normalized = toCitySlug(citySlug);
+  const exact = INDIA_CITIES_CATALOG.find((c) => c.slug === normalized);
+  if (exact) return exact;
+
+  // Deterministic fallback for ANY Indian city slug (enabling 10,000+ route pages)
+  const cleanCity = normalized
+    .replace(/-/g, " ")
+    .replace(/\b\w/g, (ch) => ch.toUpperCase());
+  const seed = hashCity(normalized);
+  const states = Object.keys(STATE_PROFILES);
+  const state = states[seed % states.length];
+  const dist = 450 + (seed % 1900);
+  const base = buildCityRecord(
+    cleanCity,
+    "City / Town",
+    "Tier 2/3",
+    String(400001 + (seed % 450000)).slice(0, 6),
+    dist,
+    state
+  );
+  return {
+    ...base,
+    nearbyCities: (citiesByStateIndex[state] || ["Delhi", "Mumbai", "Hyderabad", "Pune"]).slice(0, 5),
+  };
+};
+
+// Parse route slug patterns:
+// 1. bangalore-to-<city>-packers-and-movers
+// 2. <city>-to-bangalore-packers-and-movers
+export const parseProgrammaticRouteSlug = (rawSlug) => {
+  if (!rawSlug) return null;
+  const normalized = rawSlug.toLowerCase().trim();
+
+  if (normalized.startsWith("bangalore-to-") && normalized.endsWith("-packers-and-movers")) {
+    const cityPart = normalized
+      .replace(/^bangalore-to-/, "")
+      .replace(/-packers-and-movers$/, "");
+    if (!cityPart) return null;
+    const cityObj = findIndiaCityBySlug(cityPart);
+    return {
+      direction: "bangalore-to-india",
+      origin: "Bangalore",
+      originState: "Karnataka",
+      destination: cityObj.city,
+      destinationState: cityObj.state,
+      cityObj,
+      slug: normalized,
+    };
+  }
+
+  if (normalized.endsWith("-to-bangalore-packers-and-movers")) {
+    const cityPart = normalized.replace(/-to-bangalore-packers-and-movers$/, "");
+    if (!cityPart) return null;
+    const cityObj = findIndiaCityBySlug(cityPart);
+    return {
+      direction: "india-to-bangalore",
+      origin: cityObj.city,
+      originState: cityObj.state,
+      destination: "Bangalore",
+      destinationState: "Karnataka",
+      cityObj,
+      slug: normalized,
+    };
+  }
+
+  return null;
+};
