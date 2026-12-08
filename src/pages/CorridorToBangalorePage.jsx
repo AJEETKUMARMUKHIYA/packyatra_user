@@ -15,7 +15,7 @@ import {
   faMapMarkedAlt,
   faUserShield,
 } from "@fortawesome/free-solid-svg-icons";
-import FixedMovingForm from "../sections/FixedMovingForm";
+import RouteHeroBanner from "../components/RouteHeroBanner";
 import Modal from "./Model";
 import CorridorToBangaloreSection from "../components/CorridorToBangaloreSection";
 import CitySeoInsightsSection from "../components/CitySeoInsightsSection";
@@ -327,387 +327,122 @@ const CorridorToBangalorePage = ({
 
   return (
     <div style={{ background: "#f8fafc", color: "#0f172a" }}>
-      {/* Hero Banner with Pre-filled Corridor Quote Form */}
-      <section
+      {/* Hero Banner Matching Main Home Page Layout */}
+      <RouteHeroBanner
         id="route-hero"
-        style={{
-          background:
-            "linear-gradient(180deg, #070d18 0%, #0c1527 55%, #070c17 100%)",
-          color: "#ffffff",
-          padding: "3.5rem 24px 4.5rem",
-          position: "relative",
-          overflow: "hidden",
-          borderBottom: "1px solid rgba(255, 255, 255, 0.08)",
+        ariaLabel={`Packers and Movers from ${originDisplay} to Bangalore`}
+        breadcrumbs={
+          isHub
+            ? [
+                { name: "Home", path: "/" },
+                { name: `${corridor.corridorName} to Bangalore` },
+              ]
+            : [
+                { name: "Home", path: "/" },
+                {
+                  name: `${corridor.corridorName} to Bangalore`,
+                  path: `/${corridor.hubSlug}`,
+                },
+                { name: `${originDisplay} to Bangalore` },
+              ]
+        }
+        kicker={`${route.zone}${route.pincode ? ` · PIN ${route.pincode}` : ""} · ${corridor.highwayLabel}`}
+        title={<>Packers and Movers from {originDisplay} to Bangalore</>}
+        subtitle={`Safe, insured, and GPS-tracked intercity household shifting, corporate relocation, and vehicle transportation from ${originDisplay} (${corridor.state}) to Bangalore (Karnataka). Fixed transparent pricing with multi-layer industrial packing and dedicated door-to-door sealed container delivery.`}
+        isModalOpen={isModalOpen}
+        formKey={route.slug}
+        formProps={{
+          activeTab,
+          setActiveTab,
+          fromAddress,
+          setFromAddress,
+          toAddress,
+          setToAddress,
+          shiftingDate,
+          setShiftingDate,
+          selectedCity,
+          setSelectedCity,
+          error,
+          setError,
+          shiftFromSuggestion,
+          setShiftFromSuggestion,
+          shiftingToSuggestion,
+          setShiftingToSuggestion,
+          fetchAddressSuggestions,
+          handleCheckPrices,
+          fromCoords,
+          setFromCoords,
+          toCoords,
+          setToCoords,
         }}
-      >
-        <div
-          style={{
-            position: "absolute",
-            inset: 0,
-            backgroundImage:
-              "linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px), linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px)",
-            backgroundSize: "60px 60px",
-            pointerEvents: "none",
-          }}
-        />
-
-        <div
-          className="container"
-          style={{
-            position: "relative",
-            zIndex: 1,
-            maxWidth: "1280px",
-            margin: "0 auto",
-          }}
-        >
-          <div className="hero-grid-container">
-            {/* Left Column: Route Overview */}
-            <div
+        metrics={[
+          {
+            value: `~${route.distanceKm.toLocaleString("en-IN")} km`,
+            label: "Corridor Distance",
+          },
+          {
+            value: route.transitDays,
+            label: "Estimated Delivery",
+            color: "#0045e6",
+          },
+          {
+            value: `₹${route.basePrice.toLocaleString("en-IN")}+`,
+            label: "Starting Move Rate",
+          },
+          {
+            value: "100% Insured",
+            label: "Zero-Damage SLA",
+            color: "#047857",
+          },
+        ]}
+        highlights={[
+          `Direct line-haul trucks from ${originDisplay} to Bangalore`,
+          "5-ply corrugated & triple bubble wrap protection",
+          "Zero hidden unloading, toll, or stair surprises",
+          "Dedicated move coordinator & live GPS tracking",
+        ]}
+        extraLinks={
+          <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
+            <a
+              href="tel:+919071535535"
               style={{
-                display: "flex",
-                flexDirection: "column",
-                gap: "24px",
-                width: "100%",
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "8px",
+                padding: "9px 16px",
+                borderRadius: "8px",
+                background: "#0045e6",
+                color: "#ffffff",
+                fontSize: "13px",
+                fontWeight: "700",
+                textDecoration: "none",
               }}
             >
-              <nav
-                aria-label="Breadcrumb"
-                style={{
-                  fontSize: "12.5px",
-                  color: "#94a3b8",
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "8px",
-                  flexWrap: "wrap",
-                }}
-              >
-                <Link
-                  to="/"
-                  style={{
-                    color: "#93c5fd",
-                    textDecoration: "none",
-                    fontWeight: "600",
-                  }}
-                >
-                  Home
-                </Link>
-                <span aria-hidden="true">/</span>
-                <Link
-                  to={`/${corridor.hubSlug}`}
-                  style={{
-                    color: isHub ? "#94a3b8" : "#93c5fd",
-                    textDecoration: "none",
-                    fontWeight: "600",
-                  }}
-                >
-                  {corridor.corridorName} to Bangalore
-                </Link>
-                {!isHub && (
-                  <>
-                    <span aria-hidden="true">/</span>
-                    <span style={{ color: "#ffffff", fontWeight: "600" }}>
-                      {originDisplay} to Bangalore
-                    </span>
-                  </>
-                )}
-              </nav>
+              <FontAwesomeIcon icon={faPhoneAlt} />
+              <span>Call +91 90715 35535</span>
+            </a>
 
-              <div>
-                <div
-                  style={{
-                    fontSize: "12px",
-                    fontWeight: "700",
-                    textTransform: "uppercase",
-                    letterSpacing: "0.12em",
-                    color: "#60a5fa",
-                    marginBottom: "10px",
-                  }}
-                >
-                  {route.zone}
-                  {route.pincode ? ` · PIN ${route.pincode}` : ""} ·{" "}
-                  {corridor.highwayLabel}
-                </div>
-
-                <h1
-                  style={{
-                    fontSize: "clamp(2rem, 3.8vw, 3.2rem)",
-                    fontWeight: "800",
-                    lineHeight: "1.14",
-                    color: "#ffffff",
-                    marginBottom: "16px",
-                    letterSpacing: "-0.025em",
-                    textWrap: "balance",
-                  }}
-                >
-                  Packers and Movers from{" "}
-                  <span style={{ color: "#3b82f6" }}>
-                    {originDisplay} to Bangalore
-                  </span>
-                </h1>
-
-                <p
-                  style={{
-                    fontSize: "16px",
-                    color: "#cbd5e1",
-                    lineHeight: "1.65",
-                    maxWidth: "620px",
-                  }}
-                >
-                  Safe, insured, and GPS-tracked intercity household shifting,
-                  corporate relocation, and vehicle transportation from{" "}
-                  {originDisplay} ({corridor.state}) to Bangalore (Karnataka).
-                  Fixed transparent pricing with multi-layer industrial packing
-                  and dedicated door-to-door sealed container delivery.
-                </p>
-              </div>
-
-              {/* Route Key Metrics */}
-              <div
-                style={{
-                  display: "grid",
-                  gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))",
-                  gap: "14px",
-                  paddingTop: "20px",
-                  borderTop: "1px solid rgba(255, 255, 255, 0.12)",
-                }}
-              >
-                <div
-                  style={{
-                    background: "rgba(255, 255, 255, 0.04)",
-                    padding: "14px 16px",
-                    borderRadius: "10px",
-                    border: "1px solid rgba(255, 255, 255, 0.08)",
-                  }}
-                >
-                  <div
-                    style={{
-                      fontSize: "22px",
-                      fontWeight: "800",
-                      color: "#ffffff",
-                      fontVariantNumeric: "tabular-nums",
-                    }}
-                  >
-                    ~{route.distanceKm.toLocaleString("en-IN")} km
-                  </div>
-                  <div
-                    style={{
-                      fontSize: "12px",
-                      color: "#94a3b8",
-                      marginTop: "4px",
-                    }}
-                  >
-                    Corridor Distance
-                  </div>
-                </div>
-
-                <div
-                  style={{
-                    background: "rgba(255, 255, 255, 0.04)",
-                    padding: "14px 16px",
-                    borderRadius: "10px",
-                    border: "1px solid rgba(255, 255, 255, 0.08)",
-                  }}
-                >
-                  <div
-                    style={{
-                      fontSize: "22px",
-                      fontWeight: "800",
-                      color: "#38bdf8",
-                      fontVariantNumeric: "tabular-nums",
-                    }}
-                  >
-                    {route.transitDays}
-                  </div>
-                  <div
-                    style={{
-                      fontSize: "12px",
-                      color: "#94a3b8",
-                      marginTop: "4px",
-                    }}
-                  >
-                    Estimated Delivery
-                  </div>
-                </div>
-
-                <div
-                  style={{
-                    background: "rgba(255, 255, 255, 0.04)",
-                    padding: "14px 16px",
-                    borderRadius: "10px",
-                    border: "1px solid rgba(255, 255, 255, 0.08)",
-                  }}
-                >
-                  <div
-                    style={{
-                      fontSize: "22px",
-                      fontWeight: "800",
-                      color: "#ffffff",
-                      fontVariantNumeric: "tabular-nums",
-                    }}
-                  >
-                    ₹{route.basePrice.toLocaleString("en-IN")}+
-                  </div>
-                  <div
-                    style={{
-                      fontSize: "12px",
-                      color: "#94a3b8",
-                      marginTop: "4px",
-                    }}
-                  >
-                    Starting Move Rate
-                  </div>
-                </div>
-
-                <div
-                  style={{
-                    background: "rgba(255, 255, 255, 0.04)",
-                    padding: "14px 16px",
-                    borderRadius: "10px",
-                    border: "1px solid rgba(255, 255, 255, 0.08)",
-                  }}
-                >
-                  <div
-                    style={{
-                      fontSize: "22px",
-                      fontWeight: "800",
-                      color: "#4ade80",
-                    }}
-                  >
-                    100% Insured
-                  </div>
-                  <div
-                    style={{
-                      fontSize: "12px",
-                      color: "#94a3b8",
-                      marginTop: "4px",
-                    }}
-                  >
-                    Zero-Damage SLA
-                  </div>
-                </div>
-              </div>
-
-              {/* Direct Route Highlights */}
-              <div
-                style={{
-                  background: "rgba(15, 23, 42, 0.65)",
-                  border: "1px solid rgba(255, 255, 255, 0.12)",
-                  borderRadius: "12px",
-                  padding: "20px 22px",
-                  display: "grid",
-                  gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
-                  gap: "12px 20px",
-                }}
-              >
-                {[
-                  `Direct line-haul trucks from ${originDisplay} to Bangalore`,
-                  "5-ply corrugated & triple bubble wrap protection",
-                  "Zero hidden unloading, toll, or stair surprises",
-                  "Dedicated move coordinator & live GPS tracking",
-                ].map((point, idx) => (
-                  <div
-                    key={idx}
-                    style={{
-                      display: "flex",
-                      alignItems: "flex-start",
-                      gap: "10px",
-                      fontSize: "13.5px",
-                      color: "#e2e8f0",
-                    }}
-                  >
-                    <FontAwesomeIcon
-                      icon={faCheck}
-                      style={{
-                        color: "#38bdf8",
-                        marginTop: "3px",
-                        flexShrink: 0,
-                      }}
-                    />
-                    <span>{point}</span>
-                  </div>
-                ))}
-              </div>
-
-              <div style={{ display: "flex", gap: "12px", flexWrap: "wrap" }}>
-                <a
-                  href="tel:+919071535535"
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: "8px",
-                    padding: "11px 18px",
-                    borderRadius: "8px",
-                    background: "rgba(255, 255, 255, 0.08)",
-                    border: "1px solid rgba(255, 255, 255, 0.18)",
-                    color: "#ffffff",
-                    fontSize: "13.5px",
-                    fontWeight: "700",
-                    textDecoration: "none",
-                  }}
-                >
-                  <FontAwesomeIcon icon={faPhoneAlt} />
-                  <span>Call +91 90715 35535</span>
-                </a>
-
-                <Link
-                  to="/"
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: "8px",
-                    padding: "11px 18px",
-                    borderRadius: "8px",
-                    background: "transparent",
-                    border: "1px solid rgba(148, 163, 184, 0.35)",
-                    color: "#cbd5e1",
-                    fontSize: "13.5px",
-                    fontWeight: "600",
-                    textDecoration: "none",
-                  }}
-                >
-                  <span>Back to Main Home Page</span>
-                </Link>
-              </div>
-            </div>
-
-            {/* Right Column: FixedMovingForm pre-filled for Origin -> Bangalore */}
-            <div
+            <Link
+              to="/"
               style={{
-                display: "flex",
-                justifyContent: "center",
-                width: "100%",
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "8px",
+                padding: "9px 16px",
+                borderRadius: "8px",
+                background: "#ffffff",
+                border: "1px solid #cbd5e1",
+                color: "#0f172a",
+                fontSize: "13px",
+                fontWeight: "600",
+                textDecoration: "none",
               }}
             >
-              {!isModalOpen && (
-                <FixedMovingForm
-                  activeTab={activeTab}
-                  setActiveTab={setActiveTab}
-                  fromAddress={fromAddress}
-                  setFromAddress={setFromAddress}
-                  toAddress={toAddress}
-                  setToAddress={setToAddress}
-                  shiftingDate={shiftingDate}
-                  setShiftingDate={setShiftingDate}
-                  selectedCity={selectedCity}
-                  setSelectedCity={setSelectedCity}
-                  error={error}
-                  setError={setError}
-                  shiftFromSuggestion={shiftFromSuggestion}
-                  setShiftFromSuggestion={setShiftFromSuggestion}
-                  shiftingToSuggestion={shiftingToSuggestion}
-                  setShiftingToSuggestion={setShiftingToSuggestion}
-                  fetchAddressSuggestions={fetchAddressSuggestions}
-                  handleCheckPrices={handleCheckPrices}
-                  fromCoords={fromCoords}
-                  setFromCoords={setFromCoords}
-                  toCoords={toCoords}
-                  setToCoords={setToCoords}
-                />
-              )}
-            </div>
+              <span>Back to Main Home Page</span>
+            </Link>
           </div>
-        </div>
-      </section>
+        }
+      />
 
       <Modal
         isOpen={isModalOpen}

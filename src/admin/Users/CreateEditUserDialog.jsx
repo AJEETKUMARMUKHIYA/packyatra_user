@@ -26,7 +26,6 @@ import CloseIcon from "@mui/icons-material/Close";
 // import { UserContext } from "../Context/UserContext";
 // import { ADD_USER, EDIT_USER } from "../../GraphQL/Mutations";
 import Settings from "../Common/Setting";
-import { update } from "lodash";
 
 const useStyles = makeStyles((theme) => ({
   paper: {

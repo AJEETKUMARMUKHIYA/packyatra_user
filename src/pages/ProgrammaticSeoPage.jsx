@@ -23,13 +23,12 @@ import {
   Phone,
   Route as RouteIcon,
   School,
-  ShieldCheck,
   ShoppingBag,
   Train,
   Truck,
   Warehouse,
 } from "lucide-react";
-import FixedMovingForm from "../sections/FixedMovingForm";
+import RouteHeroBanner from "../components/RouteHeroBanner";
 import Modal from "./Model";
 import { applyPageSeo } from "../utils/seo";
 import {
@@ -54,7 +53,12 @@ const ProgrammaticSeoPage = ({ forcedSlug = null }) => {
   );
 
   // Interactive FixedMovingForm + Modal state
-  const [activeTab, setActiveTab] = useState("within");
+  const [activeTab, setActiveTab] = useState(() =>
+    payload?.pageType === "bangalore-to-india" ||
+    payload?.pageType === "india-to-bangalore"
+      ? "between"
+      : "within"
+  );
   const [fromAddress, setFromAddress] = useState("");
   const [toAddress, setToAddress] = useState("");
   const [shiftingDate, setShiftingDate] = useState("");
@@ -228,259 +232,117 @@ const ProgrammaticSeoPage = ({ forcedSlug = null }) => {
 
   return (
     <div style={{ background: "#f8fafc", color: "#0f172a" }}>
-      {/* HERO SECTION */}
-      <section
+      {/* HERO SECTION MATCHING MAIN HOME PAGE BANNER */}
+      <RouteHeroBanner
         id="programmatic-seo-hero"
-        style={{
-          background:
-            "linear-gradient(180deg, #070d18 0%, #0c1527 55%, #070c17 100%)",
-          color: "#ffffff",
-          padding: "2.75rem 24px 4rem",
-          borderBottom: "1px solid rgba(255,255,255,0.08)",
+        ariaLabel={payload.h1}
+        breadcrumbs={payload.breadcrumbs}
+        kicker={
+          isRoute
+            ? `${payload.entity.category || "Pan-India Corridor"} · ${payload.entity.state}`
+            : `${baseEntity.category || "Verified Hub"} · PIN ${baseEntity.pincode || "560001"}`
+        }
+        title={payload.h1}
+        subtitle={payload.metaDescription}
+        isModalOpen={isModalOpen}
+        formKey={payload.slug}
+        formProps={{
+          activeTab,
+          setActiveTab,
+          fromAddress,
+          setFromAddress,
+          toAddress,
+          setToAddress,
+          shiftingDate,
+          setShiftingDate,
+          selectedCity,
+          setSelectedCity,
+          error,
+          setError,
+          shiftFromSuggestion,
+          setShiftFromSuggestion,
+          shiftingToSuggestion,
+          setShiftingToSuggestion,
+          fetchAddressSuggestions,
+          fromCoords,
+          setFromCoords,
+          toCoords,
+          setToCoords,
+          handleCheckPrices,
         }}
-      >
-        <div style={{ maxWidth: "1280px", margin: "0 auto" }}>
-          {/* Breadcrumbs */}
-          <nav
-            aria-label="Breadcrumb"
-            style={{
-              display: "flex",
-              flexWrap: "wrap",
-              alignItems: "center",
-              gap: "8px",
-              fontSize: "13px",
-              color: "#94a3b8",
-              marginBottom: "22px",
-            }}
-          >
-            {payload.breadcrumbs.map((crumb, idx) => (
-              <React.Fragment key={crumb.path}>
-                {idx > 0 && <span aria-hidden="true">/</span>}
-                {idx === payload.breadcrumbs.length - 1 ? (
-                  <span style={{ color: "#e2e8f0", fontWeight: 600 }}>
-                    {crumb.name}
-                  </span>
-                ) : (
-                  <Link
-                    to={crumb.path}
-                    style={{ color: "#93c5fd", textDecoration: "none" }}
-                  >
-                    {crumb.name}
-                  </Link>
-                )}
-              </React.Fragment>
-            ))}
-          </nav>
-
-          {/* 2-Column Hero Layout */}
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))",
-              gap: "32px",
-              alignItems: "start",
-            }}
-          >
-            {/* Left Copy */}
-            <div>
-              <div
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: "8px",
-                  background: "rgba(37, 99, 235, 0.16)",
-                  border: "1px solid rgba(96, 165, 250, 0.35)",
-                  color: "#93c5fd",
-                  borderRadius: "6px",
-                  padding: "6px 12px",
-                  fontSize: "12px",
-                  fontWeight: 700,
-                  letterSpacing: "0.06em",
-                  textTransform: "uppercase",
-                  marginBottom: "14px",
-                }}
-              >
-                <ShieldCheck size={14} />
-                <span>
-                  {isRoute
-                    ? `${payload.entity.category || "Pan-India Corridor"} · ${payload.entity.state}`
-                    : `${baseEntity.category || "Verified Hub"} · PIN ${baseEntity.pincode || "560001"}`}
-                </span>
-              </div>
-
-              <h1
-                style={{
-                  fontSize: "clamp(1.85rem, 3.4vw, 2.85rem)",
-                  fontWeight: 800,
-                  lineHeight: 1.15,
-                  letterSpacing: "-0.025em",
-                  color: "#ffffff",
-                  marginBottom: "14px",
-                }}
-              >
-                {payload.h1}
-              </h1>
-
-              <p
-                style={{
-                  fontSize: "16px",
-                  lineHeight: 1.65,
-                  color: "#cbd5e1",
-                  marginBottom: "22px",
-                  maxWidth: "620px",
-                }}
-              >
-                {payload.metaDescription}
-              </p>
-
-              {/* Key Stats Row */}
-              <div
-                style={{
-                  display: "grid",
-                  gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))",
-                  gap: "12px",
-                  marginBottom: "24px",
-                }}
-              >
-                <div
-                  style={{
-                    background: "rgba(255,255,255,0.05)",
-                    border: "1px solid rgba(255,255,255,0.1)",
-                    borderRadius: "10px",
-                    padding: "14px",
-                  }}
-                >
-                  <div style={{ fontSize: "11.5px", color: "#94a3b8", fontWeight: 600 }}>
-                    Starting Estimate
-                  </div>
-                  <div
-                    className="tabular-nums"
-                    style={{ fontSize: "20px", fontWeight: 800, color: "#60a5fa", marginTop: "4px" }}
-                  >
-                    ₹{Number(startingPrice).toLocaleString("en-IN")}
-                  </div>
-                </div>
-                <div
-                  style={{
-                    background: "rgba(255,255,255,0.05)",
-                    border: "1px solid rgba(255,255,255,0.1)",
-                    borderRadius: "10px",
-                    padding: "14px",
-                  }}
-                >
-                  <div style={{ fontSize: "11.5px", color: "#94a3b8", fontWeight: 600 }}>
-                    Delivery Window
-                  </div>
-                  <div style={{ fontSize: "18px", fontWeight: 800, color: "#ffffff", marginTop: "4px" }}>
-                    {transitLabel}
-                  </div>
-                </div>
-                <div
-                  style={{
-                    background: "rgba(255,255,255,0.05)",
-                    border: "1px solid rgba(255,255,255,0.1)",
-                    borderRadius: "10px",
-                    padding: "14px",
-                  }}
-                >
-                  <div style={{ fontSize: "11.5px", color: "#94a3b8", fontWeight: 600 }}>
-                    Packing &amp; Coverage
-                  </div>
-                  <div style={{ fontSize: "16px", fontWeight: 800, color: "#34d399", marginTop: "4px" }}>
-                    5-Layer + GPS + GST
-                  </div>
-                </div>
-              </div>
-
-              {/* Action links */}
-              <div style={{ display: "flex", flexWrap: "wrap", gap: "12px", alignItems: "center" }}>
-                <a
-                  href="tel:+919071535535"
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: "8px",
-                    background: "#0045e6",
-                    color: "#ffffff",
-                    padding: "11px 18px",
-                    borderRadius: "8px",
-                    fontWeight: 700,
-                    fontSize: "14px",
-                    textDecoration: "none",
-                  }}
-                >
-                  <Phone size={15} />
-                  <span>Call +91 90715 35535</span>
-                </a>
-                <button
-                  type="button"
-                  onClick={() => setShowJsonPanel((p) => !p)}
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: "8px",
-                    background: "rgba(255,255,255,0.08)",
-                    color: "#e2e8f0",
-                    border: "1px solid rgba(255,255,255,0.18)",
-                    padding: "10px 16px",
-                    borderRadius: "8px",
-                    fontWeight: 600,
-                    fontSize: "13.5px",
-                  }}
-                >
-                  <Code2 size={15} />
-                  <span>{showJsonPanel ? "Hide SEO JSON" : "Inspect SEO JSON"}</span>
-                </button>
-                <Link
-                  to="/seo-architecture"
-                  style={{
-                    color: "#93c5fd",
-                    fontSize: "13.5px",
-                    fontWeight: 600,
-                    textDecoration: "underline",
-                  }}
-                >
-                  Explore SEO Directory ({payload.wordCount} words)
-                </Link>
-              </div>
-            </div>
-
-            {/* Right Interactive Quote Form */}
-            <div
+        metrics={[
+          {
+            value: `₹${Number(startingPrice).toLocaleString("en-IN")}+`,
+            label: "Starting Estimate",
+            color: "#0045e6",
+          },
+          {
+            value: transitLabel,
+            label: "Delivery Window",
+          },
+          {
+            value: "5-Layer + GPS",
+            label: "Packing & Coverage",
+            color: "#047857",
+          },
+          {
+            value: "100% Insured",
+            label: "Verified GST & SLA",
+          },
+        ]}
+        extraLinks={
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "10px", alignItems: "center" }}>
+            <a
+              href="tel:+919071535535"
               style={{
-                background: "#ffffff",
-                color: "#0f172a",
-                borderRadius: "14px",
-                padding: "16px",
-                boxShadow: "0 20px 50px rgba(0, 0, 0, 0.35)",
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "8px",
+                background: "#0045e6",
+                color: "#ffffff",
+                padding: "9px 16px",
+                borderRadius: "8px",
+                fontWeight: 700,
+                fontSize: "13px",
+                textDecoration: "none",
               }}
             >
-              <FixedMovingForm
-                activeTab={activeTab}
-                setActiveTab={setActiveTab}
-                fromAddress={fromAddress}
-                setFromAddress={setFromAddress}
-                toAddress={toAddress}
-                setToAddress={setToAddress}
-                shiftingDate={shiftingDate}
-                setShiftingDate={setShiftingDate}
-                selectedCity={selectedCity}
-                setSelectedCity={setSelectedCity}
-                error={error}
-                shiftFromSuggestion={shiftFromSuggestion}
-                setShiftFromSuggestion={setShiftFromSuggestion}
-                shiftingToSuggestion={shiftingToSuggestion}
-                setShiftingToSuggestion={setShiftingToSuggestion}
-                fetchAddressSuggestions={fetchAddressSuggestions}
-                setFromCoords={setFromCoords}
-                setToCoords={setToCoords}
-                handleCheckPrices={handleCheckPrices}
-                openModal={() => setIsModalOpen(true)}
-              />
-            </div>
+              <Phone size={14} />
+              <span>Call +91 90715 35535</span>
+            </a>
+            <button
+              type="button"
+              onClick={() => setShowJsonPanel((p) => !p)}
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "8px",
+                background: "#ffffff",
+                color: "#0f172a",
+                border: "1px solid #cbd5e1",
+                padding: "9px 15px",
+                borderRadius: "8px",
+                fontWeight: 600,
+                fontSize: "13px",
+              }}
+            >
+              <Code2 size={14} />
+              <span>{showJsonPanel ? "Hide SEO JSON" : "Inspect SEO JSON"}</span>
+            </button>
+            <Link
+              to="/seo-architecture"
+              style={{
+                color: "#0045e6",
+                fontSize: "13px",
+                fontWeight: 600,
+                textDecoration: "underline",
+              }}
+            >
+              Explore SEO Directory ({payload.wordCount} words)
+            </Link>
           </div>
-        </div>
-      </section>
+        }
+      />
 
       {/* COLLAPSIBLE SEO JSON INSPECTOR */}
       {showJsonPanel && (

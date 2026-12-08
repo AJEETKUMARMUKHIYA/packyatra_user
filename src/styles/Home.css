@@ -656,4 +656,72 @@
   }
 }
 
+/* Route / Locality Hero Breadcrumbs & Subband */
+.route-hero-breadcrumb {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 12.5px;
+  color: #cbd5e1;
+  margin-bottom: 12px;
+}
+
+.route-hero-breadcrumb a {
+  color: #93c5fd;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.route-hero-breadcrumb a:hover {
+  text-decoration: underline;
+}
+
+.route-hero-breadcrumb-current {
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.route-hero-subband {
+  max-width: 1180px;
+  margin: 14px auto 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.route-hero-highlights {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 14px 18px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 10px 20px;
+}
+
+.route-hero-highlight-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font-size: 13px;
+  color: #334155;
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+.route-hero-highlight-icon {
+  color: #0045e6;
+  margin-top: 3px;
+  flex-shrink: 0;
+}
+
+.route-hero-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+}
 

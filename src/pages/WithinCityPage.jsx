@@ -16,7 +16,7 @@ import {
   faUserShield,
   faExchangeAlt,
 } from "@fortawesome/free-solid-svg-icons";
-import FixedMovingForm from "../sections/FixedMovingForm";
+import RouteHeroBanner from "../components/RouteHeroBanner";
 import Modal from "./Model";
 import WithinCityLocalitiesSection from "../components/WithinCityLocalitiesSection";
 import CitySeoInsightsSection from "../components/CitySeoInsightsSection";
@@ -396,456 +396,192 @@ const WithinCityPage = ({ onLoginStatusChange }) => {
 
   return (
     <div style={{ background: "#f8fafc", color: "#0f172a" }}>
-      {/* Hero Banner with Pre-filled Intra-City Form */}
-      <section
+      {/* Hero Banner Matching Main Home Page Layout */}
+      <RouteHeroBanner
         id="within-city-hero"
-        style={{
-          background:
-            "linear-gradient(180deg, #070d18 0%, #0c1527 55%, #070c17 100%)",
-          color: "#ffffff",
-          padding: "3.5rem 24px 4.5rem",
-          position: "relative",
-          overflow: "hidden",
-          borderBottom: "1px solid rgba(255, 255, 255, 0.08)",
+        ariaLabel={`Within-City Packers and Movers ${heroTitleLocation}`}
+        breadcrumbs={
+          activeLocality
+            ? [
+                { name: "Home", path: "/" },
+                { name: "Within-City Bangalore", path: "/within-city" },
+                { name: `${activeLocality.name} (${activeLocality.pincode})` },
+              ]
+            : [
+                { name: "Home", path: "/" },
+                { name: "Within-City Bangalore" },
+              ]
+        }
+        kicker={
+          activeLocality
+            ? `${activeLocality.zone} · PIN ${activeLocality.pincode}`
+            : "Bengaluru Metropolitan Intra-City Operations"
+        }
+        title={<>Within-City Packers and Movers {heroTitleLocation}</>}
+        subtitle={
+          activeLocality
+            ? `Same-day household shifting, gated society moves, and office relocations in ${activeLocality.name} (${activeLocality.pincode}). Dispatched directly from our ${activeLocality.dispatchHub} with GPS-tracked closed containers and verified in-house crews.`
+            : "Same-day house shifting, apartment-to-apartment relocation, and office moves across 50 major Bangalore neighbourhoods—from Electronic City and Whitefield to Malleshwaram, Hebbal, and Devanahalli."
+        }
+        isModalOpen={isModalOpen}
+        formKey={activeLocality ? activeLocality.slug : "within-city-hub"}
+        formProps={{
+          activeTab,
+          setActiveTab,
+          fromAddress,
+          setFromAddress,
+          toAddress,
+          setToAddress,
+          shiftingDate,
+          setShiftingDate,
+          selectedCity,
+          setSelectedCity,
+          error,
+          setError,
+          shiftFromSuggestion,
+          setShiftFromSuggestion,
+          shiftingToSuggestion,
+          setShiftingToSuggestion,
+          fetchAddressSuggestions,
+          handleCheckPrices,
+          fromCoords,
+          setFromCoords,
+          toCoords,
+          setToCoords,
         }}
-      >
-        <div
-          style={{
-            position: "absolute",
-            inset: 0,
-            backgroundImage:
-              "linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px), linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px)",
-            backgroundSize: "60px 60px",
-            pointerEvents: "none",
-          }}
-        />
-
-        <div
-          className="container"
-          style={{
-            position: "relative",
-            zIndex: 1,
-            maxWidth: "1280px",
-            margin: "0 auto",
-          }}
-        >
-          <div className="hero-grid-container">
-            {/* Left Column: Within-City Overview */}
-            <div
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                gap: "24px",
-                width: "100%",
-              }}
-            >
-              <nav
-                aria-label="Breadcrumb"
+        metrics={[
+          {
+            value: activeLocality ? activeLocality.avgTransitTime : "Same-Day",
+            label: "Door-to-Door Window",
+          },
+          {
+            value: `₹${(activeLocality ? activeLocality.startingPrice : 2700).toLocaleString("en-IN")}+`,
+            label: "Starting Local Rate",
+            color: "#0045e6",
+          },
+          {
+            value: "50 Localities",
+            label: "All 6 Bangalore Zones",
+          },
+          {
+            value: "100% Insured",
+            label: "Zero-Damage SLA",
+            color: "#047857",
+          },
+        ]}
+        highlights={[
+          activeLocality
+            ? `Dispatched from ${activeLocality.dispatchHub}`
+            : "6 regional dispatch yards across North, South, East & West Bengaluru",
+          activeLocality
+            ? `Specialized for: ${activeLocality.propertyMix}`
+            : "High-rise service-lift slots & gated society NOC compliance",
+          "Closed-body weatherproof containers (8 ft to 17 ft)",
+          "Zero hidden floor-carry, night-halt, or society charges",
+        ]}
+        extraLinks={
+          <>
+            <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
+              <a
+                href="tel:+919071535535"
                 style={{
-                  fontSize: "12.5px",
-                  color: "#94a3b8",
-                  display: "flex",
+                  display: "inline-flex",
                   alignItems: "center",
                   gap: "8px",
-                  flexWrap: "wrap",
+                  padding: "9px 16px",
+                  borderRadius: "8px",
+                  background: "#0045e6",
+                  color: "#ffffff",
+                  fontSize: "13px",
+                  fontWeight: "700",
+                  textDecoration: "none",
                 }}
               >
-                <Link
-                  to="/"
-                  style={{
-                    color: "#93c5fd",
-                    textDecoration: "none",
-                    fontWeight: "600",
-                  }}
-                >
-                  Home
-                </Link>
-                <span aria-hidden="true">/</span>
+                <FontAwesomeIcon icon={faPhoneAlt} />
+                <span>Call +91 90715 35535</span>
+              </a>
+
+              {activeLocality ? (
                 <Link
                   to="/within-city"
-                  style={{
-                    color: activeLocality ? "#93c5fd" : "#ffffff",
-                    textDecoration: "none",
-                    fontWeight: "600",
-                  }}
-                >
-                  Within-City Bangalore
-                </Link>
-                {activeLocality && (
-                  <>
-                    <span aria-hidden="true">/</span>
-                    <span style={{ color: "#ffffff", fontWeight: "600" }}>
-                      {activeLocality.name} ({activeLocality.pincode})
-                    </span>
-                  </>
-                )}
-              </nav>
-
-              <div>
-                <div
-                  style={{
-                    fontSize: "12px",
-                    fontWeight: "700",
-                    textTransform: "uppercase",
-                    letterSpacing: "0.12em",
-                    color: "#60a5fa",
-                    marginBottom: "10px",
-                  }}
-                >
-                  {activeLocality
-                    ? `${activeLocality.zone} · PIN ${activeLocality.pincode}`
-                    : "Bengaluru Metropolitan Intra-City Operations"}
-                </div>
-
-                <h1
-                  style={{
-                    fontSize: "clamp(2rem, 3.8vw, 3.2rem)",
-                    fontWeight: "800",
-                    lineHeight: "1.14",
-                    color: "#ffffff",
-                    marginBottom: "16px",
-                    letterSpacing: "-0.025em",
-                    textWrap: "balance",
-                  }}
-                >
-                  Within-City Packers and Movers{" "}
-                  <span style={{ color: "#3b82f6" }}>{heroTitleLocation}</span>
-                </h1>
-
-                <p
-                  style={{
-                    fontSize: "16px",
-                    color: "#cbd5e1",
-                    lineHeight: "1.65",
-                    maxWidth: "630px",
-                  }}
-                >
-                  {activeLocality
-                    ? `Same-day household shifting, gated society moves, and office relocations in ${activeLocality.name} (${activeLocality.pincode}). Dispatched directly from our ${activeLocality.dispatchHub} with GPS-tracked closed containers and verified in-house crews.`
-                    : "Same-day house shifting, apartment-to-apartment relocation, and office moves across 50 major Bangalore neighbourhoods—from Electronic City and Whitefield to Malleshwaram, Hebbal, and Devanahalli."}
-                </p>
-              </div>
-
-              {/* Within-City Key Metrics */}
-              <div
-                style={{
-                  display: "grid",
-                  gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))",
-                  gap: "14px",
-                  paddingTop: "20px",
-                  borderTop: "1px solid rgba(255, 255, 255, 0.12)",
-                }}
-              >
-                <div
-                  style={{
-                    background: "rgba(255, 255, 255, 0.04)",
-                    padding: "14px 16px",
-                    borderRadius: "10px",
-                    border: "1px solid rgba(255, 255, 255, 0.08)",
-                  }}
-                >
-                  <div
-                    style={{
-                      fontSize: "22px",
-                      fontWeight: "800",
-                      color: "#ffffff",
-                      fontVariantNumeric: "tabular-nums",
-                    }}
-                  >
-                    {activeLocality
-                      ? activeLocality.avgTransitTime
-                      : "Same-Day"}
-                  </div>
-                  <div
-                    style={{
-                      fontSize: "12px",
-                      color: "#94a3b8",
-                      marginTop: "4px",
-                    }}
-                  >
-                    Door-to-Door Window
-                  </div>
-                </div>
-
-                <div
-                  style={{
-                    background: "rgba(255, 255, 255, 0.04)",
-                    padding: "14px 16px",
-                    borderRadius: "10px",
-                    border: "1px solid rgba(255, 255, 255, 0.08)",
-                  }}
-                >
-                  <div
-                    style={{
-                      fontSize: "22px",
-                      fontWeight: "800",
-                      color: "#38bdf8",
-                      fontVariantNumeric: "tabular-nums",
-                    }}
-                  >
-                    ₹
-                    {(activeLocality
-                      ? activeLocality.startingPrice
-                      : 2700
-                    ).toLocaleString("en-IN")}
-                    +
-                  </div>
-                  <div
-                    style={{
-                      fontSize: "12px",
-                      color: "#94a3b8",
-                      marginTop: "4px",
-                    }}
-                  >
-                    Starting Local Rate
-                  </div>
-                </div>
-
-                <div
-                  style={{
-                    background: "rgba(255, 255, 255, 0.04)",
-                    padding: "14px 16px",
-                    borderRadius: "10px",
-                    border: "1px solid rgba(255, 255, 255, 0.08)",
-                  }}
-                >
-                  <div
-                    style={{
-                      fontSize: "22px",
-                      fontWeight: "800",
-                      color: "#ffffff",
-                      fontVariantNumeric: "tabular-nums",
-                    }}
-                  >
-                    50 Localities
-                  </div>
-                  <div
-                    style={{
-                      fontSize: "12px",
-                      color: "#94a3b8",
-                      marginTop: "4px",
-                    }}
-                  >
-                    All 6 Bangalore Zones
-                  </div>
-                </div>
-
-                <div
-                  style={{
-                    background: "rgba(255, 255, 255, 0.04)",
-                    padding: "14px 16px",
-                    borderRadius: "10px",
-                    border: "1px solid rgba(255, 255, 255, 0.08)",
-                  }}
-                >
-                  <div
-                    style={{
-                      fontSize: "22px",
-                      fontWeight: "800",
-                      color: "#4ade80",
-                    }}
-                  >
-                    100% Insured
-                  </div>
-                  <div
-                    style={{
-                      fontSize: "12px",
-                      color: "#94a3b8",
-                      marginTop: "4px",
-                    }}
-                  >
-                    Zero-Damage SLA
-                  </div>
-                </div>
-              </div>
-
-              {/* Locality Operational Highlights */}
-              <div
-                style={{
-                  background: "rgba(15, 23, 42, 0.65)",
-                  border: "1px solid rgba(255, 255, 255, 0.12)",
-                  borderRadius: "12px",
-                  padding: "20px 22px",
-                  display: "grid",
-                  gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
-                  gap: "12px 20px",
-                }}
-              >
-                {[
-                  activeLocality
-                    ? `Dispatched from ${activeLocality.dispatchHub}`
-                    : "6 regional dispatch yards across North, South, East & West Bengaluru",
-                  activeLocality
-                    ? `Specialized for: ${activeLocality.propertyMix}`
-                    : "High-rise service-lift slots & gated society NOC compliance",
-                  "Closed-body weatherproof containers (8 ft to 17 ft)",
-                  "Zero hidden floor-carry, night-halt, or society charges",
-                ].map((point, idx) => (
-                  <div
-                    key={idx}
-                    style={{
-                      display: "flex",
-                      alignItems: "flex-start",
-                      gap: "10px",
-                      fontSize: "13.5px",
-                      color: "#e2e8f0",
-                    }}
-                  >
-                    <FontAwesomeIcon
-                      icon={faCheck}
-                      style={{
-                        color: "#38bdf8",
-                        marginTop: "3px",
-                        flexShrink: 0,
-                      }}
-                    />
-                    <span>{point}</span>
-                  </div>
-                ))}
-              </div>
-
-              {/* Nearby Corridors Quick Links if viewing a specific locality */}
-              {activeLocality && activeLocality.nearbyCorridors?.length > 0 && (
-                <div
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "10px",
-                    flexWrap: "wrap",
-                    fontSize: "13px",
-                    color: "#94a3b8",
-                  }}
-                >
-                  <span style={{ fontWeight: "700", color: "#cbd5e1" }}>
-                    Connected Corridors:
-                  </span>
-                  {activeLocality.nearbyCorridors.map((name) => {
-                    const match = WITHIN_CITY_LOCALITIES.find(
-                      (l) => l.name === name
-                    );
-                    if (!match) return null;
-                    return (
-                      <Link
-                        key={match.slug}
-                        to={`/within-city/${match.slug}`}
-                        style={{
-                          color: "#93c5fd",
-                          textDecoration: "none",
-                          fontWeight: "600",
-                          padding: "4px 10px",
-                          borderRadius: "6px",
-                          background: "rgba(255, 255, 255, 0.06)",
-                          border: "1px solid rgba(255, 255, 255, 0.12)",
-                        }}
-                      >
-                        {match.name}
-                      </Link>
-                    );
-                  })}
-                </div>
-              )}
-
-              <div style={{ display: "flex", gap: "12px", flexWrap: "wrap" }}>
-                <a
-                  href="tel:+919071535535"
                   style={{
                     display: "inline-flex",
                     alignItems: "center",
                     gap: "8px",
-                    padding: "11px 18px",
+                    padding: "9px 16px",
                     borderRadius: "8px",
-                    background: "rgba(255, 255, 255, 0.08)",
-                    border: "1px solid rgba(255, 255, 255, 0.18)",
-                    color: "#ffffff",
-                    fontSize: "13.5px",
-                    fontWeight: "700",
+                    background: "#ffffff",
+                    border: "1px solid #cbd5e1",
+                    color: "#0f172a",
+                    fontSize: "13px",
+                    fontWeight: "600",
                     textDecoration: "none",
                   }}
                 >
-                  <FontAwesomeIcon icon={faPhoneAlt} />
-                  <span>Call +91 90715 35535</span>
-                </a>
-
-                {activeLocality ? (
-                  <Link
-                    to="/within-city"
-                    style={{
-                      display: "inline-flex",
-                      alignItems: "center",
-                      gap: "8px",
-                      padding: "11px 18px",
-                      borderRadius: "8px",
-                      background: "transparent",
-                      border: "1px solid rgba(148, 163, 184, 0.35)",
-                      color: "#cbd5e1",
-                      fontSize: "13.5px",
-                      fontWeight: "600",
-                      textDecoration: "none",
-                    }}
-                  >
-                    <span>View All 50 Bangalore Localities</span>
-                  </Link>
-                ) : (
-                  <Link
-                    to="/"
-                    style={{
-                      display: "inline-flex",
-                      alignItems: "center",
-                      gap: "8px",
-                      padding: "11px 18px",
-                      borderRadius: "8px",
-                      background: "transparent",
-                      border: "1px solid rgba(148, 163, 184, 0.35)",
-                      color: "#cbd5e1",
-                      fontSize: "13.5px",
-                      fontWeight: "600",
-                      textDecoration: "none",
-                    }}
-                  >
-                    <span>Back to Main Home Page</span>
-                  </Link>
-                )}
-              </div>
-            </div>
-
-            {/* Right Column: FixedMovingForm in Intra-City Mode */}
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "center",
-                width: "100%",
-              }}
-            >
-              {!isModalOpen && (
-                <FixedMovingForm
-                  activeTab={activeTab}
-                  setActiveTab={setActiveTab}
-                  fromAddress={fromAddress}
-                  setFromAddress={setFromAddress}
-                  toAddress={toAddress}
-                  setToAddress={setToAddress}
-                  shiftingDate={shiftingDate}
-                  setShiftingDate={setShiftingDate}
-                  selectedCity={selectedCity}
-                  setSelectedCity={setSelectedCity}
-                  error={error}
-                  setError={setError}
-                  shiftFromSuggestion={shiftFromSuggestion}
-                  setShiftFromSuggestion={setShiftFromSuggestion}
-                  shiftingToSuggestion={shiftingToSuggestion}
-                  setShiftingToSuggestion={setShiftingToSuggestion}
-                  fetchAddressSuggestions={fetchAddressSuggestions}
-                  handleCheckPrices={handleCheckPrices}
-                  fromCoords={fromCoords}
-                  setFromCoords={setFromCoords}
-                  toCoords={toCoords}
-                  setToCoords={setToCoords}
-                />
+                  <span>View All 50 Bangalore Localities</span>
+                </Link>
+              ) : (
+                <Link
+                  to="/"
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "8px",
+                    padding: "9px 16px",
+                    borderRadius: "8px",
+                    background: "#ffffff",
+                    border: "1px solid #cbd5e1",
+                    color: "#0f172a",
+                    fontSize: "13px",
+                    fontWeight: "600",
+                    textDecoration: "none",
+                  }}
+                >
+                  <span>Back to Main Home Page</span>
+                </Link>
               )}
             </div>
-          </div>
-        </div>
-      </section>
+
+            {activeLocality && activeLocality.nearbyCorridors?.length > 0 && (
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "8px",
+                  flexWrap: "wrap",
+                  fontSize: "12.5px",
+                  color: "#475569",
+                }}
+              >
+                <span style={{ fontWeight: "700", color: "#0f172a" }}>
+                  Connected Corridors:
+                </span>
+                {activeLocality.nearbyCorridors.map((name) => {
+                  const match = WITHIN_CITY_LOCALITIES.find((l) => l.name === name);
+                  if (!match) return null;
+                  return (
+                    <Link
+                      key={match.slug}
+                      to={`/within-city/${match.slug}`}
+                      style={{
+                        color: "#0045e6",
+                        textDecoration: "none",
+                        fontWeight: "600",
+                        padding: "4px 10px",
+                        borderRadius: "6px",
+                        background: "#ffffff",
+                        border: "1px solid #e2e8f0",
+                      }}
+                    >
+                      {match.name}
+                    </Link>
+                  );
+                })}
+              </div>
+            )}
+          </>
+        }
+      />
 
       <Modal
         isOpen={isModalOpen}
