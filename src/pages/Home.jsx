@@ -38,23 +38,33 @@ const Home = ({ onLoginStatusChange }) => {
       "@graph": [
         {
           "@type": "WebSite",
+          "@id": "https://packyatra.com/#website",
           name: "PackYatra",
           url: "https://packyatra.com/",
           description:
             "Instant moving quotes, within-city shifting across 50 Bangalore areas, and verified intercity corridors across India.",
-          potentialAction: {
-            "@type": "SearchAction",
-            target: "https://packyatra.com/within-city/{locality}",
-            "query-input": "required name=locality",
-          },
         },
         {
           "@type": "MovingCompany",
+          "@id": "https://packyatra.com/#movingcompany",
           name: "PackYatra Relocation Pvt. Ltd.",
+          alternateName: "PackYatra",
           url: "https://packyatra.com/",
+          logo: "https://packyatra.com/Images/packyatra-logo.svg",
+          image: "https://packyatra.com/Images/moving-team.webp",
           telephone: "+91-90715-35535",
+          address: {
+            "@type": "PostalAddress",
+            addressLocality: "Bengaluru",
+            addressRegion: "Karnataka",
+            addressCountry: "IN",
+          },
           areaServed: "India",
           priceRange: "₹₹",
+          sameAs: [
+            "https://www.facebook.com/profile.php?id=61588337520152",
+            "https://www.instagram.com/pack.yatra",
+          ],
           potentialAction: {
             "@type": "ReserveAction",
             name: "Calculate Shifting Quote",

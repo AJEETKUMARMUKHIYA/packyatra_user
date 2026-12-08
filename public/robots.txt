@@ -4,6 +4,11 @@ Allow: /
 Disallow: /ticket-booking
 Disallow: /payment-gateway
 Disallow: /payment/callback
+Disallow: /payment-summary
+Disallow: /price-summary
+Disallow: /booking/step5_confirmation
+Disallow: /profile
+Disallow: /bookings
+Disallow: /seo-architecture
 
 Sitemap: https://packyatra.com/master-sitemap.xml
-Sitemap: https://packyatra.com/sitemap.xml

@@ -67,11 +67,6 @@ export const generateRoutesSitemapXml = () => {
 
 export const generateServicesSitemapXml = () => {
   const coreUrls = [
-    { loc: `${SITE_ORIGIN}/`, changefreq: "daily", priority: "1.0" },
-    { loc: `${SITE_ORIGIN}/about-us`, changefreq: "monthly", priority: "0.7" },
-    { loc: `${SITE_ORIGIN}/contact-us`, changefreq: "monthly", priority: "0.8" },
-    { loc: `${SITE_ORIGIN}/booking`, changefreq: "weekly", priority: "0.9" },
-    { loc: `${SITE_ORIGIN}/faq`, changefreq: "weekly", priority: "0.7" },
     ...SERVICE_PAGES_CATALOG.map((s) => ({
       loc: `${SITE_ORIGIN}/${s.slug}`,
       changefreq: "weekly",
@@ -102,7 +97,7 @@ export const BLOG_GUIDES = [
   { slug: "/car-transport", title: "How Enclosed Hydraulic Car Carriers Protect Your Vehicle" },
   { slug: "/bike-transport", title: "Two-Wheeler Packing & RC Documentation Checklist" },
   { slug: "/storage-warehouse", title: "When to Use Climate-Controlled Household Storage in Bangalore" },
-  { slug: "/seo-architecture", title: "PackYatra Pan-India Relocation Directory & Sitemap Hub" },
+  { slug: "/about", title: "About PackYatra Verified Moving Standards" },
 ];
 
 export const generateBlogSitemapXml = () => {
@@ -117,6 +112,10 @@ export const generateBlogSitemapXml = () => {
 export const generateMasterSitemapXml = () => `<?xml version="1.0" encoding="UTF-8"?>
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <sitemap>
+    <loc>${SITE_ORIGIN}/sitemap.xml</loc>
+    <lastmod>${LASTMOD}</lastmod>
+  </sitemap>
+  <sitemap>
     <loc>${SITE_ORIGIN}/sitemap-locations.xml</loc>
     <lastmod>${LASTMOD}</lastmod>
   </sitemap>
@@ -128,16 +127,12 @@ export const generateMasterSitemapXml = () => `<?xml version="1.0" encoding="UTF
     <loc>${SITE_ORIGIN}/sitemap-services.xml</loc>
     <lastmod>${LASTMOD}</lastmod>
   </sitemap>
-  <sitemap>
-    <loc>${SITE_ORIGIN}/sitemap-blog.xml</loc>
-    <lastmod>${LASTMOD}</lastmod>
-  </sitemap>
 </sitemapindex>
 `;
 
 export const getSitemapSummary = () => ({
   locationsCount: BANGALORE_100KM_LOCALITIES.length + 1,
   routesCount: INDIA_CITIES_CATALOG.length * 2,
-  servicesCount: SERVICE_PAGES_CATALOG.length + 6 + SERVICE_PAGES_CATALOG.length * 60,
+  servicesCount: SERVICE_PAGES_CATALOG.length + SERVICE_PAGES_CATALOG.length * 60,
   blogCount: BLOG_GUIDES.length,
 });

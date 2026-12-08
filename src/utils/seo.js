@@ -48,24 +48,24 @@ const upsertJsonLd = (id, data) => {
 };
 
 const resolveAbsoluteUrl = (path) => {
-  const origin =
-    typeof window !== "undefined" && window.location?.origin
-      ? window.location.origin
-      : DEFAULT_ORIGIN;
+  const origin = DEFAULT_ORIGIN;
 
   if (!path) {
     const currentPath =
       typeof window !== "undefined" && window.location?.pathname
         ? window.location.pathname
         : "/";
-    return `${origin}${currentPath}`;
+    const normalizedCurrent = currentPath === "/" ? "/" : currentPath.replace(/\/+$/, "");
+    return `${origin}${normalizedCurrent}`;
   }
 
   if (/^https?:\/\//i.test(path)) {
     return path;
   }
 
-  const normalizedPath = path.startsWith("/") ? path : `/${path}`;
+  const normalizedPath = path === "/"
+    ? "/"
+    : (path.startsWith("/") ? path : `/${path}`).replace(/\/+$/, "");
   return `${origin}${normalizedPath}`;
 };
 
@@ -118,7 +118,11 @@ export const applyPageSeo = ({
   // Canonical link
   upsertCanonicalLink(canonicalUrl);
 
-  // Page-level JSON-LD structured data
+  // Page-level JSON-LD structured data (supersedes static base fallback to avoid duplicates)
+  if (jsonLd) {
+    const baseJsonLd = document.getElementById("packyatra-base-jsonld");
+    if (baseJsonLd) baseJsonLd.remove();
+  }
   upsertJsonLd("packyatra-page-jsonld", jsonLd);
 };
 

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { useParams, Link, Navigate } from "react-router-dom";
+import { useParams, Link } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faCheck,
@@ -17,6 +17,7 @@ import {
   faExchangeAlt,
 } from "@fortawesome/free-solid-svg-icons";
 import RouteHeroBanner from "../components/RouteHeroBanner";
+import NotFound from "./NotFound";
 import Modal from "./Model";
 import WithinCityLocalitiesSection from "../components/WithinCityLocalitiesSection";
 import CitySeoInsightsSection from "../components/CitySeoInsightsSection";
@@ -154,7 +155,7 @@ const WithinCityPage = ({ onLoginStatusChange }) => {
   }, [localitySlug, activeLocality]);
 
   if (localitySlug && !activeLocality) {
-    return <Navigate to="/within-city" replace />;
+    return <NotFound />;
   }
 
   const calculateDistance = (coord1, coord2) => {

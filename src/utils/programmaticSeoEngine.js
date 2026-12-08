@@ -44,8 +44,8 @@ export const MANDATORY_INTERNAL_LINKS = [
   { label: "Car Transport", path: "/car-transport" },
   { label: "Bike Transport", path: "/bike-transport" },
   { label: "Storage & Warehousing", path: "/storage-warehouse" },
-  { label: "Contact Us", path: "/contact-us" },
-  { label: "About Us", path: "/about-us" },
+  { label: "Contact Us", path: "/contact" },
+  { label: "About Us", path: "/about" },
 ];
 
 export const ALL_SERVICE_INTERNAL_LINKS = [
@@ -226,14 +226,7 @@ export const buildCompleteSchemaGraph = ({
   basePrice,
   breadcrumbs,
   faqs,
-  seed,
 }) => {
-  const reviewerNames = [
-    ["Raghavendra Kulkarni", "Ananya Deshmukh", "Karthik Subramanian"],
-    ["Priya Nair", "Siddharth Verma", "Meenakshi Iyer"],
-    ["Vikramaditya Rao", "Sneha Chatterjee", "Arjun Reddy"],
-  ];
-  const picks = reviewerNames[seed % reviewerNames.length];
   const areaServedName = routeFrom && routeTo ? `${routeFrom} to ${routeTo}` : `${location}, ${district}, ${state}`;
 
   return {
@@ -259,19 +252,15 @@ export const buildCompleteSchemaGraph = ({
         url: ORIGIN_SITE,
         name: "PackYatra – Packers and Movers in Bangalore & Pan-India",
         publisher: { "@id": `${ORIGIN_SITE}/#organization` },
-        potentialAction: {
-          "@type": "SearchAction",
-          target: `${ORIGIN_SITE}/packers-and-movers-in-{locality}`,
-          "query-input": "required name=locality",
-        },
       },
       {
-        "@type": "LocalBusiness",
-        "@id": `${canonicalUrl}#localbusiness`,
+        "@type": "MovingCompany",
+        "@id": `${canonicalUrl}#movingcompany`,
         name: `${BRAND_NAME} – Packers and Movers in ${location}`,
         image: `${ORIGIN_SITE}/Images/moving-team.webp`,
         url: canonicalUrl,
         telephone: PHONE,
+        areaServed: areaServedName,
         priceRange: "₹₹",
         address: {
           "@type": "PostalAddress",
@@ -288,22 +277,6 @@ export const buildCompleteSchemaGraph = ({
           opens: "06:00",
           closes: "22:00",
         },
-        aggregateRating: {
-          "@type": "AggregateRating",
-          ratingValue: "4.9",
-          reviewCount: String(142 + (seed % 280)),
-          bestRating: "5",
-          worstRating: "1",
-        },
-      },
-      {
-        "@type": "MovingCompany",
-        "@id": `${canonicalUrl}#movingcompany`,
-        name: COMPANY_NAME,
-        url: canonicalUrl,
-        telephone: PHONE,
-        areaServed: areaServedName,
-        priceRange: "₹₹",
         parentOrganization: { "@id": `${ORIGIN_SITE}/#organization` },
       },
       {
@@ -335,22 +308,6 @@ export const buildCompleteSchemaGraph = ({
           name: b.name,
           item: b.path.startsWith("http") ? b.path : `${ORIGIN_SITE}${b.path}`,
         })),
-      },
-      {
-        "@type": "Review",
-        "@id": `${canonicalUrl}#review-1`,
-        itemReviewed: { "@id": `${canonicalUrl}#localbusiness` },
-        author: { "@type": "Person", name: picks[0] },
-        reviewRating: { "@type": "Rating", ratingValue: "5", bestRating: "5" },
-        reviewBody: `Booked PackYatra for our 2 BHK relocation in ${areaServedName}. The 5-layer packing, punctual crew, and transparent GST billing made the move completely stress-free.`,
-      },
-      {
-        "@type": "Review",
-        "@id": `${canonicalUrl}#review-2`,
-        itemReviewed: { "@id": `${canonicalUrl}#localbusiness` },
-        author: { "@type": "Person", name: picks[1] },
-        reviewRating: { "@type": "Rating", ratingValue: "4.9", bestRating: "5" },
-        reviewBody: `Zero damage during shifting from ${routeFrom || location}. Furniture dismantling, appliance wrapping, and GPS tracking worked seamlessly.`,
       },
       {
         "@type": "FAQPage",

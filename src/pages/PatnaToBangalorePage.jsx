@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { useParams, Navigate, Link } from "react-router-dom";
+import { useParams, Link } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faCheck,
@@ -16,6 +16,7 @@ import {
   faUserShield,
 } from "@fortawesome/free-solid-svg-icons";
 import RouteHeroBanner from "../components/RouteHeroBanner";
+import NotFound from "./NotFound";
 import Modal from "./Model";
 import PatnaToBangaloreSection from "../components/PatnaToBangaloreSection";
 import CitySeoInsightsSection from "../components/CitySeoInsightsSection";
@@ -131,7 +132,7 @@ const PatnaToBangalorePage = ({ onLoginStatusChange }) => {
   }, [lookupSlug]);
 
   if (!route) {
-    return <Navigate to="/" replace />;
+    return <NotFound />;
   }
 
   const originDisplay = isHub ? "Patna" : `${route.originLocation}, Patna`;

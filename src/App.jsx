@@ -39,6 +39,7 @@ const UserProfile = lazyWithRetry(() => import("./components/UserProfile"));
 const HomeAdmin = lazyWithRetry(() => import("./pages/HomeAdmin.jsx"));
 const ProgrammaticSeoPage = lazyWithRetry(() => import("./pages/ProgrammaticSeoPage.jsx"));
 const SeoArchitecturePage = lazyWithRetry(() => import("./pages/SeoArchitecturePage.jsx"));
+const NotFound = lazyWithRetry(() => import("./pages/NotFound.jsx"));
 
 const RouteSlugDispatcher = ({ onLoginStatusChange }) => {
   const { routeSlug } = useParams();
@@ -76,7 +77,7 @@ const CorridorNestedDispatcher = ({ onLoginStatusChange }) => {
   if (resolveCorridorOrRouteBySlug(routeSlug, locationSlug)) {
     return <CorridorToBangalorePage onLoginStatusChange={onLoginStatusChange} />;
   }
-  return <Navigate to="/" replace />;
+  return <NotFound />;
 };
 
 const MainRoutesWithBoundary = ({ onLoginStatusChange }) => {
@@ -115,9 +116,9 @@ const MainRoutesWithBoundary = ({ onLoginStatusChange }) => {
 
           {/* Static Pages */}
           <Route path="/about" element={<About />} />
-          <Route path="/about-us" element={<About />} />
+          <Route path="/about-us" element={<Navigate to="/about" replace />} />
           <Route path="/contact" element={<Contact />} />
-          <Route path="/contact-us" element={<Contact />} />
+          <Route path="/contact-us" element={<Navigate to="/contact" replace />} />
           <Route path="/faq" element={<FAQ />} />
           <Route path="/terms-and-conditions" element={<TermsAndConditions />} />
           <Route path="/refund-policy" element={<RefundPolicy />} />
@@ -177,6 +178,9 @@ const MainRoutesWithBoundary = ({ onLoginStatusChange }) => {
             path="/:routeSlug"
             element={<RouteSlugDispatcher onLoginStatusChange={onLoginStatusChange} />}
           />
+
+          {/* Fallback 404 */}
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </Suspense>
     </RouteErrorBoundary>

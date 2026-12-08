@@ -31,9 +31,17 @@ import {
   faChevronDown,
   faCar,
 } from "@fortawesome/free-solid-svg-icons";
+import { usePageSeo } from "../utils/seo";
 import "../styles/app-styles.css";
 
 const HomeAdmin = ({ onLoginStatusChange }) => {
+  usePageSeo({
+    title: "Admin Dispatch & Ticket Booking | PackYatra",
+    description: "Internal PackYatra dispatch and booking management console.",
+    canonicalPath: "/ticket-booking",
+    noIndex: true,
+  }, []);
+
   const [fromAddress, setFromAddress] = useState("");
   const [toAddress, setToAddress] = useState("");
   const [shiftingDate, setShiftingDate] = useState("");

@@ -46,6 +46,7 @@ const SeoArchitecturePage = () => {
       description:
         "Explore 780+ Bangalore 100km locality pages, 1,300+ Bangalore-India routes, structured JSON payloads, and XML sitemaps for PackYatra.",
       canonicalPath: "/seo-architecture",
+      noIndex: true,
     },
     []
   );
