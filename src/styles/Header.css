@@ -39,9 +39,9 @@
 
 .header-container {
   width: 100%;
-  max-width: 1320px;
-  margin: 0 auto;
-  padding: 0 24px;
+  max-width: 100%;
+  margin: 0;
+  padding: 0 24px 0 12px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -54,6 +54,9 @@
 .logo-container {
   display: flex;
   align-items: center;
+  justify-content: flex-start;
+  flex-shrink: 0;
+  margin-left: 0;
   text-decoration: none;
   cursor: pointer;
   user-select: none;
@@ -822,6 +825,9 @@ main.main-content {
    RESPONSIVE BREAKPOINTS
 ========================================================= */
 @media (max-width: 1080px) {
+  .header-container {
+    padding: 0 8px 0 0;
+  }
   .desktop-nav {
     display: none;
   }
