@@ -255,10 +255,19 @@ const Footer = () => {
             <Link to="/hyderabad-to-bangalore">Hyderabad to Bangalore</Link>
             <Link to="/mumbai-to-bangalore">Mumbai to Bangalore</Link>
             <Link to="/pune-to-bangalore">Pune to Bangalore</Link>
+            <Link to="/maharashtra-to-bangalore">Maharashtra to Bangalore</Link>
             <Link to="/delhi-to-bangalore">Delhi to Bangalore</Link>
             <Link to="/chennai-to-bangalore">Chennai to Bangalore</Link>
             <Link to="/kolkata-to-bangalore">Kolkata to Bangalore</Link>
+            <Link to="/west-bengal-to-bangalore">West Bengal to Bangalore</Link>
             <Link to="/patna-to-bangalore">Patna to Bangalore</Link>
+            <Link to="/bihar-to-bangalore">Bihar to Bangalore</Link>
+            <Link to="/up-to-bangalore">Uttar Pradesh to Bangalore</Link>
+            <Link to="/tamil-nadu-to-bangalore">Tamil Nadu to Bangalore</Link>
+            <Link to="/telangana-to-bangalore">Telangana to Bangalore</Link>
+            <Link to="/kerala-to-bangalore">Kerala to Bangalore</Link>
+            <Link to="/jharkhand-to-bangalore">Jharkhand to Bangalore</Link>
+            <Link to="/goa-to-bangalore">Goa to Bangalore</Link>
             <Link to="/gujarat-to-bangalore">Gujarat to Bangalore</Link>
             <Link to="/odisha-to-bangalore">Odisha to Bangalore</Link>
           </div>

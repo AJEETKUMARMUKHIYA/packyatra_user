@@ -114,7 +114,7 @@ const CorridorToBangaloreSection = ({
                 {routesToRender.map((route) => (
                   <Link
                     key={route.slug}
-                    to={`/${route.slug}`}
+                    to={route.canonicalPath || `/${route.slug}`}
                     className="intercity-route-card"
                     title={route.title}
                   >

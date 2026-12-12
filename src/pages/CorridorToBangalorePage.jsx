@@ -75,7 +75,7 @@ const CorridorToBangalorePage = ({
       : `${route.name}, ${corridor.displayOrigin}`;
     const seoTitle = `${route.title} | PackYatra`;
     const seoDescription = `Book verified packers and movers from ${seoOrigin} to Bangalore (${route.distanceKm.toLocaleString("en-IN")} km, ${route.transitDays}) starting ₹${route.basePrice.toLocaleString("en-IN")}. GPS tracking, part-load, car carrier & 5-layer packing.`;
-    const canonicalPath = `/${route.slug}`;
+    const canonicalPath = route.canonicalPath || `/${route.slug}`;
     const routeFaqs = buildIntercityRouteFaqs({
       originName: seoOrigin,
       destinationName: "Bangalore",

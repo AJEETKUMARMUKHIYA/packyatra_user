@@ -635,24 +635,26 @@ const collectRoutes = () => {
 
     for (const r of corridor.routes) {
       const rp = `/${r.slug}`;
+      const rCanonicalPath = r.canonicalPath || rp;
       const rTitle = `${r.title} | PackYatra`;
       const rDesc = `Book verified packers and movers from ${r.name}, ${corridor.displayOrigin} to Bangalore (${r.distanceKm.toLocaleString("en-IN")} km, ${r.transitDays}) starting ${formatInr(r.basePrice)}. GPS tracking, part-load, car carrier & 5-layer packing.`;
       add({
         path: rp,
+        canonicalPath: rCanonicalPath,
         title: rTitle,
         description: rDesc,
         keywords: `packers and movers ${r.name} to Bangalore, ${r.pincode} movers, PackYatra`,
         jsonLd: buildServiceJsonLd({
           title: rTitle,
           description: rDesc,
-          canonicalUrl: `${SITE_ORIGIN}${rp}`,
+          canonicalUrl: `${SITE_ORIGIN}${rCanonicalPath}`,
           originName: `${r.name}, ${corridor.displayOrigin}`,
           originRegion: corridor.state,
           basePrice: r.basePrice,
           breadcrumbs: [
             { name: "Home", path: "/" },
             { name: `${corridor.corridorName} to Bangalore`, path: hubPath },
-            { name: r.name, path: rp },
+            { name: r.name, path: rCanonicalPath },
           ],
         }),
         ssrBody: buildSsrBodyHtml({
