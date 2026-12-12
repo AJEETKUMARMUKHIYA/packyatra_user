@@ -4,6 +4,8 @@ import { BrowserRouter as Router, Routes, Route, useParams, Navigate, useLocatio
 
 import Header from "./components/Header.jsx";
 import Footer from "./components/Footer.jsx";
+import FloatingContactIcons from "./components/FloatingContactIcons.jsx";
+import GlobalChatbot from "./components/GlobalChatbot.jsx";
 import ScrollToTop from "./components/ScrollToTop.jsx";
 import UrlMasking from "./components/UrlMasking.jsx";
 import RouteErrorBoundary from "./components/RouteErrorBoundary.jsx";
@@ -211,6 +213,10 @@ const App = () => {
 
         {/* Footer always visible */}
         <Footer />
+
+        {/* Global Floating Call, WhatsApp & Chatbot Widgets */}
+        <FloatingContactIcons />
+        <GlobalChatbot />
       </div>
     </Router>
   );

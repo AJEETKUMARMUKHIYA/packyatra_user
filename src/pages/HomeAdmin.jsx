@@ -12,11 +12,7 @@ const adminTheme = createTheme({
 });
 //import FixedMovingForm from "../sections/FixedMovingForm";
 //import Modal from "../pages/Model";
-import ChatbotIcon from "../components/ChatbotIcon";
-import ChatbotWindow from "../components/ChatbotWindow";
 import "../styles/Home.css";
-//import Testimonials from "../pages/Testimonials"; 
-import FloatingContactIcons from "../components/FloatingContactIcons";
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
@@ -51,12 +47,9 @@ const HomeAdmin = ({ onLoginStatusChange }) => {
   const [shiftFromSuggestion, setShiftFromSuggestion] = useState([]);
   const [shiftingToSuggestion, setShiftingToSuggestion] = useState([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [isChatOpen, setIsChatOpen] = useState(false);
   // Coordinates for distance calculation
   const [fromCoords, setFromCoords] = useState(null); // {lat, lon}
   const [toCoords, setToCoords] = useState(null); // {lat, lon}
-  const [isOpen, setIsOpen] = useState(false);
-  const [isMinimized, setIsMinimized] = useState(false);
   const [distance, setDistance] = useState(0); // km
 
   // Fetch suggestions from Geoapify
@@ -76,21 +69,6 @@ const HomeAdmin = ({ onLoginStatusChange }) => {
     } catch (err) {
       console.error("Error fetching addresses:", err);
     }
-  };
-const handleToggle = () => {
-    setIsOpen(!isOpen);
-    if (isOpen) {
-      setIsMinimized(false);
-    }
-  };
-
-  const handleMinimize = () => {
-    setIsMinimized(!isMinimized);
-  };
-
-  const handleClose = () => {
-    setIsOpen(false);
-    setIsMinimized(false);
   };
   // Haversine formula to calculate distance in km
   const calculateDistance = (coord1, coord2) => {
@@ -135,25 +113,12 @@ const handleToggle = () => {
   const toggleFaq = (index) => {
     setActiveFaq(activeFaq === index ? null : index);
   };
-const [open, setOpen] = useState(false);
   return (
     <ThemeProvider theme={adminTheme}>
       <div className="home">
       <div className="home-content">
         <HomeSelection />
-       <FloatingContactIcons />
       </div>
-       <ChatbotIcon onClick={handleToggle} isOpen={isOpen} />
-        <ChatbotIcon  isOpen={open}  onClick={() => setOpen(!open)}/>
-
-      {open && <ChatbotWindow onClose={() => setOpen(false)} />}
-      {isOpen && (
-        <ChatbotWindow 
-          onClose={handleClose} 
-          onMinimize={handleMinimize}
-          isMinimized={isMinimized}
-        />
-      )}
     </div>
     </ThemeProvider>
   );

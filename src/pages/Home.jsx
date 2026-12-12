@@ -1,13 +1,9 @@
-import React, { useState, useEffect, lazy, Suspense } from "react";
+import React, { useState, useEffect } from "react";
 import HomeSelection from "../sections/HomeSelection";
 //import FixedMovingForm from "../sections/FixedMovingForm";
 //import Modal from "../pages/Model";
-import ChatbotIcon from "../components/ChatbotIcon";
 import "../styles/Home.css";
 //import Testimonials from "../pages/Testimonials"; 
-import FloatingContactIcons from "../components/FloatingContactIcons";
-
-const ChatbotWindow = lazy(() => import("../components/ChatbotWindow"));
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
@@ -125,12 +121,9 @@ const Home = ({ onLoginStatusChange }) => {
   const [shiftFromSuggestion, setShiftFromSuggestion] = useState([]);
   const [shiftingToSuggestion, setShiftingToSuggestion] = useState([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [isChatOpen, setIsChatOpen] = useState(false);
   // Coordinates for distance calculation
   const [fromCoords, setFromCoords] = useState(null); // {lat, lon}
   const [toCoords, setToCoords] = useState(null); // {lat, lon}
-  const [isOpen, setIsOpen] = useState(false);
-  const [isMinimized, setIsMinimized] = useState(false);
   const [distance, setDistance] = useState(0); // km
 
   // Fetch suggestions from Geoapify
@@ -150,21 +143,6 @@ const Home = ({ onLoginStatusChange }) => {
     } catch (err) {
       console.error("Error fetching addresses:", err);
     }
-  };
-const handleToggle = () => {
-    setIsOpen(!isOpen);
-    if (isOpen) {
-      setIsMinimized(false);
-    }
-  };
-
-  const handleMinimize = () => {
-    setIsMinimized(!isMinimized);
-  };
-
-  const handleClose = () => {
-    setIsOpen(false);
-    setIsMinimized(false);
   };
   // Haversine formula to calculate distance in km
   const calculateDistance = (coord1, coord2) => {
@@ -209,24 +187,11 @@ const handleToggle = () => {
   const toggleFaq = (index) => {
     setActiveFaq(activeFaq === index ? null : index);
   };
-const [open, setOpen] = useState(false);
   return (
     <div className="home">
       <div className="home-content">
         <HomeSelection onLoginStatusChange={onLoginStatusChange} />
-        <FloatingContactIcons />
       </div>
-      <ChatbotIcon onClick={handleToggle} isOpen={isOpen} />
-
-      {isOpen && (
-        <Suspense fallback={null}>
-          <ChatbotWindow 
-            onClose={handleClose} 
-            onMinimize={handleMinimize}
-            isMinimized={isMinimized}
-          />
-        </Suspense>
-      )}
     </div>
   );
 };

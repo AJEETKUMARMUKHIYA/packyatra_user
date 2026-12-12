@@ -10,17 +10,19 @@ const FloatingContactIcons = () => {
         href="tel:+919071535535"
         className="icon call-icon"
         aria-label="Call PackYatra 24/7 Support"
+        title="Call +91 90715 35535"
       >
         <Phone size={20} strokeWidth={2.2} aria-hidden="true" />
       </a>
 
       {/* WhatsApp */}
       <a
-        href="https://wa.me/9071535535"
+        href="https://wa.me/919071535535"
         target="_blank"
-        rel="noreferrer"
+        rel="noopener noreferrer"
         className="icon whatsapp-icon"
         aria-label="Chat with PackYatra on WhatsApp"
+        title="Chat on WhatsApp"
       >
         <svg
           width="22"
