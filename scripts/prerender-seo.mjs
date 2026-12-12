@@ -3,6 +3,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { WITHIN_CITY_LOCALITIES } from "../src/data/withinCityLocalities.js";
 import { INTERCITY_ROUTES } from "../src/data/intercityRoutes.js";
+import { HYDERABAD_TO_BANGALORE_ROUTES } from "../src/data/hyderabadToBangaloreRoutes.js";
+import { PATNA_TO_BANGALORE_ROUTES } from "../src/data/patnaToBangaloreRoutes.js";
 import { ORIGIN_TO_BANGALORE_CORRIDORS } from "../src/data/originToBangaloreCorridors.js";
 import { SERVICE_PAGES_CATALOG } from "../src/data/servicePagesCatalog.js";
 import { BANGALORE_100KM_LOCALITIES } from "../src/data/bangalore100kmLocalities.js";
@@ -17,7 +19,6 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, "..");
 const DIST_DIR = path.join(ROOT_DIR, "dist");
 const SITE_ORIGIN = "https://packyatra.com";
-const INCLUDE_ALL = process.argv.includes("--all");
 
 const escapeHtmlAttr = (val) =>
   String(val || "")
@@ -34,6 +35,8 @@ const escapeHtmlText = (val) =>
 
 const safeJsonLdString = (data) =>
   JSON.stringify(data).replace(/</g, "\\u003c");
+
+const formatInr = (val) => `₹${Number(val).toLocaleString("en-IN")}`;
 
 const buildServiceJsonLd = ({
   title,
@@ -87,7 +90,7 @@ const buildServiceJsonLd = ({
               "@type": "ListItem",
               position: idx + 1,
               name: c.name,
-              item: `${SITE_ORIGIN}${c.path}`,
+              item: c.path === "/" ? `${SITE_ORIGIN}/` : `${SITE_ORIGIN}${c.path}`,
             })),
           },
         ]
@@ -95,23 +98,106 @@ const buildServiceJsonLd = ({
   ],
 });
 
+const buildSsrBodyHtml = ({
+  h1,
+  description,
+  breadcrumbs = [],
+  highlights = [],
+  sections = [],
+  faqs = [],
+  links = [],
+}) => {
+  const breadcrumbHtml =
+    breadcrumbs.length > 0
+      ? `<nav aria-label="Breadcrumb"><ol>${breadcrumbs
+          .map(
+            (b) =>
+              `<li><a href="${escapeHtmlAttr(b.path)}">${escapeHtmlText(b.name)}</a></li>`
+          )
+          .join("")}</ol></nav>`
+      : "";
+
+  const highlightsHtml =
+    highlights.length > 0
+      ? `<section aria-label="Relocation Summary"><ul>${highlights
+          .map((item) => `<li>${escapeHtmlText(item)}</li>`)
+          .join("")}</ul></section>`
+      : "";
+
+  const sectionsHtml = sections
+    .map(
+      (sec) =>
+        `<section><h2>${escapeHtmlText(sec.heading)}</h2>${(sec.paragraphs || [])
+          .map((p) => `<p>${escapeHtmlText(p)}</p>`)
+          .join("")}</section>`
+    )
+    .join("");
+
+  const faqHtml =
+    faqs.length > 0
+      ? `<section aria-label="Frequently Asked Questions"><h2>Frequently Asked Questions</h2><dl>${faqs
+          .map(
+            (f) =>
+              `<dt>${escapeHtmlText(f.q)}</dt><dd>${escapeHtmlText(f.a)}</dd>`
+          )
+          .join("")}</dl></section>`
+      : "";
+
+  const linksHtml =
+    links.length > 0
+      ? `<nav aria-label="Related Relocation Pages"><ul>${links
+          .slice(0, 12)
+          .map(
+            (l) =>
+              `<li><a href="${escapeHtmlAttr(l.path)}">${escapeHtmlText(l.label)}</a></li>`
+          )
+          .join("")}</ul></nav>`
+      : "";
+
+  return `<main class="py-ssr-shell" style="max-width:1100px;margin:0 auto;padding:32px 20px;font-family:system-ui,-apple-system,sans-serif;color:#0f172a;line-height:1.6">${breadcrumbHtml}<article><h1>${escapeHtmlText(
+    h1
+  )}</h1><p>${escapeHtmlText(description)}</p>${highlightsHtml}${sectionsHtml}${faqHtml}${linksHtml}</article></main>`;
+};
+
 const collectRoutes = () => {
   const routes = new Map();
   const add = (route) => {
     const cleanPath = route.path.startsWith("/") ? route.path : `/${route.path}`;
     if (cleanPath === "/" || routes.has(cleanPath)) return;
-    routes.set(cleanPath, { ...route, path: cleanPath });
+    routes.set(cleanPath, {
+      ...route,
+      path: cleanPath,
+      canonicalPath: route.canonicalPath || cleanPath,
+      noIndex: Boolean(route.noIndex),
+    });
   };
+
+  const coreLinks = [
+    { label: "Within-City Packers and Movers Bangalore", path: "/within-city" },
+    { label: "Household Shifting", path: "/household-shifting" },
+    { label: "Local Shifting", path: "/local-shifting" },
+    { label: "Domestic Relocation", path: "/domestic-relocation" },
+    { label: "Office Relocation", path: "/office-relocation" },
+    { label: "Car Transport", path: "/car-transport" },
+    { label: "Bike Transport", path: "/bike-transport" },
+    { label: "Contact PackYatra", path: "/contact" },
+  ];
 
   // 1. Static core pages
   [
     {
       path: "/about",
+      h1: "About PackYatra Relocation Pvt. Ltd.",
       title: "About PackYatra – Verified Packers and Movers in India",
       description:
         "Learn about PackYatra's licensed fleet, 5-layer packing standards, transit insurance coverage, and pan-India relocation network across 50+ cities.",
       keywords:
         "about packyatra, packyatra relocation, packers and movers company india, trusted movers bangalore",
+      highlights: [
+        "Licensed closed-container fleet & background-verified in-house crews",
+        "5-ply corrugated boxes, bubble wrap, foam sheets & wooden crating",
+        "IBA-compliant GST invoicing & live GPS tracking across 550+ Indian cities",
+      ],
       jsonLd: {
         "@context": "https://schema.org",
         "@type": "AboutPage",
@@ -121,11 +207,17 @@ const collectRoutes = () => {
     },
     {
       path: "/contact",
+      h1: "Contact PackYatra Dispatch & Relocation Support",
       title: "Contact PackYatra – 24/7 Moving Support & Dispatch Desk",
       description:
         "Reach PackYatra for instant relocation quotes, on-site video surveys, shipment tracking support, or corporate moving inquiries across Bangalore & India.",
       keywords:
         "contact packyatra, packers and movers phone number bangalore, packyatra customer support, moving quote inquiry",
+      highlights: [
+        "24/7 Dispatch Desk: +91-90715-35535",
+        "Email Support: support@packyatra.com",
+        "Same-day local dispatch across Bengaluru & nationwide intercity support",
+      ],
       jsonLd: {
         "@context": "https://schema.org",
         "@type": "ContactPage",
@@ -135,30 +227,50 @@ const collectRoutes = () => {
     },
     {
       path: "/faq",
+      h1: "Packers and Movers Frequently Asked Questions",
       title: "Moving & Shifting FAQs – Pricing, Insurance & Transit | PackYatra",
       description:
         "Find answers to common packers and movers questions on shifting charges, transit insurance, 5-layer packing materials, live GPS tracking, and rescheduling.",
       keywords:
         "packers and movers faq, shifting charges questions, transit insurance packers and movers, packyatra faq",
+      faqs: [
+        {
+          q: "How are PackYatra shifting charges calculated?",
+          a: "Pricing is calculated transparently using household volume in cubic feet (CFT), transit distance, floor/lift access, and selected packing grade.",
+        },
+        {
+          q: "Do you provide GST bills and transit insurance?",
+          a: "Yes. PackYatra issues official GST invoices accepted for corporate reimbursement along with comprehensive all-risk transit insurance options.",
+        },
+      ],
     },
     {
       path: "/booking",
+      h1: "Book Packers and Movers Online – Inventory & Quote",
       title: "Book Packers & Movers Online – Inventory & Quote | PackYatra",
       description:
         "Select household inventory items, choose multi-layer packing grades, and book verified PackYatra shifting crews online with instant transparent pricing.",
       keywords:
         "book packers and movers online, moving inventory calculator, house shifting booking packyatra",
+      highlights: [
+        "Itemized household & office inventory selector",
+        "Instant volume (CFT) calculation and multi-layer packing tier selection",
+        "Zero hidden fees & flexible move-date scheduling",
+      ],
     },
     {
       path: "/sitemap",
+      h1: "PackYatra Directory – All Routes, Localities & Services",
       title: "HTML & XML Sitemap – All Locations & Routes | PackYatra",
       description:
         "Browse PackYatra relocation routes, Bangalore within-city localities, intercity hubs, quote calculators, and customer support pages.",
       keywords:
         "packyatra sitemap, all locations packers and movers, bangalore within city routes, intercity shifting directory",
+      links: coreLinks,
     },
     {
       path: "/terms-and-conditions",
+      h1: "PackYatra Terms & Conditions",
       title: "Terms & Conditions | PackYatra",
       description:
         "Read PackYatra terms and conditions covering quotation estimates, transit insurance, liability, scheduling, and relocation policies.",
@@ -166,6 +278,7 @@ const collectRoutes = () => {
     },
     {
       path: "/refund-policy",
+      h1: "Cancellation & Refund Policy",
       title: "Refund & Cancellation Policy | PackYatra",
       description:
         "Review PackYatra booking cancellation windows, rescheduling rules, and refund timelines.",
@@ -173,25 +286,41 @@ const collectRoutes = () => {
     },
     {
       path: "/privacy-policy",
+      h1: "Privacy & Data Protection Policy",
       title: "Privacy Policy | PackYatra",
       description:
         "Learn how PackYatra protects your relocation, contact, and booking data.",
       keywords: "packyatra privacy policy, customer data protection",
     },
-  ].forEach(add);
+  ].forEach((p) =>
+    add({
+      ...p,
+      ssrBody: buildSsrBodyHtml({
+        h1: p.h1,
+        description: p.description,
+        breadcrumbs: [
+          { name: "Home", path: "/" },
+          { name: p.h1, path: p.path },
+        ],
+        highlights: p.highlights || [],
+        faqs: p.faqs || [],
+        links: p.links || coreLinks,
+      }),
+    })
+  );
 
   // 2. Within-city hub + 50 Bangalore areas
+  const withinHubDesc =
+    "Compare within-city packers and movers across 50 Bangalore localities from ₹2,700. Same-day 3–5 hour home, PG, flat & office shifting by PackYatra.";
   add({
     path: "/within-city",
     title: "Within-City Packers and Movers in Bangalore (50 Areas) | PackYatra",
-    description:
-      "Compare within-city packers and movers across 50 Bangalore localities from ₹2,700. Same-day 3–5 hour home, PG, flat & office shifting by PackYatra.",
+    description: withinHubDesc,
     keywords:
       "within city packers and movers bangalore, local packers and movers bangalore, same day house shifting bangalore",
     jsonLd: buildServiceJsonLd({
       title: "Within-City Packers and Movers in Bangalore (50 Areas) | PackYatra",
-      description:
-        "Compare within-city packers and movers across 50 Bangalore localities from ₹2,700.",
+      description: withinHubDesc,
       canonicalUrl: `${SITE_ORIGIN}/within-city`,
       originName: "Bengaluru",
       originRegion: "Karnataka",
@@ -201,12 +330,29 @@ const collectRoutes = () => {
         { name: "Within-City Bangalore", path: "/within-city" },
       ],
     }),
+    ssrBody: buildSsrBodyHtml({
+      h1: "Within-City Packers and Movers in Bangalore (50 Areas)",
+      description: withinHubDesc,
+      breadcrumbs: [
+        { name: "Home", path: "/" },
+        { name: "Within-City Bangalore", path: "/within-city" },
+      ],
+      highlights: [
+        "Starting at ₹2,700 for 1 BHK / PG shifting",
+        "Same-day 2–5 hour local Bangalore door-to-door completion",
+        "Covers East, South-East IT Corridor, North, West & Central Bengaluru",
+      ],
+      links: WITHIN_CITY_LOCALITIES.slice(0, 12).map((l) => ({
+        label: `Packers and Movers in ${l.name}`,
+        path: `/within-city/${l.slug}`,
+      })),
+    }),
   });
 
   for (const loc of WITHIN_CITY_LOCALITIES) {
     const p = `/within-city/${loc.slug}`;
     const title = `Packers and Movers in ${loc.name}, Bangalore | PackYatra`;
-    const description = `Hire packers and movers in ${loc.name} (${loc.pincode}), ${loc.zone}. Same-day house, PG & flat shifting from ₹${loc.startingPrice.toLocaleString("en-IN")} with PackYatra.`;
+    const description = `Hire packers and movers in ${loc.name} (${loc.pincode}), ${loc.zone}. Same-day house, PG & flat shifting from ${formatInr(loc.startingPrice)} with PackYatra.`;
     add({
       path: p,
       title,
@@ -225,14 +371,38 @@ const collectRoutes = () => {
           { name: loc.name, path: p },
         ],
       }),
+      ssrBody: buildSsrBodyHtml({
+        h1: `Packers and Movers in ${loc.name}, Bangalore (${loc.pincode})`,
+        description,
+        breadcrumbs: [
+          { name: "Home", path: "/" },
+          { name: "Within-City Bangalore", path: "/within-city" },
+          { name: loc.name, path: p },
+        ],
+        highlights: [
+          `Zone: ${loc.zone} · Dispatch Hub: ${loc.dispatchHub}`,
+          `Starting Estimate: ${formatInr(loc.startingPrice)} · Transit Window: ${loc.avgTransitTime}`,
+          `Property Coverage: ${loc.propertyMix}`,
+        ],
+        sections: [
+          {
+            heading: `Local Shifting & Society Relocation in ${loc.name}`,
+            paragraphs: [
+              `PackYatra provides verified local packers and movers in ${loc.name} (${loc.pincode}) with 5-layer packing, furniture dismantling/reassembly, and dedicated closed containers dispatched from ${loc.dispatchHub}.`,
+              `Nearby corridors served same-day include ${(loc.nearbyCorridors || []).join(", ")}.`,
+            ],
+          },
+        ],
+        links: coreLinks,
+      }),
     });
   }
 
-  // 3. Intercity routes
+  // 3. Intercity routes (Bangalore -> 69 cities)
   for (const route of INTERCITY_ROUTES) {
     const p = `/${route.slug}`;
     const title = `${route.title} | PackYatra`;
-    const description = `Book ${route.title} (${route.distanceKm.toLocaleString("en-IN")} km, ${route.transitDays}) starting ₹${route.basePrice.toLocaleString("en-IN")}. Live GPS tracking, part-load, car carrier & 5-layer packing.`;
+    const description = `Book ${route.title} (${route.distanceKm.toLocaleString("en-IN")} km, ${route.transitDays}) starting ${formatInr(route.basePrice)}. Live GPS tracking, part-load, car carrier & 5-layer packing.`;
     add({
       path: p,
       title,
@@ -252,34 +422,255 @@ const collectRoutes = () => {
           { name: route.title, path: p },
         ],
       }),
+      ssrBody: buildSsrBodyHtml({
+        h1: route.title,
+        description,
+        breadcrumbs: [
+          { name: "Home", path: "/" },
+          { name: route.title, path: p },
+        ],
+        highlights: [
+          `Route Distance: ~${route.distanceKm.toLocaleString("en-IN")} km · Estimated Transit: ${route.transitDays}`,
+          `Starting Price: ${formatInr(route.basePrice)} · Dedicated & Part-Load Containers`,
+          `Car Carrier, Bike Crating & IBA-Compliant GST Billing Included`,
+        ],
+        sections: [
+          {
+            heading: `House, Office & Vehicle Shifting from Bangalore to ${route.destination}`,
+            paragraphs: [
+              `Schedule verified intercity movers from Bangalore to ${route.destination} (${route.state}) with 5-layer cushioning, live GPS vehicle tracking, and comprehensive transit insurance.`,
+            ],
+          },
+        ],
+        links: coreLinks,
+      }),
     });
   }
 
-  // 4. Hyderabad, Patna, and Corridor hubs
+  // 4. Hyderabad, Patna, and Corridor hubs + all corridor origin sub-routes
+  const hydHubDesc =
+    "Hire verified packers and movers from Hyderabad to Bangalore (575 km, 1–2 Days) starting ₹9,000 with 5-layer packing and live GPS tracking.";
   add({
     path: "/hyderabad-to-bangalore",
     title: "Packers and Movers from Hyderabad to Bangalore | PackYatra",
-    description:
-      "Hire verified packers and movers from Hyderabad to Bangalore (575 km, 1–2 Days) starting ₹9,000 with 5-layer packing and live GPS tracking.",
+    description: hydHubDesc,
     keywords:
       "packers and movers hyderabad to bangalore, hyderabad to bangalore house shifting, PackYatra",
+    jsonLd: buildServiceJsonLd({
+      title: "Packers and Movers from Hyderabad to Bangalore | PackYatra",
+      description: hydHubDesc,
+      canonicalUrl: `${SITE_ORIGIN}/hyderabad-to-bangalore`,
+      originName: "Hyderabad",
+      originRegion: "Telangana",
+      basePrice: 9000,
+      breadcrumbs: [
+        { name: "Home", path: "/" },
+        { name: "Hyderabad to Bangalore", path: "/hyderabad-to-bangalore" },
+      ],
+    }),
+    ssrBody: buildSsrBodyHtml({
+      h1: "Packers and Movers from Hyderabad to Bangalore",
+      description: hydHubDesc,
+      breadcrumbs: [
+        { name: "Home", path: "/" },
+        { name: "Hyderabad to Bangalore", path: "/hyderabad-to-bangalore" },
+      ],
+      links: HYDERABAD_TO_BANGALORE_ROUTES.slice(0, 12).map((r) => ({
+        label: r.title,
+        path: `/${r.slug}`,
+      })),
+    }),
   });
+
+  for (const r of HYDERABAD_TO_BANGALORE_ROUTES) {
+    const p = `/${r.slug}`;
+    const title = `${r.title} | PackYatra`;
+    const description = `Hire verified packers and movers from ${r.originLocation}, Hyderabad (${r.pincode}) to Bangalore (${r.distanceKm} km, ${r.transitDays}) starting ${formatInr(r.basePrice)}.`;
+    add({
+      path: p,
+      title,
+      description,
+      keywords: `packers and movers ${r.originLocation} to Bangalore, Hyderabad ${r.pincode} to Bangalore shifting, PackYatra`,
+      jsonLd: buildServiceJsonLd({
+        title,
+        description,
+        canonicalUrl: `${SITE_ORIGIN}${p}`,
+        originName: `${r.originLocation}, Hyderabad`,
+        originRegion: "Telangana",
+        basePrice: r.basePrice,
+        breadcrumbs: [
+          { name: "Home", path: "/" },
+          { name: "Hyderabad to Bangalore", path: "/hyderabad-to-bangalore" },
+          { name: r.originLocation, path: p },
+        ],
+      }),
+      ssrBody: buildSsrBodyHtml({
+        h1: r.title,
+        description,
+        breadcrumbs: [
+          { name: "Home", path: "/" },
+          { name: "Hyderabad to Bangalore", path: "/hyderabad-to-bangalore" },
+          { name: r.originLocation, path: p },
+        ],
+        highlights: [
+          `Pickup Zone: ${r.originLocation} (${r.zone}, PIN ${r.pincode})`,
+          `Distance: ${r.distanceKm} km via NH-44 · Transit: ${r.transitDays} · From ${formatInr(r.basePrice)}`,
+        ],
+        links: coreLinks,
+      }),
+    });
+  }
+
+  const patHubDesc =
+    "Hire verified packers and movers from Patna to Bangalore (2,075 km, 4–6 Days) starting ₹17,500 with 5-layer packing and live GPS tracking.";
   add({
     path: "/patna-to-bangalore",
     title: "Packers and Movers from Patna to Bangalore | PackYatra",
-    description:
-      "Hire verified packers and movers from Patna to Bangalore (2,075 km, 4–6 Days) starting ₹17,500 with 5-layer packing and live GPS tracking.",
+    description: patHubDesc,
     keywords:
       "packers and movers patna to bangalore, patna to bangalore house shifting, PackYatra",
+    jsonLd: buildServiceJsonLd({
+      title: "Packers and Movers from Patna to Bangalore | PackYatra",
+      description: patHubDesc,
+      canonicalUrl: `${SITE_ORIGIN}/patna-to-bangalore`,
+      originName: "Patna",
+      originRegion: "Bihar",
+      basePrice: 17500,
+      breadcrumbs: [
+        { name: "Home", path: "/" },
+        { name: "Patna to Bangalore", path: "/patna-to-bangalore" },
+      ],
+    }),
+    ssrBody: buildSsrBodyHtml({
+      h1: "Packers and Movers from Patna to Bangalore",
+      description: patHubDesc,
+      breadcrumbs: [
+        { name: "Home", path: "/" },
+        { name: "Patna to Bangalore", path: "/patna-to-bangalore" },
+      ],
+      links: PATNA_TO_BANGALORE_ROUTES.slice(0, 12).map((r) => ({
+        label: r.title,
+        path: `/${r.slug}`,
+      })),
+    }),
   });
-  for (const corridor of ORIGIN_TO_BANGALORE_CORRIDORS) {
-    const p = `/${corridor.hubSlug}`;
+
+  for (const r of PATNA_TO_BANGALORE_ROUTES) {
+    const p = `/${r.slug}`;
+    const title = `${r.title} | PackYatra`;
+    const description = `Hire verified packers and movers from ${r.originLocation}, Patna (${r.pincode}) to Bangalore (${r.distanceKm.toLocaleString("en-IN")} km, ${r.transitDays}) starting ${formatInr(r.basePrice)}.`;
     add({
       path: p,
-      title: `Packers and Movers from ${corridor.corridorName} to Bangalore | PackYatra`,
-      description: `Book verified packers and movers from ${corridor.corridorName} (${corridor.state}) to Bangalore with 5-layer packing, car carrier & live GPS tracking.`,
-      keywords: `packers and movers ${corridor.corridorName} to Bangalore, ${corridor.state} to Bangalore movers, PackYatra`,
+      title,
+      description,
+      keywords: `packers and movers ${r.originLocation} Patna to Bangalore, Patna ${r.pincode} movers, PackYatra`,
+      jsonLd: buildServiceJsonLd({
+        title,
+        description,
+        canonicalUrl: `${SITE_ORIGIN}${p}`,
+        originName: `${r.originLocation}, Patna`,
+        originRegion: "Bihar",
+        basePrice: r.basePrice,
+        breadcrumbs: [
+          { name: "Home", path: "/" },
+          { name: "Patna to Bangalore", path: "/patna-to-bangalore" },
+          { name: r.originLocation, path: p },
+        ],
+      }),
+      ssrBody: buildSsrBodyHtml({
+        h1: r.title,
+        description,
+        breadcrumbs: [
+          { name: "Home", path: "/" },
+          { name: "Patna to Bangalore", path: "/patna-to-bangalore" },
+          { name: r.originLocation, path: p },
+        ],
+        highlights: [
+          `Pickup Zone: ${r.originLocation} (${r.zone}, PIN ${r.pincode})`,
+          `Distance: ${r.distanceKm.toLocaleString("en-IN")} km · Transit: ${r.transitDays} · From ${formatInr(r.basePrice)}`,
+        ],
+        links: coreLinks,
+      }),
     });
+  }
+
+  for (const corridor of ORIGIN_TO_BANGALORE_CORRIDORS) {
+    const hubPath = `/${corridor.hubSlug}`;
+    const hubTitle = `Packers and Movers from ${corridor.corridorName} to Bangalore | PackYatra`;
+    const hubDesc = `Book verified packers and movers from ${corridor.corridorName} (${corridor.state}) to Bangalore with 5-layer packing, car carrier & live GPS tracking.`;
+    add({
+      path: hubPath,
+      title: hubTitle,
+      description: hubDesc,
+      keywords: `packers and movers ${corridor.corridorName} to Bangalore, ${corridor.state} to Bangalore movers, PackYatra`,
+      jsonLd: buildServiceJsonLd({
+        title: hubTitle,
+        description: hubDesc,
+        canonicalUrl: `${SITE_ORIGIN}${hubPath}`,
+        originName: corridor.corridorName,
+        originRegion: corridor.state,
+        basePrice: corridor.defaultBasePrice,
+        breadcrumbs: [
+          { name: "Home", path: "/" },
+          { name: `${corridor.corridorName} to Bangalore`, path: hubPath },
+        ],
+      }),
+      ssrBody: buildSsrBodyHtml({
+        h1: `Packers and Movers from ${corridor.corridorName} to Bangalore`,
+        description: hubDesc,
+        breadcrumbs: [
+          { name: "Home", path: "/" },
+          { name: `${corridor.corridorName} to Bangalore`, path: hubPath },
+        ],
+        highlights: [
+          `Highway Corridor: ${corridor.highwayLabel} via ${corridor.waypoints}`,
+          `Estimated Transit: ${corridor.defaultTransitDays} · Starting ${formatInr(corridor.defaultBasePrice)}`,
+        ],
+        links: corridor.routes.slice(0, 12).map((r) => ({
+          label: r.title,
+          path: `/${r.slug}`,
+        })),
+      }),
+    });
+
+    for (const r of corridor.routes) {
+      const rp = `/${r.slug}`;
+      const rTitle = `${r.title} | PackYatra`;
+      const rDesc = `Book verified packers and movers from ${r.name}, ${corridor.displayOrigin} to Bangalore (${r.distanceKm.toLocaleString("en-IN")} km, ${r.transitDays}) starting ${formatInr(r.basePrice)}. GPS tracking, part-load, car carrier & 5-layer packing.`;
+      add({
+        path: rp,
+        title: rTitle,
+        description: rDesc,
+        keywords: `packers and movers ${r.name} to Bangalore, ${r.pincode} movers, PackYatra`,
+        jsonLd: buildServiceJsonLd({
+          title: rTitle,
+          description: rDesc,
+          canonicalUrl: `${SITE_ORIGIN}${rp}`,
+          originName: `${r.name}, ${corridor.displayOrigin}`,
+          originRegion: corridor.state,
+          basePrice: r.basePrice,
+          breadcrumbs: [
+            { name: "Home", path: "/" },
+            { name: `${corridor.corridorName} to Bangalore`, path: hubPath },
+            { name: r.name, path: rp },
+          ],
+        }),
+        ssrBody: buildSsrBodyHtml({
+          h1: r.title,
+          description: rDesc,
+          breadcrumbs: [
+            { name: "Home", path: "/" },
+            { name: `${corridor.corridorName} to Bangalore`, path: hubPath },
+            { name: r.name, path: rp },
+          ],
+          highlights: [
+            `Zone: ${r.zone} · PIN ${r.pincode} · Highway: ${corridor.highwayLabel}`,
+            `Distance: ${r.distanceKm.toLocaleString("en-IN")} km · Transit: ${r.transitDays} · From ${formatInr(r.basePrice)}`,
+          ],
+          links: coreLinks,
+        }),
+      });
+    }
   }
 
   // 5. Core Service SEO Pages
@@ -288,44 +679,102 @@ const collectRoutes = () => {
     if (payload) {
       add({
         path: payload.slug,
+        canonicalPath: payload.canonicalPath,
+        noIndex: payload.noIndex,
         title: payload.seoTitle,
         description: payload.metaDescription,
         keywords: payload.keywords.join(", "),
         jsonLd: payload.schema,
+        ssrBody: buildSsrBodyHtml({
+          h1: payload.h1,
+          description: payload.metaDescription,
+          breadcrumbs: payload.breadcrumbs,
+          highlights: payload.pricingTable.map(
+            (r) => `${r.moveType}: ${r.range} (${r.localOrTransit})`
+          ),
+          sections: payload.sections.slice(0, 6),
+          faqs: payload.faq.slice(0, 6),
+          links: payload.internalLinks,
+        }),
       });
     }
   }
 
-  // 6. Programmatic Bangalore 100km & Pan-India routes (top 50 each by default, or all with --all)
-  const locs = INCLUDE_ALL
-    ? BANGALORE_100KM_LOCALITIES
-    : BANGALORE_100KM_LOCALITIES.slice(0, 50);
-  for (const loc of locs) {
+  // 6. All Bangalore 100km localities (overlaps keep canonical -> /within-city/<slug>)
+  for (const loc of BANGALORE_100KM_LOCALITIES) {
     const payload = generateLocationSeoPayload(loc);
     if (payload) {
       add({
         path: payload.slug,
+        canonicalPath: payload.canonicalPath,
+        noIndex: payload.noIndex,
         title: payload.seoTitle,
         description: payload.metaDescription,
         keywords: payload.keywords.join(", "),
         jsonLd: payload.schema,
+        ssrBody: buildSsrBodyHtml({
+          h1: payload.h1,
+          description: payload.metaDescription,
+          breadcrumbs: payload.breadcrumbs,
+          highlights: payload.pricingTable.map(
+            (r) => `${r.moveType}: ${r.range} (${r.localOrTransit})`
+          ),
+          sections: payload.sections.slice(0, 6),
+          faqs: payload.faq.slice(0, 5),
+          links: payload.internalLinks,
+        }),
       });
     }
   }
 
-  const cities = INCLUDE_ALL
-    ? INDIA_CITIES_CATALOG
-    : INDIA_CITIES_CATALOG.slice(0, 25);
-  for (const city of cities) {
+  // 7. All Pan-India routes (overlaps keep canonical -> primary sitemap.xml route)
+  for (const city of INDIA_CITIES_CATALOG) {
     for (const slug of [city.bangaloreToCitySlug, city.cityToBangaloreSlug]) {
       const payload = generateRouteSeoPayload(slug);
       if (payload) {
         add({
           path: payload.slug,
+          canonicalPath: payload.canonicalPath,
+          noIndex: payload.noIndex,
           title: payload.seoTitle,
           description: payload.metaDescription,
           keywords: payload.keywords.join(", "),
           jsonLd: payload.schema,
+          ssrBody: buildSsrBodyHtml({
+            h1: payload.h1,
+            description: payload.metaDescription,
+            breadcrumbs: payload.breadcrumbs,
+            highlights: payload.pricingTable.map(
+              (r) => `${r.moveType}: ${r.range} (${r.localOrTransit})`
+            ),
+            sections: payload.sections.slice(0, 5),
+            faqs: payload.faq.slice(0, 5),
+            links: payload.internalLinks,
+          }),
+        });
+      }
+    }
+  }
+
+  // 8. Legacy service-in-locality combinations (pre-render with noindex + parent canonical so GSC validation clears immediately)
+  for (const srv of SERVICE_PAGES_CATALOG) {
+    for (const loc of BANGALORE_100KM_LOCALITIES.slice(0, 60)) {
+      const payload = generateServiceSeoPayload(`${srv.slug}-in-${loc.slug}`);
+      if (payload) {
+        add({
+          path: payload.slug,
+          canonicalPath: payload.canonicalPath,
+          noIndex: true,
+          title: payload.seoTitle,
+          description: payload.metaDescription,
+          keywords: payload.keywords.join(", "),
+          jsonLd: payload.schema,
+          ssrBody: buildSsrBodyHtml({
+            h1: payload.h1,
+            description: payload.metaDescription,
+            breadcrumbs: payload.breadcrumbs,
+            links: coreLinks,
+          }),
         });
       }
     }
@@ -335,17 +784,25 @@ const collectRoutes = () => {
 };
 
 const renderHtmlForRoute = (templateHtml, route) => {
-  const canonicalUrl = `${SITE_ORIGIN}${route.path}`;
+  const canonicalPath = route.canonicalPath || route.path;
+  const canonicalUrl =
+    canonicalPath === "/" ? `${SITE_ORIGIN}/` : `${SITE_ORIGIN}${canonicalPath}`;
+  const ogUrl = `${SITE_ORIGIN}${route.path}`;
   const titleText = escapeHtmlText(route.title);
   const titleAttr = escapeHtmlAttr(route.title);
   const descAttr = escapeHtmlAttr(route.description);
   const keywordsAttr = escapeHtmlAttr(route.keywords || "");
+  const robotsValue = route.noIndex ? "noindex, nofollow" : "index, follow";
 
   let html = templateHtml;
   html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${titleText}</title>`);
   html = html.replace(
     /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/i,
     `<meta name="description" content="${descAttr}" />`
+  );
+  html = html.replace(
+    /<meta\s+name="robots"\s+content="[^"]*"\s*\/?>/i,
+    `<meta name="robots" content="${robotsValue}" />`
   );
   if (keywordsAttr) {
     html = html.replace(
@@ -367,7 +824,7 @@ const renderHtmlForRoute = (templateHtml, route) => {
   );
   html = html.replace(
     /<meta\s+property="og:url"\s+content="[^"]*"\s*\/?>/i,
-    `<meta property="og:url" content="${canonicalUrl}" />`
+    `<meta property="og:url" content="${ogUrl}" />`
   );
   html = html.replace(
     /<meta\s+name="twitter:title"\s+content="[^"]*"\s*\/?>/i,
@@ -387,6 +844,13 @@ const renderHtmlForRoute = (templateHtml, route) => {
     );
   }
 
+  if (route.ssrBody) {
+    html = html.replace(
+      /<div\s+id="root"><\/div>/i,
+      `<div id="root">${route.ssrBody}</div>`
+    );
+  }
+
   return html;
 };
 
@@ -400,16 +864,14 @@ const run = () => {
   const routes = collectRoutes();
 
   for (const route of routes) {
-    const outDir = path.join(DIST_DIR, route.path.replace(/^\/+/, ""));
-    fs.mkdirSync(outDir, { recursive: true });
-    fs.writeFileSync(
-      path.join(outDir, "index.html"),
-      renderHtmlForRoute(templateHtml, route),
-      "utf8"
-    );
+    const cleanRel = route.path.replace(/^\/+/, "").replace(/\/+$/, "");
+    if (!cleanRel) continue;
+    const outFile = path.join(DIST_DIR, `${cleanRel}.html`);
+    fs.mkdirSync(path.dirname(outFile), { recursive: true });
+    fs.writeFileSync(outFile, renderHtmlForRoute(templateHtml, route), "utf8");
   }
 
-  console.log(`Pre-rendered SEO metadata for ${routes.length} routes.`);
+  console.log(`Pre-rendered semantic HTML + SEO metadata for ${routes.length} routes.`);
 };
 
 run();

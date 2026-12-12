@@ -17,6 +17,27 @@ import {
   SERVICE_PAGES_CATALOG,
   findServicePageBySlug,
 } from "../data/servicePagesCatalog.js";
+import { WITHIN_CITY_LOCALITIES } from "../data/withinCityLocalities.js";
+import { INTERCITY_ROUTES } from "../data/intercityRoutes.js";
+import { ORIGIN_TO_BANGALORE_CORRIDORS } from "../data/originToBangaloreCorridors.js";
+
+const WITHIN_CITY_SLUG_SET = new Set(WITHIN_CITY_LOCALITIES.map((l) => l.slug));
+const PRIMARY_OUTBOUND_ROUTE_SET = new Set(
+  INTERCITY_ROUTES.map((r) => r.slug.replace(/^bangalore-to-/, ""))
+);
+const PRIMARY_INBOUND_CORRIDOR_SET = new Set([
+  "hyderabad",
+  "patna",
+  ...ORIGIN_TO_BANGALORE_CORRIDORS.map((c) =>
+    c.hubSlug.replace(/-to-bangalore$/, "")
+  ),
+]);
+const ROUTE_CITY_ALIAS_MAP = {
+  gurugram: "gurgaon",
+  prayagraj: "allahabad",
+  "new-delhi": "delhi",
+  puducherry: "pondicherry",
+};
 
 const ORIGIN_SITE = "https://packyatra.com";
 const COMPANY_NAME = "PackYatra Relocation Private Limited";
@@ -398,6 +419,38 @@ const build18ContentSections = (ctx) => {
     2
   );
 
+  const accessAdvisory = isIntercity
+    ? distanceKm >= 1500
+      ? `Because this ${distanceKm.toLocaleString("en-IN")}-kilometer long-haul corridor crosses multiple state border checkpoints and varied highway climates along ${highwayCorridor}, PackYatra reinforces carton bases with moisture-barrier stretch wrap and double-strapped container pallets.`
+      : distanceKm >= 600
+      ? `Covering ${distanceKm.toLocaleString("en-IN")} km via ${highwayCorridor}, this medium-haul intercity route supports next-to-48-hour dedicated container dispatches as well as consolidated part-load sharing through hubs near ${waypoints || routeTo}.`
+      : `At ${distanceKm.toLocaleString("en-IN")} km along ${highwayCorridor}, this regional express corridor enables rapid overnight or 24–48 hour door-to-door shifting with direct pickup trucks and minimal re-handling.`
+    : category === "IT Corridor" || category === "Commercial Area"
+    ? `As a high-density ${category.toLowerCase()} in ${zone || district}, apartment complexes and corporate offices near ${landmarks[0] || location} require advance MyGate/NoBrokerHood passes, padded service elevators, and staggered morning or weekend loading windows.`
+    : category === "Industrial Area" || category === "Town" || category === "Taluk"
+    ? `Serving residential layouts, industrial estates, and independent homes around ${location} (${taluk} Taluk), our crews deploy both compact Bolero pickups for narrow cross-streets and 14–17 ft closed containers for bulk family and warehouse loads.`
+    : `Located ${distanceKm} km from central Bengaluru in ${district}, ${location} features a blend of gated flats, independent villas, and residential layouts where route planning around ${highwayCorridor} saves hours during loading and transit.`;
+
+  const pricingFootnote = pickVariant(
+    [
+      `Early-week morning slots (Tuesday–Thursday) and shared container scheduling can further optimize moving budgets in ${location} without reducing packing quality.`,
+      `Every itemized estimate for ${targetLabel} breaks down carton volume, dismantling carpentry, transport distance, and transit insurance upfront—never as surprise day-of-move add-ons.`,
+      `Corporate employees relocating around ${techTxt} receive GST-compliant tax invoices, itemized LR consignment notes, and payment receipts formatted for employer claims.`,
+    ],
+    seed,
+    3
+  );
+
+  const crewDispatchNote = pickVariant(
+    [
+      `Our regional supervisors stage packing cartons, wooden TV crates, and hydraulic dollies at ${dispatchHub} so teams arrive punctually without third-party aggregator markups.`,
+      `Instead of subcontracting to unverified tempo drivers, PackYatra deploys salaried, background-checked movers trained specifically for ${category.toLowerCase()} moves around ${location}.`,
+      `From fragile kitchen crockery compartmentalization to bed and wardrobe reassembly at your destination, one single-point Move Coordinator oversees your entire shift.`,
+    ],
+    seed,
+    4
+  );
+
   const sections = [
     {
       id: "introduction",
@@ -413,7 +466,7 @@ const build18ContentSections = (ctx) => {
       ],
       paragraphs: [
         `${introLead} ${BRAND_NAME} operates dedicated dispatch hubs serving ${isIntercity ? `${routeFrom} (${state}) and ${routeTo}` : `${location}, ${taluk} Taluk, ${district} District`}, ensuring punctual pickup slots, uniformed in-house specialists, and end-to-end digital accountability.`,
-        `Recognized as a ${areaVerb}, ${location} sees steady demand from IT engineers, families, industrial enterprises, and students seeking dependable Packers and Movers in ${location}. Our operations desk—anchored near ${dispatchHub}—eliminates third-party brokerage delays, unpredictable surge pricing, and poorly trained casual labor so every box arrives intact within ${transitTime}.`,
+        `Recognized as a ${areaVerb}, ${location} sees steady demand from IT engineers, families, industrial enterprises, and students seeking dependable Packers and Movers in ${location}. ${accessAdvisory} Anchored near ${dispatchHub}, our operations desk completes door-to-door moves cleanly within ${transitTime}.`,
       ],
     },
     {
@@ -423,7 +476,7 @@ const build18ContentSections = (ctx) => {
         "In-House Verified Crews, Live GPS Fleet & IBA-Compliant GST Billing",
       ],
       paragraphs: [
-        `Unlike unorganized aggregator directories that pass customer leads to unknown local contractors, ${COMPANY_NAME} controls the complete relocation lifecycle. Every crew member deployed to ${location} (${pincode}) undergoes police background verification, hands-on carpentry and appliance rigging training, and standardized safety audits.`,
+        `${crewDispatchNote} Every crew member deployed to ${location} (${pincode}) undergoes police background verification, hands-on carpentry and appliance rigging training, and standardized safety audits.`,
         `Key differentiators include upfront fixed-rate quotes calculated on real inventory volume and distance, zero hidden floor or society-entry surprises, real-time GPS tracking from pickup to doorstep delivery, and itemized GST tax invoices accepted across India's top IT parks, public-sector banks, and multinational employers. Customers moving around ${nearbyText} consistently rate PackYatra 4.9 out of 5 for punctuality and zero-damage handling.`,
       ],
     },
@@ -512,7 +565,7 @@ const build18ContentSections = (ctx) => {
       ],
       paragraphs: [
         `Moving costs in ${location} are calculated fairly using four clear parameters: total household or office volume in cubic feet (CFT), transit distance (${distanceKm} km for this corridor), packing grade (Standard 3-Layer vs. Premium 5-Layer Armor), and accessibility factors such as elevator availability or floor carry distance.`,
-        `For ${targetLabel || location}, 1 RK / PG shifting starts around ${formatInr(Math.round(basePrice * 0.85))}, 1 BHK relocation ranges from ${formatInr(basePrice)} to ${formatInr(Math.round(basePrice * 1.55))}, 2 BHK shifting ranges from ${formatInr(Math.round(basePrice * 1.55))} to ${formatInr(Math.round(basePrice * 2.35))}, and 3 BHK / villa moves range from ${formatInr(Math.round(basePrice * 2.35))} to ${formatInr(Math.round(basePrice * 3.6))}. Every estimate includes itemized GST breakdown with zero surprise add-ons.`,
+        `For ${targetLabel || location}, 1 RK / PG shifting starts around ${formatInr(Math.round(basePrice * 0.85))}, 1 BHK relocation ranges from ${formatInr(basePrice)} to ${formatInr(Math.round(basePrice * 1.55))}, 2 BHK shifting ranges from ${formatInr(Math.round(basePrice * 1.55))} to ${formatInr(Math.round(basePrice * 2.35))}, and 3 BHK / villa moves range from ${formatInr(Math.round(basePrice * 2.35))} to ${formatInr(Math.round(basePrice * 3.6))}. ${pricingFootnote}`,
       ],
     },
     {
@@ -633,7 +686,10 @@ export const generateLocationSeoPayload = (localityOrSlug) => {
 
   const seed = hashSeed(loc.slug);
   const slug = `/packers-and-movers-in-${loc.slug}`;
-  const canonicalUrl = `${ORIGIN_SITE}${slug}`;
+  const canonicalPath = WITHIN_CITY_SLUG_SET.has(loc.slug)
+    ? `/within-city/${loc.slug}`
+    : slug;
+  const canonicalUrl = `${ORIGIN_SITE}${canonicalPath}`;
   const seoTitle = `Packers and Movers in ${loc.name} (${loc.pincode}) | ${BRAND_NAME}`;
   const metaDescription = `Hire trusted Packers and Movers in ${loc.name}, ${loc.district} (${loc.pincode}). 5-layer packing, same-day ${loc.avgTransitTime} shifting from ${formatInr(loc.startingPrice)}, GPS tracking & GST billing.`;
   const h1 = `Best Packers and Movers in ${loc.name}, ${loc.district}`;
@@ -717,8 +773,10 @@ export const generateLocationSeoPayload = (localityOrSlug) => {
     entity: loc,
     seoTitle,
     metaDescription,
+    canonicalPath,
     canonicalUrl,
     slug,
+    noIndex: false,
     h1,
     breadcrumbs,
     openGraph: {
@@ -759,7 +817,21 @@ export const generateRouteSeoPayload = (routeSlugOrParsed) => {
 
   const { direction, origin, originState, destination, destinationState, cityObj, slug } = parsed;
   const fullSlug = slug.startsWith("/") ? slug : `/${slug}`;
-  const canonicalUrl = `${ORIGIN_SITE}${fullSlug}`;
+  const canonicalCitySlug = ROUTE_CITY_ALIAS_MAP[cityObj.slug] || cityObj.slug;
+  const isPrimaryOutboundOverlap =
+    direction === "bangalore-to-india" && PRIMARY_OUTBOUND_ROUTE_SET.has(canonicalCitySlug);
+  const isPrimaryInboundOverlap =
+    direction === "india-to-bangalore" && PRIMARY_INBOUND_CORRIDOR_SET.has(canonicalCitySlug);
+  const canonicalPath = isPrimaryOutboundOverlap
+    ? `/bangalore-to-${canonicalCitySlug}`
+    : isPrimaryInboundOverlap
+    ? `/${canonicalCitySlug}-to-bangalore`
+    : ROUTE_CITY_ALIAS_MAP[cityObj.slug]
+    ? direction === "bangalore-to-india"
+      ? `/bangalore-to-${canonicalCitySlug}-packers-and-movers`
+      : `/${canonicalCitySlug}-to-bangalore-packers-and-movers`
+    : fullSlug;
+  const canonicalUrl = `${ORIGIN_SITE}${canonicalPath}`;
   const seed = hashSeed(fullSlug);
 
   const isToIndia = direction === "bangalore-to-india";
@@ -880,8 +952,10 @@ export const generateRouteSeoPayload = (routeSlugOrParsed) => {
     entity: { ...cityObj, origin, originState, destination, destinationState },
     seoTitle,
     metaDescription,
+    canonicalPath,
     canonicalUrl,
     slug: fullSlug,
+    noIndex: false,
     h1,
     breadcrumbs,
     openGraph: {
@@ -923,7 +997,8 @@ export const generateServiceSeoPayload = (rawSlug) => {
 
   const locName = localitySlug ? loc.name : "Bangalore";
   const fullSlug = localitySlug ? `/${service.slug}-in-${loc.slug}` : `/${service.slug}`;
-  const canonicalUrl = `${ORIGIN_SITE}${fullSlug}`;
+  const canonicalPath = `/${service.slug}`;
+  const canonicalUrl = `${ORIGIN_SITE}${canonicalPath}`;
   const seed = hashSeed(fullSlug);
 
   const seoTitle = localitySlug
@@ -990,9 +1065,9 @@ export const generateServiceSeoPayload = (rawSlug) => {
     seed,
   });
 
-  const nearbyLocations = BANGALORE_100KM_LOCALITIES.slice(0, 8).map((l) => ({
-    name: `${service.name} in ${l.name}`,
-    slug: `/${service.slug}-in-${l.slug}`,
+  const nearbyLocations = WITHIN_CITY_LOCALITIES.slice(0, 8).map((l) => ({
+    name: `Packers and Movers in ${l.name}`,
+    slug: `/within-city/${l.slug}`,
   }));
 
   const internalLinks = [
@@ -1013,8 +1088,10 @@ export const generateServiceSeoPayload = (rawSlug) => {
     entity: { service, locality: loc },
     seoTitle,
     metaDescription,
+    canonicalPath,
     canonicalUrl,
     slug: fullSlug,
+    noIndex: Boolean(localitySlug),
     h1,
     breadcrumbs,
     openGraph: {

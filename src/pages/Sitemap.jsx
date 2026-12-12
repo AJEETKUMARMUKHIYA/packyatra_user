@@ -54,22 +54,22 @@ const SITEMAP_DATA = [
         url: "https://packyatra.com/patna-to-bangalore",
       },
       {
-        title: "Calculate Shifting Quote / Price Summary",
-        desc: "Transparent price breakdowns, packing grades, and labor estimates.",
-        path: "/price-summary",
-        url: "https://packyatra.com/price-summary",
-      },
-      {
         title: "Relocation Booking Flow",
         desc: "Schedule move dates, choose packing materials, and reserve dispatch crews.",
         path: "/booking",
         url: "https://packyatra.com/booking",
       },
       {
-        title: "Customer Portal & Active Bookings",
-        desc: "Manage confirmed bookings, invoices, and shipment status.",
-        path: "/bookings",
-        url: "https://packyatra.com/bookings",
+        title: "Domestic Relocation & Pan-India Movers",
+        desc: "Door-to-door intercity house shifting across 550+ Indian cities.",
+        path: "/domestic-relocation",
+        url: "https://packyatra.com/domestic-relocation",
+      },
+      {
+        title: "Professional Packing & Unpacking",
+        desc: "5-layer cushioned packaging, fragile crating, and room-by-room placement.",
+        path: "/packing-and-moving",
+        url: "https://packyatra.com/packing-and-moving",
       },
     ],
   },
@@ -81,38 +81,38 @@ const SITEMAP_DATA = [
       {
         title: "Household & Apartment Relocation",
         desc: "Full-service house shifting with multi-layer bubble wrap and furniture assembly.",
-        path: "/#services",
-        url: "https://packyatra.com/#services",
+        path: "/household-shifting",
+        url: "https://packyatra.com/household-shifting",
       },
       {
-        title: "Same Apartment & Intra-City Shifting",
-        desc: "Affordable within-society and short-haul relocation with labor-first pricing.",
-        path: "/#services",
-        url: "https://packyatra.com/#services",
+        title: "Local Shifting Within Bangalore (100 KM)",
+        desc: "Affordable same-day intra-city relocation with verified crews and closed trucks.",
+        path: "/local-shifting",
+        url: "https://packyatra.com/local-shifting",
       },
       {
         title: "Corporate & Office Relocation",
         desc: "Weekend and overnight IT relocation with server packaging and desk mapping.",
-        path: "/#services",
-        url: "https://packyatra.com/#services",
+        path: "/office-relocation",
+        url: "https://packyatra.com/office-relocation",
       },
       {
-        title: "Vehicle & Automobile Transportation",
-        desc: "Hydraulic enclosed car carriers and customized bike crating pan-India.",
-        path: "/#services",
-        url: "https://packyatra.com/#services",
+        title: "Car Transport Services",
+        desc: "Hydraulic enclosed car carriers for sedans, SUVs, and EVs pan-India.",
+        path: "/car-transport",
+        url: "https://packyatra.com/car-transport",
       },
       {
-        title: "Pet Relocation Care",
-        desc: "Stress-free climate-controlled pet transfer with certified veterinary handlers.",
-        path: "/#services",
-        url: "https://packyatra.com/#services",
+        title: "Bike Transport Services",
+        desc: "Foam-crated, wheel-locked two-wheeler transport across India.",
+        path: "/bike-transport",
+        url: "https://packyatra.com/bike-transport",
       },
       {
         title: "Warehousing & Secure Storage",
         desc: "24/7 CCTV-monitored climate-controlled storage for short or long-term safety.",
-        path: "/#services",
-        url: "https://packyatra.com/#services",
+        path: "/storage-warehouse",
+        url: "https://packyatra.com/storage-warehouse",
       },
     ],
   },
@@ -387,7 +387,7 @@ const Sitemap = () => {
             <a
               href="/sitemap.xml"
               target="_blank"
-              rel="noopener noreferrer"
+              rel="nofollow noopener noreferrer"
               className="btn-xml-view"
               title="Open raw sitemap.xml in a new tab"
             >

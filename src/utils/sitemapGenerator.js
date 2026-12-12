@@ -1,17 +1,38 @@
 // src/utils/sitemapGenerator.js
-// Generates XML sitemaps for PackYatra Relocation Private Limited (https://packyatra.com):
-// - sitemap-locations.xml
-// - sitemap-routes.xml
-// - sitemap-services.xml
+// Generates deduplicated, canonical XML sitemaps for PackYatra Relocation Private Limited (https://packyatra.com):
+// - sitemap-locations.xml (non-overlapping Bangalore 100km localities)
+// - sitemap-routes.xml (non-overlapping Pan-India intercity routes)
+// - sitemap-services.xml (9 authoritative core service pages)
 // - sitemap-blog.xml
 // - master-sitemap.xml
 
 import { BANGALORE_100KM_LOCALITIES } from "../data/bangalore100kmLocalities.js";
 import { INDIA_CITIES_CATALOG } from "../data/indiaCitiesCatalog.js";
 import { SERVICE_PAGES_CATALOG } from "../data/servicePagesCatalog.js";
+import { WITHIN_CITY_LOCALITIES } from "../data/withinCityLocalities.js";
+import { INTERCITY_ROUTES } from "../data/intercityRoutes.js";
+import { ORIGIN_TO_BANGALORE_CORRIDORS } from "../data/originToBangaloreCorridors.js";
 
 const SITE_ORIGIN = "https://packyatra.com";
 const LASTMOD = new Date().toISOString().slice(0, 10);
+
+const WITHIN_CITY_SLUGS = new Set(WITHIN_CITY_LOCALITIES.map((l) => l.slug));
+const PRIMARY_OUTBOUND_ROUTE_SLUGS = new Set(
+  INTERCITY_ROUTES.map((r) => r.slug.replace(/^bangalore-to-/, ""))
+);
+const PRIMARY_INBOUND_CORRIDOR_SLUGS = new Set([
+  "hyderabad",
+  "patna",
+  ...ORIGIN_TO_BANGALORE_CORRIDORS.map((c) =>
+    c.hubSlug.replace(/-to-bangalore$/, "")
+  ),
+]);
+const CITY_ALIAS_CANONICAL = new Set([
+  "gurugram",
+  "prayagraj",
+  "new-delhi",
+  "puducherry",
+]);
 
 const xmlEscape = (str) =>
   String(str)
@@ -36,10 +57,33 @@ ${urls
 </urlset>
 `;
 
+export const getCanonicalLocationsForSitemap = () =>
+  BANGALORE_100KM_LOCALITIES.filter((loc) => !WITHIN_CITY_SLUGS.has(loc.slug));
+
+export const getCanonicalRoutesForSitemap = () => {
+  const routes = [];
+  for (const city of INDIA_CITIES_CATALOG) {
+    if (CITY_ALIAS_CANONICAL.has(city.slug)) continue;
+    if (!PRIMARY_OUTBOUND_ROUTE_SLUGS.has(city.slug)) {
+      routes.push({
+        slug: city.bangaloreToCitySlug,
+        priority: city.tier === "Tier 1" ? "0.9" : "0.8",
+      });
+    }
+    if (!PRIMARY_INBOUND_CORRIDOR_SLUGS.has(city.slug)) {
+      routes.push({
+        slug: city.cityToBangaloreSlug,
+        priority: city.tier === "Tier 1" ? "0.9" : "0.8",
+      });
+    }
+  }
+  return routes;
+};
+
 export const generateLocationsSitemapXml = () => {
   const urls = [
     { loc: `${SITE_ORIGIN}/within-city`, changefreq: "daily", priority: "0.95" },
-    ...BANGALORE_100KM_LOCALITIES.map((loc) => ({
+    ...getCanonicalLocationsForSitemap().map((loc) => ({
       loc: `${SITE_ORIGIN}/${loc.seoSlug}`,
       changefreq: "weekly",
       priority: loc.distanceFromCbdKm <= 20 ? "0.9" : "0.8",
@@ -49,44 +93,21 @@ export const generateLocationsSitemapXml = () => {
 };
 
 export const generateRoutesSitemapXml = () => {
-  const urls = [];
-  for (const city of INDIA_CITIES_CATALOG) {
-    urls.push({
-      loc: `${SITE_ORIGIN}/${city.bangaloreToCitySlug}`,
-      changefreq: "weekly",
-      priority: city.tier === "Tier 1" ? "0.9" : "0.8",
-    });
-    urls.push({
-      loc: `${SITE_ORIGIN}/${city.cityToBangaloreSlug}`,
-      changefreq: "weekly",
-      priority: city.tier === "Tier 1" ? "0.9" : "0.8",
-    });
-  }
+  const urls = getCanonicalRoutesForSitemap().map((route) => ({
+    loc: `${SITE_ORIGIN}/${route.slug}`,
+    changefreq: "weekly",
+    priority: route.priority,
+  }));
   return wrapUrlset(urls);
 };
 
 export const generateServicesSitemapXml = () => {
-  const coreUrls = [
-    ...SERVICE_PAGES_CATALOG.map((s) => ({
-      loc: `${SITE_ORIGIN}/${s.slug}`,
-      changefreq: "weekly",
-      priority: "0.9",
-    })),
-  ];
-
-  // Include high-intent service x locality combinations across top 60 Bangalore hubs
-  const comboUrls = [];
-  const topLocalities = BANGALORE_100KM_LOCALITIES.slice(0, 60);
-  for (const srv of SERVICE_PAGES_CATALOG) {
-    for (const loc of topLocalities) {
-      comboUrls.push({
-        loc: `${SITE_ORIGIN}/${srv.slug}-in-${loc.slug}`,
-        changefreq: "monthly",
-        priority: "0.75",
-      });
-    }
-  }
-  return wrapUrlset([...coreUrls, ...comboUrls]);
+  const coreUrls = SERVICE_PAGES_CATALOG.map((s) => ({
+    loc: `${SITE_ORIGIN}/${s.slug}`,
+    changefreq: "weekly",
+    priority: "0.9",
+  }));
+  return wrapUrlset(coreUrls);
 };
 
 export const BLOG_GUIDES = [
@@ -131,8 +152,8 @@ export const generateMasterSitemapXml = () => `<?xml version="1.0" encoding="UTF
 `;
 
 export const getSitemapSummary = () => ({
-  locationsCount: BANGALORE_100KM_LOCALITIES.length + 1,
-  routesCount: INDIA_CITIES_CATALOG.length * 2,
-  servicesCount: SERVICE_PAGES_CATALOG.length + SERVICE_PAGES_CATALOG.length * 60,
+  locationsCount: getCanonicalLocationsForSitemap().length + 1,
+  routesCount: getCanonicalRoutesForSitemap().length,
+  servicesCount: SERVICE_PAGES_CATALOG.length,
   blogCount: BLOG_GUIDES.length,
 });

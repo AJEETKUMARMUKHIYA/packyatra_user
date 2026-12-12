@@ -84,9 +84,10 @@ const ProgrammaticSeoPage = ({ forcedSlug = null }) => {
       title: payload.seoTitle,
       description: payload.metaDescription,
       keywords: payload.keywords.join(", "),
-      canonicalPath: payload.slug,
+      canonicalPath: payload.canonicalPath || payload.slug,
       ogType: "website",
       jsonLd: payload.schema,
+      noIndex: Boolean(payload.noIndex),
     });
 
     // Pre-fill quote form based on page type
@@ -331,7 +332,7 @@ const ProgrammaticSeoPage = ({ forcedSlug = null }) => {
               <span>{showJsonPanel ? "Hide SEO JSON" : "Inspect SEO JSON"}</span>
             </button>
             <Link
-              to="/seo-architecture"
+              to="/sitemap"
               style={{
                 color: "#0045e6",
                 fontSize: "13px",
@@ -339,7 +340,7 @@ const ProgrammaticSeoPage = ({ forcedSlug = null }) => {
                 textDecoration: "underline",
               }}
             >
-              Explore SEO Directory ({payload.wordCount} words)
+              Browse All Routes &amp; Localities ({payload.wordCount} words)
             </Link>
           </div>
         }
