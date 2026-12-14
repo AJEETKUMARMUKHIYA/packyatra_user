@@ -7,10 +7,10 @@ const FloatingContactIcons = () => {
     <div className="floating-icons">
       {/* Call */}
       <a
-        href="tel:+919071535535"
+        href="tel:08047291107"
         className="icon call-icon"
         aria-label="Call PackYatra 24/7 Support"
-        title="Call +91 90715 35535"
+        title="Call 08047291107"
       >
         <Phone size={20} strokeWidth={2.2} aria-hidden="true" />
       </a>

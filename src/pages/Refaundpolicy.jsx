@@ -96,7 +96,7 @@ function Policies() {
       <footer>
         <p>For any refund or privacy-related concerns, contact:</p>
         <div className="contact-info">
-          support@packyatra.com | +91-90715 35535
+          support@packyatra.com | 08047291107
         </div>
       </footer>
     </div>

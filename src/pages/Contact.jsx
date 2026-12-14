@@ -159,7 +159,19 @@ const Contact = () => {
                   </div>
                 </div>
 
-                {/* CALL US */}
+                {/* CALL US - PRIMARY HELPLINE */}
+                <a href="tel:08047291107" className="contact-detail-box-premium linkable-box">
+                  <div className="box-icon-bg call-bg">
+                    <Phone size={22} />
+                  </div>
+                  <div className="box-content">
+                    <h4>24/7 Relocation Helpline</h4>
+                    <span className="box-highlight-value">08047291107</span>
+                    <p className="box-sub-note">Toll-free dispatch &amp; instant quote desk</p>
+                  </div>
+                </a>
+
+                {/* CALL US - DIRECT SUPPORT */}
                 <a href="tel:+919071535535" className="contact-detail-box-premium linkable-box">
                   <div className="box-icon-bg call-bg">
                     <Phone size={22} />

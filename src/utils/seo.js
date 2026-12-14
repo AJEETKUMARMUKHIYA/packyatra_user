@@ -290,7 +290,7 @@ export const buildRouteServiceJsonLd = ({
           "@type": "MovingCompany",
           name: "PackYatra Relocation Pvt. Ltd.",
           url: originUrl,
-          telephone: "+91-90715-35535",
+          telephone: "08047291107",
           areaServed: "India",
         },
         areaServed: [

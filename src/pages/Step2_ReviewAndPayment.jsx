@@ -140,7 +140,7 @@ const Step2_ReviewAndPayment = ({
       setPriceLoading(false);
       setBaseCalculatedPrice(0);
       setPriceUnavailableMsg("Please select at least one inventory item to calculate pricing.");
-      setValidationMessage("Please contact support team at +91 90715 35535.");
+      setValidationMessage("Please contact support team at 08047291107.");
       setValidationOpen(true);
       return;
     }
@@ -180,9 +180,9 @@ const Step2_ReviewAndPayment = ({
           setPriceLoading(false);
           setBaseCalculatedPrice(0);
           setPriceUnavailableMsg(
-            "No automated rate slab matched this route & volume. Please contact +91 90715 35535 for a custom quote."
+            "No automated rate slab matched this route & volume. Please contact 08047291107 for a custom quote."
           );
-          setValidationMessage("Please contact support team at +91 90715 35535.");
+          setValidationMessage("Please contact support team at 08047291107.");
           setValidationOpen(true);
           return;
         }
@@ -209,11 +209,11 @@ const Step2_ReviewAndPayment = ({
       setBaseCalculatedPrice(0);
       setPriceUnavailableMsg(
         err?.response?.status === 404
-          ? "This volume or route distance requires a custom quote. Please contact +91 90715 35535."
-          : "Unable to fetch live pricing right now. Please contact +91 90715 35535."
+          ? "This volume or route distance requires a custom quote. Please contact 08047291107."
+          : "Unable to fetch live pricing right now. Please contact 08047291107."
       );
       setValidationOpen(true);
-      setValidationMessage("Please contact support team at +91 9071535535.");
+      setValidationMessage("Please contact support team at 08047291107.");
     } finally {
       setPriceLoading(false);
     }

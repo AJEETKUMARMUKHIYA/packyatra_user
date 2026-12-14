@@ -58,7 +58,7 @@ const FAQ_DATA = [
   {
     category: "Pricing & Booking",
     q: "How do I request an official corporate or residential quote?",
-    a: "You can configure your move online using our instant calculator, book via the web form, or contact our dedicated enterprise accounts desk (+91 90715 35535) for a complimentary on-site or virtual video survey.",
+    a: "You can configure your move online using our instant calculator, book via the web form, or contact our dedicated enterprise accounts desk (08047291107) for a complimentary on-site or virtual video survey.",
   },
   {
     category: "Pricing & Booking",
@@ -403,9 +403,9 @@ const FAQ = () => {
           </div>
 
           <div className="faq-support-actions">
-            <a href="tel:+919071535535" className="faq-btn-primary">
+            <a href="tel:08047291107" className="faq-btn-primary">
               <Phone size={16} />
-              <span>Call +91 90715 35535</span>
+              <span>Call 08047291107</span>
             </a>
             <a
               href="https://wa.me/9071535535"

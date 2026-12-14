@@ -96,7 +96,7 @@ const BannerSection = () => (
         {/* Action Buttons with actual phone number */}
         <div style={{ display: "flex", alignItems: "center", gap: "14px", flexWrap: "wrap" }}>
           <a 
-            href="tel:+919071535535" 
+            href="tel:08047291107" 
             className="cta-button"
             style={{
               background: "#0045e6",
@@ -112,7 +112,7 @@ const BannerSection = () => (
               boxShadow: "0 4px 14px rgba(0, 69, 230, 0.4)"
             }}
           >
-            Call: +91 90715 35535
+            Call: 08047291107
           </a>
           <a 
             href="https://wa.me/9071535535" 

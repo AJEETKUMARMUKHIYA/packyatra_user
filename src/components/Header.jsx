@@ -516,7 +516,7 @@ const Header = ({ onLoginStatusChange }) => {
 
           {/* Mobile Quick Action Strip */}
           <div className="mobile-quick-strip">
-            <a href="tel:+919071535535" className="quick-action-pill call" onClick={closeMenu}>
+            <a href="tel:08047291107" className="quick-action-pill call" onClick={closeMenu}>
               <Phone size={13} />
               <span>Call Hotline</span>
             </a>

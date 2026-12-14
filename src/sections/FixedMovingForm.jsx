@@ -504,8 +504,8 @@ const FixedMovingForm = ({
             <div className="quote-banner-footnote-group">
               <span>
                 24/7 Dispatch:{" "}
-                <a href="tel:+919071535535" className="tabular-nums">
-                  +91 90715 35535
+                <a href="tel:08047291107" className="tabular-nums">
+                  08047291107
                 </a>
               </span>
               <a href="https://wa.me/9071535535" target="_blank" rel="noreferrer">

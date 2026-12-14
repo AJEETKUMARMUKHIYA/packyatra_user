@@ -592,7 +592,7 @@ const generateQuotationPDF = async () => {
     doc.text("© Packyatra Technologies Solutions Pvt Ltd", 105, 290, { align: "center" });
     doc.setTextColor(0, 0, 0);
     doc.text("6th Floor, Bren Mercury, Kaikondrahalli, Sarjapur Main Road, Bangalore - 560035.", 105, 297, { align: "center" });
-    doc.text("Mobile +91 90715 35535 Email Id support@packyatra.com", 105, 304, { align: "center" });
+    doc.text("Phone 08047291107 Email Id support@packyatra.com", 105, 304, { align: "center" });
     
     const pdfBlob = doc.output('blob');
     setPdfBlob(pdfBlob);

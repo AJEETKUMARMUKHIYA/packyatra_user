@@ -9,7 +9,9 @@ import { ORIGIN_TO_BANGALORE_CORRIDORS } from "../src/data/originToBangaloreCorr
 import { SERVICE_PAGES_CATALOG } from "../src/data/servicePagesCatalog.js";
 import { BANGALORE_100KM_LOCALITIES } from "../src/data/bangalore100kmLocalities.js";
 import { INDIA_CITIES_CATALOG } from "../src/data/indiaCitiesCatalog.js";
+import { ALL_INDIA_SEO_HUBS } from "../src/data/citySeoHubs.js";
 import {
+  generateCityHubSeoPayload,
   generateLocationSeoPayload,
   generateRouteSeoPayload,
   generateServiceSeoPayload,
@@ -62,7 +64,7 @@ const buildServiceJsonLd = ({
         "@type": "MovingCompany",
         name: "PackYatra Relocation Pvt. Ltd.",
         url: `${SITE_ORIGIN}/`,
-        telephone: "+91-90715-35535",
+        telephone: "08047291107",
         areaServed: "India",
       },
       areaServed: [
@@ -214,7 +216,8 @@ const collectRoutes = () => {
       keywords:
         "contact packyatra, packers and movers phone number bangalore, packyatra customer support, moving quote inquiry",
       highlights: [
-        "24/7 Dispatch Desk: +91-90715-35535",
+        "24/7 Dispatch Desk: 08047291107",
+        "Direct Support Line: +91-90715-35535",
         "Email Support: support@packyatra.com",
         "Same-day local dispatch across Bengaluru & nationwide intercity support",
       ],
@@ -699,6 +702,36 @@ const collectRoutes = () => {
           links: payload.internalLinks,
         }),
       });
+    }
+  }
+
+  // 5b. Dedicated Major City, State & District Packers and Movers Hubs (Pan-India)
+  for (const hub of ALL_INDIA_SEO_HUBS) {
+    const slugsToRender = [hub.canonicalSlug, ...(hub.aliasSlugs || [])];
+    for (const targetSlug of slugsToRender) {
+      const payload = generateCityHubSeoPayload(targetSlug);
+      if (payload) {
+        add({
+          path: payload.slug,
+          canonicalPath: payload.canonicalPath,
+          noIndex: false,
+          title: payload.seoTitle,
+          description: payload.metaDescription,
+          keywords: payload.keywords.join(", "),
+          jsonLd: payload.schema,
+          ssrBody: buildSsrBodyHtml({
+            h1: payload.h1,
+            description: payload.metaDescription,
+            breadcrumbs: payload.breadcrumbs,
+            highlights: payload.pricingTable.map(
+              (r) => `${r.moveType}: ${r.range} (${r.localOrTransit})`
+            ),
+            sections: payload.sections.slice(0, 6),
+            faqs: payload.faq.slice(0, 6),
+            links: payload.internalLinks,
+          }),
+        });
+      }
     }
   }
 

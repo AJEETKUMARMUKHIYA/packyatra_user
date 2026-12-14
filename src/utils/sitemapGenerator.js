@@ -12,6 +12,9 @@ import { SERVICE_PAGES_CATALOG } from "../data/servicePagesCatalog.js";
 import { WITHIN_CITY_LOCALITIES } from "../data/withinCityLocalities.js";
 import { INTERCITY_ROUTES } from "../data/intercityRoutes.js";
 import { ORIGIN_TO_BANGALORE_CORRIDORS } from "../data/originToBangaloreCorridors.js";
+import { ALL_INDIA_SEO_HUBS, CITY_SEO_HUBS } from "../data/citySeoHubs.js";
+
+const SPOTLIGHT_CITY_SLUGS = new Set(CITY_SEO_HUBS.map((h) => h.canonicalSlug));
 
 const SITE_ORIGIN = "https://packyatra.com";
 const LASTMOD = new Date().toISOString().slice(0, 10);
@@ -130,10 +133,38 @@ export const generateBlogSitemapXml = () => {
   return wrapUrlset(urls);
 };
 
+export const getCanonicalIndiaHubsForSitemap = () => {
+  const seen = new Set();
+  const list = [];
+  for (const hub of ALL_INDIA_SEO_HUBS) {
+    if (SPOTLIGHT_CITY_SLUGS.has(hub.canonicalSlug)) continue;
+    if (seen.has(hub.canonicalSlug)) continue;
+    seen.add(hub.canonicalSlug);
+    list.push({
+      slug: hub.canonicalSlug,
+      priority: hub.isStateHub ? "0.95" : "0.85",
+    });
+  }
+  return list;
+};
+
+export const generateIndiaHubsSitemapXml = () => {
+  const urls = getCanonicalIndiaHubsForSitemap().map((item) => ({
+    loc: `${SITE_ORIGIN}/${item.slug}`,
+    changefreq: "weekly",
+    priority: item.priority,
+  }));
+  return wrapUrlset(urls);
+};
+
 export const generateMasterSitemapXml = () => `<?xml version="1.0" encoding="UTF-8"?>
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <sitemap>
     <loc>${SITE_ORIGIN}/sitemap.xml</loc>
+    <lastmod>${LASTMOD}</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>${SITE_ORIGIN}/sitemap-india.xml</loc>
     <lastmod>${LASTMOD}</lastmod>
   </sitemap>
   <sitemap>
@@ -153,6 +184,7 @@ export const generateMasterSitemapXml = () => `<?xml version="1.0" encoding="UTF
 
 export const getSitemapSummary = () => ({
   locationsCount: getCanonicalLocationsForSitemap().length + 1,
+  indiaHubsCount: getCanonicalIndiaHubsForSitemap().length,
   routesCount: getCanonicalRoutesForSitemap().length,
   servicesCount: SERVICE_PAGES_CATALOG.length,
   blogCount: BLOG_GUIDES.length,

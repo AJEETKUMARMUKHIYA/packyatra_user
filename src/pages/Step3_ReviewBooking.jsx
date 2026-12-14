@@ -99,7 +99,7 @@ const Step3_ReviewBooking = ({
     
     if (!distance || distance <= 0 || totalCFT <= 0 || bookingData.selectedItems.length === 0) {
   setPriceLoading(false);
-  setValidationMessage("Please contact support team at +91 90715 35535.");
+  setValidationMessage("Please contact support team at 08047291107.");
   setValidationOpen(true);
   return;
 }
@@ -118,7 +118,7 @@ const Step3_ReviewBooking = ({
         //  ADDED: handle failed / zero price from backend
   if (!response.data || !response.data.price || response.data.price <= 0) {
       setPriceLoading(false);
-      setValidationMessage("Please contact support team at +91 90715 35535.");
+      setValidationMessage("Please contact support team at 08047291107.");
       setValidationOpen(true);
     return;
     }
@@ -163,7 +163,7 @@ const Step3_ReviewBooking = ({
       console.error("Price calculation error:", error);
       //setError("Failed to calculate price. Please try again.");
        setValidationOpen(true);
-       setValidationMessage(" Please contact support team at +91 9071535535.");
+       setValidationMessage("Please contact support team at 08047291107.");
       //setSnackbarOpen(true);
     } finally {
       setPriceLoading(false);

@@ -20,6 +20,7 @@ import { INTERCITY_ROUTES } from "../data/intercityRoutes.js";
 import { HYDERABAD_TO_BANGALORE_ROUTES } from "../data/hyderabadToBangaloreRoutes.js";
 import { PATNA_TO_BANGALORE_ROUTES } from "../data/patnaToBangaloreRoutes.js";
 import { ORIGIN_TO_BANGALORE_CORRIDORS } from "../data/originToBangaloreCorridors.js";
+import { CITY_SEO_HUBS, DISTRICT_SEO_HUBS, STATE_SEO_HUBS } from "../data/citySeoHubs.js";
 import { usePageSeo } from "../utils/seo";
 import "../styles/Sitemap.css";
 
@@ -237,9 +238,70 @@ const SITEMAP_DATA = [
       url: `https://packyatra.com/${corridor.hubSlug}`,
     })),
   },
+  {
+    category: "City Packers & Movers Hubs",
+    icon: MapPin,
+    colorClass: "blue",
+    links: CITY_SEO_HUBS.map((hub) => ({
+      title: `Packers and Movers in ${hub.city}, ${hub.state}`,
+      desc: `Verified home, office, car & bike shifting across ${hub.nearbyAreas.slice(0, 5).join(", ")} & all ${hub.city} wards.`,
+      path: `/${hub.canonicalSlug}`,
+      url: `https://packyatra.com/${hub.canonicalSlug}`,
+    })),
+  },
+  {
+    category: "All-India State Packers & Movers Hubs",
+    icon: Globe,
+    colorClass: "emerald",
+    links: STATE_SEO_HUBS.slice(0, 12).map((st) => ({
+      title: `Packers and Movers in ${st.name}`,
+      desc: `Complete district-by-district shifting network across ${st.name} (${st.waypoints}).`,
+      path: `/${st.canonicalSlug}`,
+      url: `https://packyatra.com/${st.canonicalSlug}`,
+    })),
+  },
 ];
 
 const LOCATION_GROUPS = [
+  {
+    id: "state-seo-hubs",
+    title: "All 36 Indian States & UTs – Packers and Movers Hubs",
+    hubPath: "/packers-and-movers-jharkhand",
+    hubLabel: "Explore States",
+    items: STATE_SEO_HUBS.map((hub) => ({
+      id: `state-${hub.slug}`,
+      name: `Packers and Movers in ${hub.name}`,
+      meta: `${hub.districtCount ? `${hub.districtCount} Districts · ` : ""}PIN ${hub.pincode} · From ₹${hub.startingPrice.toLocaleString("en-IN")}`,
+      path: `/${hub.canonicalSlug}`,
+      searchText: `packers and movers ${hub.name} ${hub.waypoints} ${hub.nearbyAreas.join(" ")}`,
+    })),
+  },
+  {
+    id: "district-seo-hubs",
+    title: "All Indian Districts & Cities – Packers and Movers Directory",
+    hubPath: "/packers-and-movers-bihar",
+    hubLabel: "All Districts",
+    items: DISTRICT_SEO_HUBS.map((hub) => ({
+      id: `dist-${hub.slug}`,
+      name: `Packers and Movers in ${hub.city}, ${hub.state}`,
+      meta: `${hub.category} · PIN ${hub.pincode} · From ₹${hub.startingPrice.toLocaleString("en-IN")}`,
+      path: `/${hub.canonicalSlug}`,
+      searchText: `packers and movers ${hub.city} ${hub.state} ${hub.pincode}`,
+    })),
+  },
+  {
+    id: "city-seo-hubs",
+    title: "Major City Packers and Movers Hubs",
+    hubPath: "/sitemap",
+    hubLabel: "All Cities",
+    items: CITY_SEO_HUBS.map((hub) => ({
+      id: `city-${hub.slug}`,
+      name: `Packers and Movers ${hub.city} (${hub.state})`,
+      meta: `${hub.zone} · PIN ${hub.pincode} · From ₹${hub.startingPrice.toLocaleString("en-IN")}`,
+      path: `/${hub.canonicalSlug}`,
+      searchText: `packers and movers ${hub.city} ${hub.state} ${hub.nearbyAreas.join(" ")}`,
+    })),
+  },
   {
     id: "within-city-bangalore",
     title: "Within-City Packers and Movers in Bangalore",

@@ -16,6 +16,7 @@ import { findHyderabadRouteBySlug } from "./data/hyderabadToBangaloreRoutes.js";
 import { findPatnaRouteBySlug } from "./data/patnaToBangaloreRoutes.js";
 import { resolveCorridorOrRouteBySlug } from "./data/originToBangaloreCorridors.js";
 import { findServicePageBySlug } from "./data/servicePagesCatalog.js";
+import { findCitySeoHubBySlug } from "./data/citySeoHubs.js";
 import "./App.css";
 
 // Lazy-loaded secondary, booking, admin, and route landing pages with retry recovery
@@ -48,6 +49,7 @@ const RouteSlugDispatcher = ({ onLoginStatusChange }) => {
   const normalized = (routeSlug || "").toLowerCase().trim();
 
   if (
+    findCitySeoHubBySlug(normalized) ||
     normalized.startsWith("packers-and-movers-in-") ||
     (normalized.startsWith("bangalore-to-") && normalized.endsWith("-packers-and-movers")) ||
     normalized.endsWith("-to-bangalore-packers-and-movers") ||

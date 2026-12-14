@@ -48,7 +48,7 @@ const Home = ({ onLoginStatusChange }) => {
           url: "https://packyatra.com/",
           logo: "https://packyatra.com/Images/packyatra-logo.svg",
           image: "https://packyatra.com/Images/moving-team.webp",
-          telephone: "+91-90715-35535",
+          telephone: "08047291107",
           address: {
             "@type": "PostalAddress",
             addressLocality: "Bengaluru",

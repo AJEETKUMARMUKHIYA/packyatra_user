@@ -20,6 +20,13 @@ import {
 import { WITHIN_CITY_LOCALITIES } from "../data/withinCityLocalities.js";
 import { INTERCITY_ROUTES } from "../data/intercityRoutes.js";
 import { ORIGIN_TO_BANGALORE_CORRIDORS } from "../data/originToBangaloreCorridors.js";
+import {
+  ALL_INDIA_SEO_HUBS,
+  CITY_SEO_HUBS,
+  DISTRICT_SEO_HUBS,
+  STATE_SEO_HUBS,
+  findCitySeoHubBySlug,
+} from "../data/citySeoHubs.js";
 
 const WITHIN_CITY_SLUG_SET = new Set(WITHIN_CITY_LOCALITIES.map((l) => l.slug));
 const PRIMARY_OUTBOUND_ROUTE_SET = new Set(
@@ -42,7 +49,7 @@ const ROUTE_CITY_ALIAS_MAP = {
 const ORIGIN_SITE = "https://packyatra.com";
 const COMPANY_NAME = "PackYatra Relocation Private Limited";
 const BRAND_NAME = "PackYatra";
-const PHONE = "+91-90715-35535";
+const PHONE = "08047291107";
 const EMAIL = "support@packyatra.com";
 
 const hashSeed = (str) => {
@@ -374,6 +381,7 @@ const build18ContentSections = (ctx) => {
   } = ctx;
 
   const isIntercity = pageType === "bangalore-to-india" || pageType === "india-to-bangalore";
+  const isCityHub = pageType === "city-hub";
   const isService = pageType === "service" || pageType === "service-in-locality";
   const targetLabel = isIntercity ? `${routeFrom} to ${routeTo}` : `${location}, ${city}`;
   const lmText = landmarks.join(", ");
@@ -425,6 +433,8 @@ const build18ContentSections = (ctx) => {
       : distanceKm >= 600
       ? `Covering ${distanceKm.toLocaleString("en-IN")} km via ${highwayCorridor}, this medium-haul intercity route supports next-to-48-hour dedicated container dispatches as well as consolidated part-load sharing through hubs near ${waypoints || routeTo}.`
       : `At ${distanceKm.toLocaleString("en-IN")} km along ${highwayCorridor}, this regional express corridor enables rapid overnight or 24–48 hour door-to-door shifting with direct pickup trucks and minimal re-handling.`
+    : isCityHub
+    ? `As a major ${category.toLowerCase()} in ${state}, households and enterprises across ${nearbyAreas.slice(0, 4).join(", ")} rely on society-ready crews, traffic-window scheduling along ${highwayCorridor}, and dedicated containers for both intra-city and intercity moves.`
     : category === "IT Corridor" || category === "Commercial Area"
     ? `As a high-density ${category.toLowerCase()} in ${zone || district}, apartment complexes and corporate offices near ${landmarks[0] || location} require advance MyGate/NoBrokerHood passes, padded service elevators, and staggered morning or weekend loading windows.`
     : category === "Industrial Area" || category === "Town" || category === "Taluk"
@@ -509,7 +519,7 @@ const build18ContentSections = (ctx) => {
         `${category} Connectivity Across ${zone || state}`,
       ],
       paragraphs: [
-        `${location} stands out in ${district} (${state}) as a prominent ${category.toLowerCase()} with strong residential, educational, and commercial connectivity. Located around ${distanceKm} km ${isIntercity ? `along the ${routeFrom}–${routeTo} highway belt` : `from Bengaluru CBD`} under PIN code ${pincode}, the locality blends modern apartment complexes, independent houses, and busy business zones.`,
+        `${location} stands out in ${district} (${state}) as a prominent ${category.toLowerCase()} with strong residential, educational, and commercial connectivity. ${isCityHub ? `Serving every sector across ${city} (PIN ${pincode} series)` : `Located around ${distanceKm} km ${isIntercity ? `along the ${routeFrom}–${routeTo} highway belt` : `from Bengaluru CBD`} under PIN code ${pincode}`}, the area blends modern apartment complexes, independent houses, and busy business zones.`,
         `Proximity to major employment clusters including ${techTxt} and industrial hubs like ${indTxt} drives continuous inbound and outbound relocations every week. Families appreciate easy access to reputed institutions such as ${schoolsTxt} and multi-specialty care at ${hospitalsTxt}, making ${location} one of the most active moving destinations we serve.`,
       ],
     },
@@ -542,8 +552,8 @@ const build18ContentSections = (ctx) => {
         "Layouts, Villages, Industrial Estates, Towns & Taluks Covered",
       ],
       paragraphs: [
-        `PackYatra's service footprint covers every lane, BDA layout, panchayat village, taluk headquarters, and KIADB/MIDC industrial zone in and around ${location}. Whether your pickup point is a high-rise gated township, an independent bungalow, a student PG, or a manufacturing unit near ${indTxt}, our fleet reaches your gate directly.`,
-        `Beyond ${pincode}, our 100 km Bengaluru metropolitan grid seamlessly connects ${taluk}, ${district}, and neighboring districts via ${highwayCorridor}, while our national line-haul network links ${isIntercity ? `${routeFrom} and ${routeTo} via ${waypoints}` : `Bangalore with every state capital and tier-1/2/3 city across India`}.`,
+        `PackYatra's service footprint covers every sector, residential colony, township, and industrial estate in and around ${location}. Whether your pickup point is a high-rise gated community, an independent house, a student PG, or a commercial warehouse near ${indTxt}, our fleet reaches your gate directly.`,
+        `Beyond ${pincode}, ${isCityHub ? `our fleet in ${city} connects every ward across ${district} while our national line-haul express network seamlessly links ${city} with Bangalore, Mumbai, Pune, Hyderabad, Chennai, Delhi NCR, and 550+ Indian destinations via ${waypoints}` : `our 100 km Bengaluru metropolitan grid seamlessly connects ${taluk}, ${district}, and neighboring districts via ${highwayCorridor}, while our national line-haul network links ${isIntercity ? `${routeFrom} and ${routeTo} via ${waypoints}` : `Bangalore with every state capital and tier-1/2/3 city across India`}`}.`,
       ],
     },
     {
@@ -1121,11 +1131,178 @@ export const generateServiceSeoPayload = (rawSlug) => {
   };
 };
 
+// Generate complete SEO payload for major City-Level Packers & Movers Hubs (Patna, Ranchi, Delhi, Hubli, Kochi, Coimbatore)
+export const generateCityHubSeoPayload = (slugOrHub) => {
+  const raw = typeof slugOrHub === "string" ? slugOrHub.replace(/^\/+/, "").toLowerCase().trim() : "";
+  const hub =
+    typeof slugOrHub === "string"
+      ? findCitySeoHubBySlug(slugOrHub)
+      : slugOrHub;
+
+  if (!hub) return null;
+
+  const isState = Boolean(hub.isStateHub);
+  const seed = hashSeed(hub.canonicalSlug);
+  const canonicalPath = `/${hub.canonicalSlug}`;
+  const requestedSlug = raw ? `/${raw}` : canonicalPath;
+  const canonicalUrl = `${ORIGIN_SITE}${canonicalPath}`;
+
+  const seoTitle = isState
+    ? hub.slug === "delhi"
+      ? `Packers and Movers in Delhi (All 11 Districts & NCR) | ${BRAND_NAME}`
+      : `Packers and Movers in ${hub.name} – All Districts & Cities | ${BRAND_NAME}`
+    : `Packers and Movers in ${hub.city}, ${hub.state} | ${BRAND_NAME}`;
+
+  const metaDescription = isState
+    ? `Hire verified Packers and Movers across all districts in ${hub.name} (${hub.waypoints}). Local home shifting from ${formatInr(hub.startingPrice)} & pan-India relocation from ${formatInr(hub.intercityStartingPrice)} with 5-layer packing & live GPS tracking.`
+    : `Hire verified Packers and Movers in ${hub.city}, ${hub.state} (${hub.pincode}). Local home shifting from ${formatInr(hub.startingPrice)} & pan-India relocation from ${formatInr(hub.intercityStartingPrice)} with 5-layer packing & GPS tracking.`;
+
+  const h1 = isState
+    ? hub.slug === "delhi"
+      ? `Packers and Movers in Delhi – All Districts & Areas`
+      : `Packers and Movers in ${hub.name} (${hub.districtCount ? `${hub.districtCount} Districts & Cities Covered` : "All Districts Covered"})`
+    : `Packers and Movers in ${hub.city}, ${hub.state}`;
+
+  const ctx = {
+    pageType: "city-hub",
+    location: hub.city,
+    city: hub.city,
+    district: hub.district,
+    state: hub.state,
+    pincode: hub.pincode,
+    routeFrom: hub.city,
+    routeTo: "Bangalore & Pan-India",
+    landmarks: hub.localSeo.landmarks,
+    nearbyAreas: hub.nearbyAreas,
+    localSeo: hub.localSeo,
+    category: hub.category,
+    zone: hub.zone,
+    taluk: hub.taluk,
+    distanceKm: hub.distanceKm,
+    transitTime: hub.avgTransitTime,
+    basePrice: hub.startingPrice,
+    highwayCorridor: hub.highwayCorridor,
+    waypoints: hub.waypoints,
+    dispatchHub: hub.dispatchHub,
+    seed,
+  };
+
+  const { sections, contentMarkdown, wordCount } = build18ContentSections(ctx);
+  const faq = build15Faqs({ ...ctx, isIntercity: false });
+  const pricingTable = buildPricingMatrix(hub.startingPrice, false, hub.distanceKm);
+  const breadcrumbs = isState
+    ? [
+        { name: "Home", path: "/" },
+        { name: "All States & Districts", path: "/sitemap" },
+        { name: `Packers and Movers in ${hub.name}`, path: canonicalPath },
+      ]
+    : [
+        { name: "Home", path: "/" },
+        ...(hub.stateHubLink ? [{ name: hub.stateHubLink.name, path: hub.stateHubLink.path }] : [{ name: "All Cities", path: "/sitemap" }]),
+        { name: `Packers and Movers ${hub.city}`, path: canonicalPath },
+      ];
+
+  const schema = buildCompleteSchemaGraph({
+    seoTitle,
+    metaDescription,
+    canonicalUrl,
+    location: hub.city,
+    city: hub.city,
+    district: hub.district,
+    state: hub.state,
+    pincode: hub.pincode,
+    lat: hub.lat,
+    lon: hub.lon,
+    basePrice: hub.startingPrice,
+    breadcrumbs,
+    faqs: faq,
+    seed,
+  });
+
+  const nearbyLocations = (hub.corridorLinks || []).map((c) => ({
+    name: c.label,
+    slug: c.path,
+  }));
+
+  const internalLinks = [
+    ...ALL_SERVICE_INTERNAL_LINKS,
+    ...(hub.corridorLinks || []).slice(0, 6),
+    ...(hub.stateHubLink && !isState ? [{ label: `All ${hub.stateHubLink.name} Districts`, path: hub.stateHubLink.path }] : []),
+    { label: "All States & Cities Directory", path: "/sitemap" },
+  ];
+
+  const keywords = isState
+    ? [
+        `Packers and Movers ${hub.name}`,
+        `Packers and Movers in ${hub.name}`,
+        `Best Packers and Movers in ${hub.name}`,
+        `IBA Approved Packers and Movers ${hub.name}`,
+        `All District Packers and Movers ${hub.name}`,
+        `Home Shifting Services in ${hub.name}`,
+        `Office Relocation in ${hub.name}`,
+        `Car Transport ${hub.name}`,
+        `Bike Transport ${hub.name}`,
+        `${hub.name} to Bangalore Packers and Movers`,
+      ]
+    : [
+        `Packers and Movers ${hub.city}`,
+        `Packers and Movers in ${hub.city}`,
+        `Best Packers and Movers in ${hub.city}`,
+        `IBA Approved Packers and Movers ${hub.city}`,
+        `Home Shifting Services in ${hub.city}`,
+        `Office Relocation in ${hub.city}`,
+        `Car Transport ${hub.city}`,
+        `Bike Transport ${hub.city}`,
+        `${hub.city} to Bangalore Packers and Movers`,
+        `${hub.city} ${hub.state} packers and movers`,
+      ];
+
+  return {
+    pageType: "city-hub",
+    entity: hub,
+    seoTitle,
+    metaDescription,
+    canonicalPath,
+    canonicalUrl,
+    slug: requestedSlug,
+    noIndex: false,
+    h1,
+    breadcrumbs,
+    openGraph: {
+      type: "website",
+      siteName: BRAND_NAME,
+      title: seoTitle,
+      description: metaDescription,
+      url: canonicalUrl,
+      image: `${ORIGIN_SITE}/Images/moving-team.webp`,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: seoTitle,
+      description: metaDescription,
+      image: `${ORIGIN_SITE}/Images/moving-team.webp`,
+    },
+    sections,
+    content: contentMarkdown,
+    wordCount,
+    localSeo: hub.localSeo,
+    pricingTable,
+    faq,
+    schema,
+    internalLinks,
+    nearbyLocations,
+    keywords,
+  };
+};
+
 // Universal resolver from ANY path or slug
 export const resolveProgrammaticSeoBySlug = (rawSlug) => {
   if (!rawSlug) return null;
   const clean = rawSlug.replace(/^\/+/, "").toLowerCase().trim();
 
+  if (findCitySeoHubBySlug(clean)) {
+    return generateCityHubSeoPayload(clean);
+  }
   if (clean.startsWith("packers-and-movers-in-")) {
     return generateLocationSeoPayload(clean);
   }
@@ -1161,6 +1338,10 @@ export const toOutputJsonFormat = (payload) => {
 
 export const PROGRAMMATIC_STATS = {
   bangaloreLocalitiesCount: BANGALORE_100KM_LOCALITIES.length,
+  citySeoHubsCount: CITY_SEO_HUBS.length,
+  stateSeoHubsCount: STATE_SEO_HUBS.length,
+  districtSeoHubsCount: DISTRICT_SEO_HUBS.length,
+  allIndiaSeoHubsCount: ALL_INDIA_SEO_HUBS.length,
   indiaCitiesCount: INDIA_CITIES_CATALOG.length,
   bidirectionalRoutePagesCount: INDIA_CITIES_CATALOG.length * 2,
   coreServicesCount: SERVICE_PAGES_CATALOG.length,

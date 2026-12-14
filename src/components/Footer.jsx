@@ -201,13 +201,13 @@ const Footer = () => {
           <h3>Get in Touch</h3>
           
           <div className="footer-contact-items">
-            <a href="tel:+919071535535" className="footer-contact-card">
+            <a href="tel:08047291107" className="footer-contact-card">
               <div className="contact-card-icon">
                 <Phone size={16} />
               </div>
               <div className="contact-card-text">
                 <span className="contact-label">Call Customer Care</span>
-                <span className="contact-value">+91 90715 35535</span>
+                <span className="contact-value">08047291107</span>
               </div>
             </a>
 
@@ -270,6 +270,25 @@ const Footer = () => {
             <Link to="/goa-to-bangalore">Goa to Bangalore</Link>
             <Link to="/gujarat-to-bangalore">Gujarat to Bangalore</Link>
             <Link to="/odisha-to-bangalore">Odisha to Bangalore</Link>
+            <Link to="/packers-and-movers-patna">Packers &amp; Movers Patna</Link>
+            <Link to="/packers-and-movers-ranchi">Packers &amp; Movers Ranchi</Link>
+            <Link to="/packers-and-movers-delhi">Packers &amp; Movers Delhi</Link>
+            <Link to="/packers-and-movers-hubli">Packers &amp; Movers Hubli</Link>
+            <Link to="/packers-and-movers-kochi">Packers &amp; Movers Kochi</Link>
+            <Link to="/packers-and-movers-coimbatore">Packers &amp; Movers Coimbatore</Link>
+            <Link to="/packers-and-movers-jharkhand">Packers &amp; Movers Jharkhand</Link>
+            <Link to="/packers-and-movers-bihar">Packers &amp; Movers Bihar</Link>
+            <Link to="/packers-and-movers-uttar-pradesh">Packers &amp; Movers UP</Link>
+            <Link to="/packers-and-movers-west-bengal">Packers &amp; Movers West Bengal</Link>
+            <Link to="/packers-and-movers-tamil-nadu">Packers &amp; Movers Tamil Nadu</Link>
+            <Link to="/packers-and-movers-maharashtra">Packers &amp; Movers Maharashtra</Link>
+            <Link to="/packers-and-movers-karnataka">Packers &amp; Movers Karnataka</Link>
+            <Link to="/packers-and-movers-telangana">Packers &amp; Movers Telangana</Link>
+            <Link to="/packers-and-movers-kerala">Packers &amp; Movers Kerala</Link>
+            <Link to="/packers-and-movers-gujarat">Packers &amp; Movers Gujarat</Link>
+            <Link to="/packers-and-movers-rajasthan">Packers &amp; Movers Rajasthan</Link>
+            <Link to="/packers-and-movers-odisha">Packers &amp; Movers Odisha</Link>
+            <Link to="/packers-and-movers-goa">Packers &amp; Movers Goa</Link>
           </div>
         </div>
       </div>
@@ -284,10 +303,6 @@ const Footer = () => {
           </div>
           <div className="footer-bottom-right">
             <div className="footer-legal-links">
-              <Link to="/seo-architecture">SEO Hub</Link>
-              <span className="legal-dot">•</span>
-              <Link to="/sitemap">Sitemap</Link>
-              <span className="legal-dot">•</span>
               <Link to="/terms-and-conditions">Terms</Link>
               <span className="legal-dot">•</span>
               <Link to="/refund-policy">Payments</Link>

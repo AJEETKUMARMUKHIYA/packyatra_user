@@ -345,7 +345,7 @@ const IntercityRoutePage = ({ onLoginStatusChange }) => {
           <>
             <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
               <a
-                href="tel:+919071535535"
+                href="tel:08047291107"
                 style={{
                   display: "inline-flex",
                   alignItems: "center",
@@ -360,7 +360,7 @@ const IntercityRoutePage = ({ onLoginStatusChange }) => {
                 }}
               >
                 <FontAwesomeIcon icon={faPhoneAlt} />
-                <span>Call +91 90715 35535</span>
+                <span>Call 08047291107</span>
               </a>
 
               <Link
@@ -852,7 +852,7 @@ const IntercityRoutePage = ({ onLoginStatusChange }) => {
                   </div>
                 </div>
                 <a
-                  href="tel:+919071535535"
+                  href="tel:08047291107"
                   style={{
                     fontSize: "12.5px",
                     fontWeight: "700",

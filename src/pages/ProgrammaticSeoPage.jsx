@@ -108,6 +108,14 @@ const ProgrammaticSeoPage = ({ forcedSlug = null }) => {
         setToCoords(BANGALORE_CENTER.coords);
       }
       setDistance(String(payload.entity.distanceKm || 650));
+    } else if (payload.pageType === "city-hub") {
+      setActiveTab("within");
+      setSelectedCity(payload.entity.city);
+      setFromAddress(payload.entity.formattedAddress);
+      setFromCoords(payload.entity.coords);
+      setToAddress("");
+      setToCoords(null);
+      setDistance(String(payload.entity.distanceKm || 12));
     } else {
       setActiveTab("within");
       setSelectedCity("Bangalore");
@@ -242,6 +250,8 @@ const ProgrammaticSeoPage = ({ forcedSlug = null }) => {
         kicker={
           isRoute
             ? `${payload.entity.category || "Pan-India Corridor"} · ${payload.entity.state}`
+            : payload.pageType === "city-hub"
+            ? `${baseEntity.category} · ${baseEntity.state} · PIN ${baseEntity.pincode}`
             : `${baseEntity.category || "Verified Hub"} · PIN ${baseEntity.pincode || "560001"}`
         }
         title={payload.h1}
@@ -295,7 +305,7 @@ const ProgrammaticSeoPage = ({ forcedSlug = null }) => {
         extraLinks={
           <div style={{ display: "flex", flexWrap: "wrap", gap: "10px", alignItems: "center" }}>
             <a
-              href="tel:+919071535535"
+              href="tel:08047291107"
               style={{
                 display: "inline-flex",
                 alignItems: "center",
@@ -310,7 +320,7 @@ const ProgrammaticSeoPage = ({ forcedSlug = null }) => {
               }}
             >
               <Phone size={14} />
-              <span>Call +91 90715 35535</span>
+              <span>Call 08047291107</span>
             </a>
             <button
               type="button"
@@ -831,7 +841,9 @@ const ProgrammaticSeoPage = ({ forcedSlug = null }) => {
             }}
           >
             <h3 style={{ fontSize: "18px", fontWeight: 800, marginBottom: "14px" }}>
-              Nearby Localities &amp; Related Corridors
+              {payload.entity?.isStateHub
+                ? `All Districts & Major Hubs in ${payload.entity.name}`
+                : "Nearby Localities & Related Corridors"}
             </h3>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "10px" }}>
               {payload.nearbyLocations.map((n) => (
