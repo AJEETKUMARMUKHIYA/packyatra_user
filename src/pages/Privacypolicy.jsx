@@ -29,7 +29,7 @@ function PravacyPolicies() {
       {/* ================= PAGE HEADER ================= */}
       <header>
         
-        <div className="company-name">Packyatra Movers & Packers</div>
+        <div className="company-name">PackYatra Relocation Pvt. Ltd.</div>
         <p className="last-updated">Last Updated: {lastUpdated}</p>
       </header>
 
@@ -39,7 +39,7 @@ function PravacyPolicies() {
         <Section title="Privacy Policy:-">
 
           <SubSection title="1. Scope">
-            <Item desc="This Privacy Policy governs the collection, processing, storage, and disclosure of personal information by Packyatra Movers & Packers." />
+            <Item desc="This Privacy Policy governs the collection, processing, storage, and disclosure of personal information by PackYatra Relocation Pvt. Ltd." />
             <Item desc="By using our services, you agree to the terms outlined in this policy." />
           </SubSection>
 

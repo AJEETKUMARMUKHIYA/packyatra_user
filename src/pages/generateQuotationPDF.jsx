@@ -113,7 +113,7 @@ export const generateBookingConfirmationPDF = async (bookingData) => {
   doc.setFontSize(8);
   doc.setFont("helvetica", "normal");
   doc.setTextColor(...TEXT_GREY);
-  doc.text("RELOCATION PRIVATE LIMITED", margin + 10, 23.5);
+  doc.text("RELOCATION PVT. LTD.", margin + 10, 23.5);
 
   // Right side contact info
   doc.setFontSize(9);
@@ -123,7 +123,7 @@ export const generateBookingConfirmationPDF = async (bookingData) => {
 
   doc.setFont("helvetica", "normal");
   doc.setTextColor(...TEXT_GREY);
-  doc.text("Ph: +91 9071 535 535", PAGE_WIDTH - margin, 21, { align: "right" });
+  doc.text("Ph: 08047291107", PAGE_WIDTH - margin, 21, { align: "right" });
   doc.text("Email: info@packyatra.com", PAGE_WIDTH - margin, 26, { align: "right" });
 
   // divider line under header
@@ -386,7 +386,7 @@ export const generateBookingConfirmationPDF = async (bookingData) => {
   doc.setTextColor(30, 30, 30);
   doc.text("Authorized Signatory,", margin, y);
   doc.setFont("helvetica", "normal");
-  doc.text("PackYatra Relocation Private Ltd.", margin, y + 5);
+  doc.text("PackYatra Relocation Pvt. Ltd.", margin, y + 5);
 
   let signatureBase64 = null;
   try {
@@ -479,7 +479,7 @@ export const generateBookingConfirmationPDF = async (bookingData) => {
     "1. Kindly note that to confirm your Packers & Movers booking and reserve your preferred slot, an advance payment of 10% of the total amount is required.",
     "2. After the initial 10% booking amount, the remaining 90% will be paid as 80% during loading and the final 10% before unloading.",
     "3. We support all major payment methods available in India, such as UPI, Credit/Debit Cards and Net Banking",
-    "4. Kindly ensure that all payments are made only to Packyatra Relocation Private Limited. Payments made to any other individual or account will not be accepted.",
+    "4. Kindly ensure that all payments are made only to PackYatra Relocation Pvt. Ltd. Payments made to any other individual or account will not be accepted.",
   ];
   y = addTextWithPageBreak(paymentTerms, y);
 
@@ -521,9 +521,9 @@ gasoline, narcotics & counter brand items.`;
     "• Delivery timelines may vary due to traffic conditions, weather, or regulatory approvals.",
     "• Packyatra shall not be responsible for any pre-existing defects, damages, or functional issues identified before transportation.",
     "• Electrical, plumbing, carpentry, and AC services are not included unless specifically mentioned in the quotation or invoice.",
-    "• Personal items such as goggles, mobile chargers, cartons, or belongings left inside the vehicle will be carried strictly at the owner's sole risk. No claims shall be entertained by Packyatra Relocation Private Limited.",
+    "• Personal items such as goggles, mobile chargers, cartons, or belongings left inside the vehicle will be carried strictly at the owner's sole risk. No claims shall be entertained by PackYatra Relocation Pvt. Ltd.",
     "• Helmets or riding gear will be transported only if they are specifically mentioned and charged in the invoice.",
-    "• Clients are advised to opt for Packyatra Relocation Private Limited risk coverage or obtain insurance for additional protection of their goods.",
+    "• Clients are advised to opt for PackYatra Relocation Pvt. Ltd. risk coverage or obtain insurance for additional protection of their goods.",
     "• All consignments transported through our lorries are carried entirely at the owner's risk. Customers are advised to arrange insurance coverage for their consignments.",
     "• Charges for Mathadi (union labor and associated services) shall be borne by the client and are excluded from the quotation, wherever applicable (e.g., Mumbai, Pune, Kerala, etc.).",
     "• Unloading, unpacking, and rearranging services are not available in Kerala.",
@@ -556,17 +556,17 @@ gasoline, narcotics & counter brand items.`;
     doc.setFont("helvetica", "normal");
     doc.setFontSize(7);
     doc.setTextColor(...TEXT_GREY);
-    doc.text("RELOCATION PRIVATE LIMITED", margin, footerY + 9.5);
+    doc.text("RELOCATION PVT. LTD.", margin, footerY + 9.5);
 
     doc.setFontSize(7.5);
     doc.text("www.packyatra.com", PAGE_WIDTH - margin, footerY + 5, { align: "right" });
-    doc.text("Ph: +91 9071 535 535", PAGE_WIDTH - margin, footerY + 9, { align: "right" });
+    doc.text("Ph: 08047291107", PAGE_WIDTH - margin, footerY + 9, { align: "right" });
     doc.text("Email: info@packyatra.com", PAGE_WIDTH - margin, footerY + 13, { align: "right" });
 
     doc.setFontSize(7.5);
     doc.setFont("helvetica", "bold");
     doc.setTextColor(40, 40, 40);
-    doc.text("© PackYatra Relocation Private Limited", margin, footerY + 17);
+    doc.text("© PackYatra Relocation Pvt. Ltd.", margin, footerY + 17);
     doc.setFont("helvetica", "normal");
     doc.text(
       "Regd. Office: 122, 4th Main, West of Chord Road, Manjunath Nagar, Bangalore - 560010, Karnataka, India",

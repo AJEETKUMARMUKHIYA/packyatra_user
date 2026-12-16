@@ -47,7 +47,7 @@ const ROUTE_CITY_ALIAS_MAP = {
 };
 
 const ORIGIN_SITE = "https://packyatra.com";
-const COMPANY_NAME = "PackYatra Relocation Private Limited";
+const COMPANY_NAME = "PackYatra Relocation Pvt. Ltd.";
 const BRAND_NAME = "PackYatra";
 const PHONE = "08047291107";
 const EMAIL = "support@packyatra.com";
@@ -82,6 +82,10 @@ export const ALL_SERVICE_INTERNAL_LINKS = [
   { label: "Domestic Relocation", path: "/domestic-relocation" },
   { label: "Packing & Moving", path: "/packing-and-moving" },
   { label: "Loading & Unloading", path: "/loading-and-unloading" },
+  { label: "Bangalore Shifting Charges", path: "/packers-and-movers-bangalore-charges" },
+  { label: "PG & Hostel Shifting Bangalore", path: "/pg-hostel-shifting-bangalore" },
+  { label: "Mini Truck Shifting Bangalore", path: "/mini-truck-shifting-bangalore" },
+  { label: "IBA Approved Movers Bangalore", path: "/iba-approved-packers-and-movers-bangalore" },
 ];
 
 // Build transparent pricing tiers based on starting base price & distance
@@ -268,7 +272,15 @@ export const buildCompleteSchemaGraph = ({
         url: ORIGIN_SITE,
         logo: `${ORIGIN_SITE}/Images/packyatra-logo.svg`,
         telephone: PHONE,
-        email: EMAIL,
+        email: "info@packyatra.com",
+        address: {
+          "@type": "PostalAddress",
+          streetAddress: "122, 4th Main, 1st Stage, 1st Phase, West of Chord Road, Manjunath Nagar",
+          addressLocality: "Bengaluru",
+          addressRegion: "Karnataka",
+          postalCode: "560010",
+          addressCountry: "IN",
+        },
         sameAs: [
           "https://www.facebook.com/profile.php?id=61588337520152",
           "https://www.instagram.com/pack.yatra",
@@ -302,8 +314,8 @@ export const buildCompleteSchemaGraph = ({
         openingHoursSpecification: {
           "@type": "OpeningHoursSpecification",
           dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
-          opens: "06:00",
-          closes: "22:00",
+          opens: "00:00",
+          closes: "23:59",
         },
         parentOrganization: { "@id": `${ORIGIN_SITE}/#organization` },
       },
@@ -1015,8 +1027,11 @@ export const generateServiceSeoPayload = (rawSlug) => {
     ? `${service.name} in ${loc.name}, Bangalore | ${BRAND_NAME}`
     : service.seoTitle;
   const metaDescription = `Book verified ${service.name} in ${locName} starting ${formatInr(service.startingPrice)}. 5-layer packing, GPS tracking, transit insurance & GST billing by PackYatra.`;
+  const isBangaloreSpecificService = service.slug.includes("bangalore");
   const h1 = localitySlug
     ? `${service.name} in ${loc.name}, ${loc.district}`
+    : isBangaloreSpecificService
+    ? service.name
     : `${service.name} in Bangalore & Pan-India`;
 
   const ctx = {

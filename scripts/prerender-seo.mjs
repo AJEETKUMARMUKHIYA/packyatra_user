@@ -50,6 +50,7 @@ const buildServiceJsonLd = ({
   destinationRegion = "Karnataka",
   basePrice,
   breadcrumbs = [],
+  faqs = [],
 }) => ({
   "@context": "https://schema.org",
   "@graph": [
@@ -65,6 +66,26 @@ const buildServiceJsonLd = ({
         name: "PackYatra Relocation Pvt. Ltd.",
         url: `${SITE_ORIGIN}/`,
         telephone: "08047291107",
+        email: "info@packyatra.com",
+        address: {
+          "@type": "PostalAddress",
+          streetAddress: "122, 4th Main, 1st Stage, 1st Phase, West of Chord Road, Manjunath Nagar",
+          addressLocality: "Bengaluru",
+          addressRegion: "Karnataka",
+          postalCode: "560010",
+          addressCountry: "IN",
+        },
+        geo: {
+          "@type": "GeoCoordinates",
+          latitude: 12.9982,
+          longitude: 77.553,
+        },
+        openingHoursSpecification: {
+          "@type": "OpeningHoursSpecification",
+          dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+          opens: "00:00",
+          closes: "23:59",
+        },
         areaServed: "India",
       },
       areaServed: [
@@ -93,6 +114,22 @@ const buildServiceJsonLd = ({
               position: idx + 1,
               name: c.name,
               item: c.path === "/" ? `${SITE_ORIGIN}/` : `${SITE_ORIGIN}${c.path}`,
+            })),
+          },
+        ]
+      : []),
+    ...(faqs.length > 0
+      ? [
+          {
+            "@type": "FAQPage",
+            "@id": `${canonicalUrl}#faq`,
+            mainEntity: faqs.map((item) => ({
+              "@type": "Question",
+              name: item.q,
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: item.a,
+              },
             })),
           },
         ]
@@ -340,15 +377,21 @@ const collectRoutes = () => {
         { name: "Home", path: "/" },
         { name: "Within-City Bangalore", path: "/within-city" },
       ],
-      highlights: [
+    highlights: [
         "Starting at ₹2,700 for 1 BHK / PG shifting",
         "Same-day 2–5 hour local Bangalore door-to-door completion",
         "Covers East, South-East IT Corridor, North, West & Central Bengaluru",
       ],
-      links: WITHIN_CITY_LOCALITIES.slice(0, 12).map((l) => ({
-        label: `Packers and Movers in ${l.name}`,
-        path: `/within-city/${l.slug}`,
-      })),
+      links: [
+        ...WITHIN_CITY_LOCALITIES.slice(0, 8).map((l) => ({
+          label: `Packers and Movers in ${l.name}`,
+          path: `/within-city/${l.slug}`,
+        })),
+        { label: "Packers & Movers Charges in Bangalore", path: "/packers-and-movers-bangalore-charges" },
+        { label: "PG & Hostel Shifting Bangalore", path: "/pg-hostel-shifting-bangalore" },
+        { label: "Mini Truck Shifting Bangalore", path: "/mini-truck-shifting-bangalore" },
+        { label: "IBA Approved Movers Bangalore", path: "/iba-approved-packers-and-movers-bangalore" },
+      ],
     }),
   });
 

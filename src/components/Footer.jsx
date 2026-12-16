@@ -150,6 +150,30 @@ const Footer = () => {
                 <span>Storage &amp; Warehousing</span>
               </Link>
             </li>
+            <li>
+              <Link to="/packers-and-movers-bangalore-charges">
+                <ArrowRight size={12} className="arrow-icon" />
+                <span>Bangalore Shifting Charges</span>
+              </Link>
+            </li>
+            <li>
+              <Link to="/pg-hostel-shifting-bangalore">
+                <ArrowRight size={12} className="arrow-icon" />
+                <span>PG &amp; Hostel Shifting</span>
+              </Link>
+            </li>
+            <li>
+              <Link to="/mini-truck-shifting-bangalore">
+                <ArrowRight size={12} className="arrow-icon" />
+                <span>Mini Truck Shifting</span>
+              </Link>
+            </li>
+            <li>
+              <Link to="/iba-approved-packers-and-movers-bangalore">
+                <ArrowRight size={12} className="arrow-icon" />
+                <span>IBA Approved Movers</span>
+              </Link>
+            </li>
           </ul>
         </div>
 
@@ -298,7 +322,7 @@ const Footer = () => {
         <div className="footer-bottom-container">
           <div className="footer-bottom-left">
             <span className="copyright-text">
-              © {currentYear} <strong>Packyatra Relocation Pvt. Ltd.</strong> All Rights Reserved.
+              © {currentYear} <strong>PackYatra Relocation Pvt. Ltd.</strong> All Rights Reserved.
             </span>
           </div>
           <div className="footer-bottom-right">

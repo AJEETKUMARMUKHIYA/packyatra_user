@@ -128,6 +128,62 @@ export const SERVICE_PAGES_CATALOG = [
       "Trained in-house crew—zero unverified daily-wage labor",
     ],
   },
+  {
+    slug: "packers-and-movers-bangalore-charges",
+    name: "Packers and Movers Charges in Bangalore",
+    shortName: "Bangalore Shifting Charges",
+    seoTitle: "Packers and Movers Charges in Bangalore (2026 Price Guide) | PackYatra",
+    tagline: "Transparent 2026 rate card for 1 RK, 1 BHK, 2 BHK, 3 BHK, car & bike shifting within Bangalore and pan-India.",
+    startingPrice: 2700,
+    transitWindow: "Instant Fixed Quote · Zero Hidden Fees",
+    highlights: [
+      "1 RK / PG local shifting in Bangalore starting ₹2,300; 1 BHK from ₹2,700; 2 BHK from ₹4,200",
+      "Itemized cost calculation based strictly on CFT inventory volume, distance & floor/lift access",
+      "Upfront GST invoice with zero surprise society, toll, or night-halt add-ons",
+    ],
+  },
+  {
+    slug: "pg-hostel-shifting-bangalore",
+    name: "PG & Hostel Shifting in Bangalore",
+    shortName: "PG & Hostel Shifting",
+    seoTitle: "PG, Hostel & Bachelor Shifting Services in Bangalore | PackYatra",
+    tagline: "Fast, budget-friendly luggage, mattress, desk & suitcase moves across BTM, Koramangala, HSR, Whitefield & Electronic City.",
+    startingPrice: 1800,
+    transitWindow: "Same-Day 2–3 Hour Express Shifting",
+    highlights: [
+      "Compact Tata Ace / closed mini-van dispatch ideal for 5–20 cartons, mattress & study desk",
+      "Weekend & evening moving slots tailored for IT professionals, interns & students",
+      "Protective bubble wrap for monitors, laptops, study chairs & wardrobe boxes",
+    ],
+  },
+  {
+    slug: "mini-truck-shifting-bangalore",
+    name: "Mini Truck & Single-Item Shifting in Bangalore",
+    shortName: "Mini Truck / Tata Ace Shifting",
+    seoTitle: "Mini Truck & Tata Ace Single-Item Shifting in Bangalore | PackYatra",
+    tagline: "Book closed-body Tata Ace or Bolero pickup with verified loaders for sofa, fridge, washing machine & studio moves.",
+    startingPrice: 1600,
+    transitWindow: "On-Demand 90-Minute Pickup Across Bengaluru",
+    highlights: [
+      "Weatherproof closed mini-trucks—no rain exposure or rope-tied open tempos",
+      "Single-appliance moving with 5-layer stretch wrap for fridges, TVs, sofas & beds",
+      "Trained in-house helper crew included for safe staircase & service-lift handling",
+    ],
+  },
+  {
+    slug: "iba-approved-packers-and-movers-bangalore",
+    name: "IBA Approved Packers and Movers in Bangalore",
+    shortName: "IBA Approved Movers Billing",
+    seoTitle: "IBA Approved Packers and Movers in Bangalore (Bank & PSU Transfers) | PackYatra",
+    tagline: "Claim-ready GST invoices, LR consignment notes & transit insurance documentation for PSU banks, RBI & government transfers.",
+    startingPrice: 4500,
+    transitWindow: "Same-Day Documentation · Pan-India Delivery",
+    highlights: [
+      "Complete reimbursement packet: GST tax invoice, itemized packing list, LR copy & stamped receipt",
+      "Dedicated household + car/bike combo transport from Bangalore to any Indian city",
+      "Zero subcontracting with police-verified crew, tamper-sealed containers & GPS tracking",
+    ],
+  },
 ];
 
 export const findServicePageBySlug = (rawSlug) => {

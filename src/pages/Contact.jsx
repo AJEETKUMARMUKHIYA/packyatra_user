@@ -150,7 +150,7 @@ const Contact = () => {
                   </div>
                   <div className="box-content">
                     <h4>Head Office Address</h4>
-                    <h5>Packyatra Relocations Pvt. Ltd.</h5>
+                    <h5>PackYatra Relocation Pvt. Ltd.</h5>
                     <p className="address-text-paragraph">
                       122, 4th Main, 1st Stage, 1st Phase,<br />
                       West of Chord Road, Manjunath Nagar,<br />

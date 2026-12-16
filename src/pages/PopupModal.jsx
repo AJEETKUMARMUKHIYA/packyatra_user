@@ -466,7 +466,7 @@ const generateQuotationPDF = async () => {
     // Company Footer
     doc.setFontSize(10);
     doc.text("Authorized Signatory,", 20, 290);
-    doc.text("Packyatra Technologies Solutions Private Limited", 20, 297);
+    doc.text("PackYatra Relocation Pvt. Ltd.", 20, 297);
     doc.text("CIN: XXXXXXXX", 20, 304);
     doc.text("PAN: XXXXXXXX", 20, 311);
     doc.text("GST No: XXXXXXXXXXXXXX", 20, 318);
@@ -589,7 +589,7 @@ const generateQuotationPDF = async () => {
     
     // Company Contact Info
     doc.setTextColor(33, 150, 243);
-    doc.text("© Packyatra Technologies Solutions Pvt Ltd", 105, 290, { align: "center" });
+    doc.text("© PackYatra Relocation Pvt. Ltd.", 105, 290, { align: "center" });
     doc.setTextColor(0, 0, 0);
     doc.text("6th Floor, Bren Mercury, Kaikondrahalli, Sarjapur Main Road, Bangalore - 560035.", 105, 297, { align: "center" });
     doc.text("Phone 08047291107 Email Id support@packyatra.com", 105, 304, { align: "center" });

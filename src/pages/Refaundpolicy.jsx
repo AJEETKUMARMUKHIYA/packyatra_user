@@ -29,7 +29,7 @@ function Policies() {
       {/* ================= PAGE HEADER ================= */}
       <header>
         
-        <div className="company-name">Packyatra Movers & Packers</div>
+        <div className="company-name">PackYatra Relocation Pvt. Ltd.</div>
         <p className="last-updated">Last Updated: {lastUpdated}</p>
       </header>
 
@@ -46,7 +46,7 @@ function Policies() {
            <p>Packyatra aims to make the payment process simple, secure, and customer-friendly while ensuring clarity at every step.</p>
                <Section title="Pricing Note: All prices are in INR">
           <div className="highlight-box">
-            <p>All amounts, charges, fees, and prices mentioned or quoted by Packyatra Movers & Packers are in Indian Rupees (INR ₹) only, unless explicitly stated otherwise.</p>
+            <p>All amounts, charges, fees, and prices mentioned or quoted by PackYatra Relocation Pvt. Ltd. are in Indian Rupees (INR ₹) only, unless explicitly stated otherwise.</p>
           </div>
         </Section>
           <SubSection title="1. Booking / Token Amount All prices are in INR">

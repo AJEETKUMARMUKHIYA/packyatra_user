@@ -27,7 +27,7 @@ function TermsAndConditions() {
     <div className="container">
       <header>
         <h1>Terms and Conditions</h1>
-        <div className="company-name">Packyatra Relocation Pvt. Ltd.</div>
+        <div className="company-name">PackYatra Relocation Pvt. Ltd.</div>
         <p className="last-updated">Last Updated: {lastUpdated}</p>
       </header>
 
@@ -35,7 +35,7 @@ function TermsAndConditions() {
         <div className="intro-text">
           <p>
             Please read these terms and conditions carefully before using
-            Packyatra Relocation Pvt. Ltd. moving and transportation services.
+            PackYatra Relocation Pvt. Ltd. moving and transportation services.
             By engaging with our services, you agree to be bound by these terms.
           </p>
         </div>
@@ -43,11 +43,11 @@ function TermsAndConditions() {
         <Section title="General Terms">
           <Item
             title="Valuables and Personal Items"
-            desc="Customers must keep their cash, jewellery, and other valuables in their personal custody at all times. Packyatra Relocation Pvt. Ltd. will not be responsible for these items."
+            desc="Customers must keep their cash, jewellery, and other valuables in their personal custody at all times. PackYatra Relocation Pvt. Ltd. will not be responsible for these items."
           />
           <Item
             title="Reporting Concerns"
-            desc="Any concerns during or after the service must be immediately brought to the attention of the Packyatra Relocation Pvt. Ltd. team."
+            desc="Any concerns during or after the service must be immediately brought to the attention of the PackYatra Relocation Pvt. Ltd. team."
           />
         </Section>
 
@@ -61,7 +61,7 @@ function TermsAndConditions() {
 
           <Item
             title="Liability Disclaimer"
-            desc="Packyatra Relocation Pvt. Ltd. would not be liable for any mishappenings during the moving process."
+            desc="PackYatra Relocation Pvt. Ltd. would not be liable for any mishappenings during the moving process."
           />
         </Section>
 
@@ -94,7 +94,7 @@ function TermsAndConditions() {
           />
           <Item
             title="Payment Discretion"
-            desc="Payment terms are at the discretion of Packyatra Relocation Pvt. Ltd."
+            desc="Payment terms are at the discretion of PackYatra Relocation Pvt. Ltd."
           />
         </Section>
 
@@ -127,7 +127,7 @@ function TermsAndConditions() {
           />
           <Item
             title="Liability Disclaimer"
-            desc="Packyatra Relocation Pvt. Ltd. is not liable for any damages during vehicle transportation."
+            desc="PackYatra Relocation Pvt. Ltd. is not liable for any damages during vehicle transportation."
           />
         </Section>
 
@@ -141,11 +141,11 @@ function TermsAndConditions() {
 
       <footer>
         <p>
-          For any queries or clarifications, please contact Packyatra Relocation
+          For any queries or clarifications, please contact PackYatra Relocation
           Pvt. Ltd.
         </p>
         <div className="contact-info">
-          support@packyatra.com | +91 96200 300342
+          support@packyatra.com | 08047291107
         </div>
       </footer>
     </div>

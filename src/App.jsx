@@ -140,6 +140,10 @@ const MainRoutesWithBoundary = ({ onLoginStatusChange }) => {
           <Route path="/packing-and-moving" element={<ProgrammaticSeoPage forcedSlug="packing-and-moving" />} />
           <Route path="/storage-warehouse" element={<ProgrammaticSeoPage forcedSlug="storage-warehouse" />} />
           <Route path="/loading-and-unloading" element={<ProgrammaticSeoPage forcedSlug="loading-and-unloading" />} />
+          <Route path="/packers-and-movers-bangalore-charges" element={<ProgrammaticSeoPage forcedSlug="packers-and-movers-bangalore-charges" />} />
+          <Route path="/pg-hostel-shifting-bangalore" element={<ProgrammaticSeoPage forcedSlug="pg-hostel-shifting-bangalore" />} />
+          <Route path="/mini-truck-shifting-bangalore" element={<ProgrammaticSeoPage forcedSlug="mini-truck-shifting-bangalore" />} />
+          <Route path="/iba-approved-packers-and-movers-bangalore" element={<ProgrammaticSeoPage forcedSlug="iba-approved-packers-and-movers-bangalore" />} />
 
           {/* Within City Bangalore Hub & Locality Pages */}
           <Route

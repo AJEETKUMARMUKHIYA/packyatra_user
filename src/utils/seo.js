@@ -291,6 +291,26 @@ export const buildRouteServiceJsonLd = ({
           name: "PackYatra Relocation Pvt. Ltd.",
           url: originUrl,
           telephone: "08047291107",
+          email: "info@packyatra.com",
+          address: {
+            "@type": "PostalAddress",
+            streetAddress: "122, 4th Main, 1st Stage, 1st Phase, West of Chord Road, Manjunath Nagar",
+            addressLocality: "Bengaluru",
+            addressRegion: "Karnataka",
+            postalCode: "560010",
+            addressCountry: "IN",
+          },
+          geo: {
+            "@type": "GeoCoordinates",
+            latitude: 12.9982,
+            longitude: 77.553,
+          },
+          openingHoursSpecification: {
+            "@type": "OpeningHoursSpecification",
+            dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+            opens: "00:00",
+            closes: "23:59",
+          },
           areaServed: "India",
         },
         areaServed: [

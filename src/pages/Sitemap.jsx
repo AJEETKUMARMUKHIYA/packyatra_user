@@ -175,6 +175,30 @@ const SITEMAP_DATA = [
         path: "/storage-warehouse",
         url: "https://packyatra.com/storage-warehouse",
       },
+      {
+        title: "Packers & Movers Charges in Bangalore",
+        desc: "2026 itemized rate card for 1 RK, 1 BHK, 2 BHK, 3 BHK & vehicle shifting.",
+        path: "/packers-and-movers-bangalore-charges",
+        url: "https://packyatra.com/packers-and-movers-bangalore-charges",
+      },
+      {
+        title: "PG & Hostel Shifting in Bangalore",
+        desc: "Same-day budget luggage, mattress & workstation shifting for students & professionals.",
+        path: "/pg-hostel-shifting-bangalore",
+        url: "https://packyatra.com/pg-hostel-shifting-bangalore",
+      },
+      {
+        title: "Mini Truck & Single-Item Shifting Bangalore",
+        desc: "Closed Tata Ace & Bolero pickups for sofa, fridge & 1 RK moves across Bengaluru.",
+        path: "/mini-truck-shifting-bangalore",
+        url: "https://packyatra.com/mini-truck-shifting-bangalore",
+      },
+      {
+        title: "IBA Approved Packers & Movers Bangalore",
+        desc: "Claim-ready GST tax invoices & LR consignment packets for PSU bank & govt transfers.",
+        path: "/iba-approved-packers-and-movers-bangalore",
+        url: "https://packyatra.com/iba-approved-packers-and-movers-bangalore",
+      },
     ],
   },
   {

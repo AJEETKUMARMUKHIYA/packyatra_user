@@ -331,7 +331,7 @@ const handleDownloadReceipt = () => {
         <Typography variant="body2">
           <strong>Next Steps:</strong> Our team will contact you 24 hours before pickup. 
           Please keep your ID proof and this booking reference ready. For any queries, 
-          contact support@packyatra.in or call +91 XXXXX XXXXX.
+          contact support@packyatra.com or call 08047291107.
         </Typography>
       </Alert>
 
