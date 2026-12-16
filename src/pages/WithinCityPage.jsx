@@ -1291,7 +1291,7 @@ const WithinCityPage = ({ onLoginStatusChange }) => {
                   {[
                     {
                       badge: "Society Compliance",
-                      title: "MyGate / NoBrokerHood Gate Pass Ready",
+                      title: "Society & RWA Gate Pass Ready",
                       detail:
                         "We provide driver Aadhaar, vehicle RC, and uniformed crew IDs ahead of your society's service-lift window.",
                     },

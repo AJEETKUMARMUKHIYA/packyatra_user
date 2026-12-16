@@ -220,7 +220,7 @@ export const build15Faqs = (ctx) => {
     },
     {
       q: `Can you handle gated society permissions, elevator padding, and weekend shifting in ${location}?`,
-      a: `Yes. Our local ${location} dispatch team coordinates with RWA/society management for MyGate/NoBrokerHood entry passes, service-lift booking, and wall/floor runners—including Saturdays, Sundays, and public holidays.`,
+      a: `Yes. Our local ${location} dispatch team coordinates with RWA/society management for gated-community entry passes, service-lift booking, and wall/floor runners—including Saturdays, Sundays, and public holidays.`,
     },
     {
       q: `Do you provide short-term or long-term storage and warehousing near ${location}?`,
@@ -436,7 +436,7 @@ const build18ContentSections = (ctx) => {
     : isCityHub
     ? `As a major ${category.toLowerCase()} in ${state}, households and enterprises across ${nearbyAreas.slice(0, 4).join(", ")} rely on society-ready crews, traffic-window scheduling along ${highwayCorridor}, and dedicated containers for both intra-city and intercity moves.`
     : category === "IT Corridor" || category === "Commercial Area"
-    ? `As a high-density ${category.toLowerCase()} in ${zone || district}, apartment complexes and corporate offices near ${landmarks[0] || location} require advance MyGate/NoBrokerHood passes, padded service elevators, and staggered morning or weekend loading windows.`
+    ? `As a high-density ${category.toLowerCase()} in ${zone || district}, apartment complexes and corporate offices near ${landmarks[0] || location} require advance society entry passes, padded service elevators, and staggered morning or weekend loading windows.`
     : category === "Industrial Area" || category === "Town" || category === "Taluk"
     ? `Serving residential layouts, industrial estates, and independent homes around ${location} (${taluk} Taluk), our crews deploy both compact Bolero pickups for narrow cross-streets and 14–17 ft closed containers for bulk family and warehouse loads.`
     : `Located ${distanceKm} km from central Bengaluru in ${district}, ${location} features a blend of gated flats, independent villas, and residential layouts where route planning around ${highwayCorridor} saves hours during loading and transit.`;
@@ -508,7 +508,7 @@ const build18ContentSections = (ctx) => {
         `Navigating ${location} Roads, Society Rules & Peak-Hour Windows`,
       ],
       paragraphs: [
-        `Executing a seamless relocation in ${location} requires genuine ground-level familiarity—not guesswork. Our supervisors understand residential society service-lift reservation windows, MyGate/NoBrokerHood security clearance protocols, narrow layout cross-lanes, and heavy-vehicle entry timings along ${highwayCorridor}.`,
+        `Executing a seamless relocation in ${location} requires genuine ground-level familiarity—not guesswork. Our supervisors understand residential society service-lift reservation windows, gated-community security clearance protocols, narrow layout cross-lanes, and heavy-vehicle entry timings along ${highwayCorridor}.`,
         `By staging crew vans and container trucks at ${dispatchHub}, PackYatra cuts deadhead travel delays and starts morning packing right on schedule at 8:00 AM or 9:00 AM. For moves extending across ${nearbyText}, our route planners optimize bypass corridors to protect fragile furniture and appliances from unnecessary road vibration.`,
       ],
     },
