@@ -404,7 +404,7 @@ const collectRoutes = () => {
       path: p,
       title,
       description,
-      keywords: `packers and movers in ${loc.name}, car shifting in ${loc.name}, enclosed car carrier ${loc.name}, ${loc.name} ${loc.pincode} house shifting, PackYatra`,
+      keywords: `packers and movers in ${loc.name}, ${loc.name} ${loc.pincode} house shifting, PackYatra`,
       jsonLd: buildServiceJsonLd({
         title,
         description,

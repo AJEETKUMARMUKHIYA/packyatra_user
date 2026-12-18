@@ -652,7 +652,7 @@ const HomeSelection = ({ onLoginStatusChange }) => {
                     ))}
                   </div>
 
-                  {/* Car Shifting SEO Coverage Strip Across Bangalore & Pan-India */}
+                  {/* Car Shifting SEO Coverage Strip — Bangalore to Entire India */}
                   <div
                     style={{
                       marginTop: "24px",
@@ -679,10 +679,10 @@ const HomeSelection = ({ onLoginStatusChange }) => {
                             margin: "0 0 2px 0",
                           }}
                         >
-                          Car Shifting Coverage Across Bangalore &amp; Pan-India
+                          Car Shifting from Bangalore to Entire India
                         </h4>
                         <p style={{ fontSize: "12.5px", color: "#475569", margin: 0 }}>
-                          Doorstep enclosed car carrier pickup across every Bangalore zone and 550+ Indian cities with zero-km transit &amp; insurance.
+                          Doorstep enclosed hydraulic car carrier transport from Bangalore to 550+ Indian cities with zero-km transit &amp; insurance.
                         </p>
                       </div>
                       <div style={{ display: "flex", gap: "12px", flexWrap: "wrap" }}>
@@ -719,22 +719,28 @@ const HomeSelection = ({ onLoginStatusChange }) => {
                       }}
                     >
                       {[
-                        { label: "Car Shifting Whitefield", path: "/car-shifting-in-whitefield" },
-                        { label: "Car Shifting Electronic City", path: "/car-shifting-in-electronic-city" },
-                        { label: "Car Shifting Koramangala", path: "/car-shifting-in-koramangala" },
-                        { label: "Car Shifting Indiranagar", path: "/car-shifting-in-indiranagar" },
-                        { label: "Car Shifting HSR Layout", path: "/car-shifting-in-hsr-layout" },
-                        { label: "Car Shifting Hebbal", path: "/car-shifting-in-hebbal" },
-                        { label: "Car Shifting Marathahalli", path: "/car-shifting-in-marathahalli" },
-                        { label: "Car Shifting Yelahanka", path: "/car-shifting-in-yelahanka" },
-                        { label: "Car Shifting JP Nagar", path: "/car-shifting-in-jp-nagar" },
-                        { label: "Car Shifting Sarjapur Road", path: "/car-shifting-in-sarjapur-road" },
-                        { label: "Bangalore to Mumbai Car Shifting", path: "/bangalore-to-mumbai-packers-and-movers" },
-                        { label: "Bangalore to Delhi Car Shifting", path: "/bangalore-to-delhi-packers-and-movers" },
-                        { label: "Bangalore to Hyderabad Car Shifting", path: "/bangalore-to-hyderabad-packers-and-movers" },
-                        { label: "Bangalore to Pune Car Shifting", path: "/bangalore-to-pune-packers-and-movers" },
-                        { label: "Bangalore to Chennai Car Shifting", path: "/bangalore-to-chennai-packers-and-movers" },
-                        { label: "Bangalore to Patna Car Shifting", path: "/bangalore-to-patna-packers-and-movers" },
+                        { label: "Bangalore to Mumbai Car Shifting", path: "/bangalore-to-mumbai" },
+                        { label: "Bangalore to Delhi Car Shifting", path: "/bangalore-to-delhi" },
+                        { label: "Bangalore to Hyderabad Car Shifting", path: "/bangalore-to-hyderabad" },
+                        { label: "Bangalore to Pune Car Shifting", path: "/bangalore-to-pune" },
+                        { label: "Bangalore to Chennai Car Shifting", path: "/bangalore-to-chennai" },
+                        { label: "Bangalore to Kolkata Car Shifting", path: "/bangalore-to-kolkata" },
+                        { label: "Bangalore to Patna Car Shifting", path: "/bangalore-to-patna" },
+                        { label: "Bangalore to Ahmedabad Car Shifting", path: "/bangalore-to-ahmedabad" },
+                        { label: "Bangalore to Jaipur Car Shifting", path: "/bangalore-to-jaipur" },
+                        { label: "Bangalore to Lucknow Car Shifting", path: "/bangalore-to-lucknow" },
+                        { label: "Bangalore to Kochi Car Shifting", path: "/bangalore-to-kochi" },
+                        { label: "Bangalore to Chandigarh Car Shifting", path: "/bangalore-to-chandigarh" },
+                        { label: "Bangalore to Bhubaneswar Car Shifting", path: "/bangalore-to-bhubaneswar" },
+                        { label: "Bangalore to Indore Car Shifting", path: "/bangalore-to-indore" },
+                        { label: "Bangalore to Bhopal Car Shifting", path: "/bangalore-to-bhopal" },
+                        { label: "Bangalore to Coimbatore Car Shifting", path: "/bangalore-to-coimbatore" },
+                        { label: "Bangalore to Nagpur Car Shifting", path: "/bangalore-to-nagpur" },
+                        { label: "Bangalore to Surat Car Shifting", path: "/bangalore-to-surat" },
+                        { label: "Bangalore to Ranchi Car Shifting", path: "/bangalore-to-ranchi" },
+                        { label: "Bangalore to Visakhapatnam Car Shifting", path: "/bangalore-to-visakhapatnam" },
+                        { label: "Bangalore to Gurgaon Car Shifting", path: "/bangalore-to-gurgaon" },
+                        { label: "Bangalore to Goa Car Shifting", path: "/bangalore-to-goa" },
                       ].map((area) => (
                         <Link
                           key={area.path}

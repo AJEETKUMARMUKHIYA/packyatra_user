@@ -143,15 +143,12 @@ export const usePageSeo = (config, deps = []) => {
 
 export const buildWithinCityKeywords = (locality) => {
   if (!locality) {
-    return "within city packers and movers bangalore, local packers and movers bangalore, car shifting bangalore, car transport bangalore, enclosed car carrier bangalore, same day house shifting bangalore, 1bhk 2bhk 3bhk shifting charges bangalore, mini truck tata ace shifting bangalore, pg hostel luggage shifting bangalore, iba approved packers and movers bangalore, gated society relocation bangalore, PackYatra";
+    return "within city packers and movers bangalore, local packers and movers bangalore, same day house shifting bangalore, 1bhk 2bhk 3bhk shifting charges bangalore, mini truck tata ace shifting bangalore, pg hostel luggage shifting bangalore, iba approved packers and movers bangalore, gated society relocation bangalore, PackYatra";
   }
   const { name, zone, pincode } = locality;
   return [
     `packers and movers in ${name}`,
     `best packers and movers ${name} Bangalore`,
-    `car shifting in ${name}`,
-    `car transport ${name} Bangalore`,
-    `enclosed car carrier in ${name}`,
     `${name} ${pincode} house shifting`,
     `same day shifting in ${name}`,
     `1 bhk 2 bhk shifting charges in ${name}`,
@@ -185,8 +182,8 @@ export const buildWithinCityFaqs = (locality) => {
         a: "Yes, our verified in-house teams handle carpentry dismantling/reassembly, appliance uninstallation, and coordinate society elevator slots and gate-pass permissions across Bangalore.",
       },
       {
-        q: "Do you provide enclosed car shifting across all Bangalore localities and pan-India?",
-        a: "Yes. PackYatra operates single-bay enclosed containers and double-deck hydraulic car carriers across all Bangalore areas—delivering doorstep car shifting locally (from ₹3,500) and intercity pan-India (from ₹6,500) with wheel-lock harnesses and 360-degree digital inspection.",
+        q: "Do you provide enclosed car shifting from Bangalore to other Indian cities?",
+        a: "Yes. PackYatra operates single-bay enclosed containers and double-deck hydraulic car carriers from Bangalore to 550+ Indian cities—offering doorstep pickup from any Bangalore area with wheel-lock harnesses, 360-degree inspection, and zero-km delivery (starting ₹6,500).",
       },
     ];
   }
@@ -208,8 +205,8 @@ export const buildWithinCityFaqs = (locality) => {
       a: `Yes. Our ${name} crew specializes in ${propertyMix.toLowerCase()}, offering dedicated closed containers, mini-truck / Tata Ace options for single items or PG luggage, and full 5-layer packing with furniture dismantling.`,
     },
     {
-      q: `Do you provide enclosed car shifting and bike transport from ${name}?`,
-      a: `Yes. PackYatra offers doorstep car shifting in ${name} (${pincode}) using single-bay enclosed steel containers and double-deck hydraulic car carriers with wheel-lock straps, zero-km transit, and full insurance—starting ₹3,500 within Bangalore and ₹6,500+ intercity.`,
+      q: `Do you provide intercity car shifting pickup from ${name} to other cities?`,
+      a: `Yes. PackYatra offers doorstep pickup in ${name} (${pincode}) for intercity car shifting from Bangalore to Mumbai, Delhi, Hyderabad, Pune, Chennai, Kolkata, Patna, and 550+ cities using enclosed hydraulic car carriers—starting ₹6,500 with full insurance.`,
     },
     {
       q: `Is transit insurance and GST billing available for ${name} moves?`,

@@ -774,7 +774,6 @@ export const generateLocationSeoPayload = (localityOrSlug) => {
 
   const internalLinks = [
     ...ALL_SERVICE_INTERNAL_LINKS,
-    { label: `Car Shifting in ${loc.name}`, path: `/car-shifting-in-${loc.slug}` },
     ...nearbyLocations.map((n) => ({ label: `Packers and Movers in ${n.name}`, path: n.slug })),
     { label: "Within-City Bangalore Hub", path: "/within-city" },
   ];
@@ -783,9 +782,7 @@ export const generateLocationSeoPayload = (localityOrSlug) => {
     `Packers and Movers in ${loc.name}`,
     `Best Packers and Movers in ${loc.name}`,
     `Affordable Packers and Movers in ${loc.name}`,
-    `Car Shifting in ${loc.name}`,
-    `Car Transport in ${loc.name}`,
-    `Enclosed Car Carrier ${loc.name} Bangalore`,
+    `Car Shifting from ${loc.name} Bangalore to India`,
     `Home Shifting Services in ${loc.name}`,
     `Household Relocation in ${loc.name}`,
     `Office Relocation in ${loc.name}`,
@@ -1110,13 +1107,13 @@ export const generateServiceSeoPayload = (rawSlug) => {
     service.slug === "car-transport" || service.slug === "car-shifting";
   const keywords = isCarService
     ? [
-        `Car Shifting in ${locName}`,
-        `Car Transport in ${locName}`,
-        `Enclosed Car Carrier ${locName}`,
+        `Car Shifting from ${locName} to Pan-India`,
+        `Car Shifting Bangalore to All Cities`,
+        `Car Transport from ${locName} to Mumbai Delhi Hyderabad Pune`,
+        `Enclosed Car Carrier Bangalore to India`,
         `Hydraulic Car Carrier Service ${locName}`,
-        `Hatchback Sedan SUV EV Car Shifting ${locName}`,
-        `Door to Door Car Shifting ${locName}`,
-        `Packers and Movers in ${locName}`,
+        `Hatchback Sedan SUV EV Car Shifting India`,
+        `Door to Door Intercity Car Shifting`,
         `PackYatra Car Shifting`,
       ]
     : [

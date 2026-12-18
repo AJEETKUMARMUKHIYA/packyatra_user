@@ -90,14 +90,14 @@ export const SERVICE_PAGES_CATALOG = [
     slug: "car-shifting",
     name: "Car Shifting Services",
     shortName: "Car Shifting",
-    seoTitle: "Car Shifting in Bangalore & Pan-India (Enclosed Carriers) | PackYatra",
-    tagline: "Safe, GPS-tracked car shifting in enclosed hydraulic carriers from Bangalore and all India hubs with doorstep pickup and delivery.",
+    seoTitle: "Car Shifting from Bangalore to Pan-India (Enclosed Carriers) | PackYatra",
+    tagline: "Safe, GPS-tracked car shifting in enclosed hydraulic carriers from Bangalore to 550+ Indian cities with doorstep pickup and delivery.",
     startingPrice: 6500,
     transitWindow: "2–7 Days Door-to-Door Car Carrier",
     highlights: [
       "Weatherproof enclosed steel containers and double-deck hydraulic car carrier fleets",
       "Zero-km odometer guarantee with 4-point wheel locks, anti-skid ramps & full insurance",
-      "Door-to-door car shifting across Whitefield, Electronic City, Koramangala, Indiranagar & 550+ cities",
+      "Door-to-door car shifting from Bangalore to Mumbai, Delhi, Hyderabad, Pune, Chennai, Kolkata, Patna & 550+ cities",
     ],
   },
   {
