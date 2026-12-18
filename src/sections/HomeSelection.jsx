@@ -1,4 +1,5 @@
 import React, { useState, Suspense } from "react";
+import { Link } from "react-router-dom";
 import FixedMovingForm from "../sections/FixedMovingForm";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
@@ -517,6 +518,245 @@ const HomeSelection = ({ onLoginStatusChange }) => {
                   />
                 ))}
               </div>
+
+              {(activeServiceTab === "all" || activeServiceTab === "commercial") && (
+                <div
+                  style={{
+                    marginTop: "40px",
+                    background: "#ffffff",
+                    border: "1px solid #e2e8f0",
+                    borderRadius: "12px",
+                    padding: "28px 24px",
+                    boxShadow: "0 2px 4px rgba(15, 23, 42, 0.03)",
+                  }}
+                >
+                  <div
+                    style={{
+                      display: "flex",
+                      flexWrap: "wrap",
+                      alignItems: "flex-end",
+                      justifyContent: "space-between",
+                      gap: "16px",
+                      marginBottom: "22px",
+                    }}
+                  >
+                    <div>
+                      <div
+                        style={{
+                          fontSize: "11.5px",
+                          fontWeight: "700",
+                          textTransform: "uppercase",
+                          letterSpacing: "0.1em",
+                          color: "#0045e6",
+                          marginBottom: "4px",
+                        }}
+                      >
+                        Vehicle Transport Fleet in Action
+                      </div>
+                      <h3
+                        style={{
+                          fontSize: "20px",
+                          fontWeight: "800",
+                          color: "#0f172a",
+                          margin: 0,
+                          letterSpacing: "-0.015em",
+                        }}
+                      >
+                        Hydraulic Enclosed Car Carriers
+                      </h3>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleServiceSelect("Executive Vehicle Transport Fleet")}
+                      style={{
+                        padding: "9px 16px",
+                        borderRadius: "8px",
+                        background: "#0045e6",
+                        color: "#ffffff",
+                        border: "none",
+                        fontSize: "13px",
+                        fontWeight: "700",
+                        cursor: "pointer",
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: "8px",
+                      }}
+                    >
+                      <span>Book Car Carrier</span>
+                      <FontAwesomeIcon icon={faArrowRight} style={{ fontSize: "11px" }} aria-hidden="true" />
+                    </button>
+                  </div>
+
+                  <div
+                    style={{
+                      display: "grid",
+                      gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
+                      gap: "20px",
+                    }}
+                  >
+                    {[
+                      {
+                        src: "/assets/aistudio/WhatsApp_Image_2026-12-18_at_10.23.19_AM__1__ce40d9d2.jpeg",
+                        alt: "Blue hatchback loaded inside PackYatra enclosed steel car carrier container with wheel-lock ramp",
+                        title: "Single-Bay Enclosed Container",
+                        caption: "Weather-sealed steel container with anti-skid ramp & wheel locks",
+                      },
+                      {
+                        src: "/assets/aistudio/WhatsApp_Image_2026-12-18_at_10.23.19_AM_481eee46.jpeg",
+                        alt: "Two cars loaded on upper and lower decks of PackYatra hydraulic double-deck car carrier",
+                        title: "Double-Deck Hydraulic Carrier",
+                        caption: "Multi-tier hydraulic lift platform for safe pan-India car transit",
+                      },
+                      {
+                        src: "/assets/aistudio/WhatsApp_Image_2026-12-18_at_10.23.18_AM_8a1b70e7.jpeg",
+                        alt: "SUVs secured on double-deck enclosed vehicle carrier ready for interstate dispatch",
+                        title: "SUV & Sedan Interstate Fleet",
+                        caption: "Heavy-duty dual-deck loading for hatchbacks, sedans & full-size SUVs",
+                      },
+                    ].map((photo) => (
+                      <div
+                        key={photo.src}
+                        style={{
+                          borderRadius: "10px",
+                          overflow: "hidden",
+                          border: "1px solid #e2e8f0",
+                          background: "#f8fafc",
+                          display: "flex",
+                          flexDirection: "column",
+                        }}
+                      >
+                        <div style={{ aspectRatio: "3 / 4", width: "100%", overflow: "hidden", background: "#0f172a" }}>
+                          <img
+                            src={photo.src}
+                            alt={photo.alt}
+                            loading="lazy"
+                            decoding="async"
+                            style={{
+                              width: "100%",
+                              height: "100%",
+                              objectFit: "cover",
+                              objectPosition: "center",
+                              display: "block",
+                            }}
+                          />
+                        </div>
+                        <div style={{ padding: "14px 16px" }}>
+                          <div style={{ fontSize: "14px", fontWeight: "700", color: "#0f172a", marginBottom: "4px" }}>
+                            {photo.title}
+                          </div>
+                          <div style={{ fontSize: "12.5px", color: "#475569", lineHeight: "1.45" }}>
+                            {photo.caption}
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Car Shifting SEO Coverage Strip Across Bangalore & Pan-India */}
+                  <div
+                    style={{
+                      marginTop: "24px",
+                      paddingTop: "20px",
+                      borderTop: "1px solid #e2e8f0",
+                    }}
+                  >
+                    <div
+                      style={{
+                        display: "flex",
+                        flexWrap: "wrap",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        gap: "12px",
+                        marginBottom: "12px",
+                      }}
+                    >
+                      <div>
+                        <h4
+                          style={{
+                            fontSize: "14.5px",
+                            fontWeight: "700",
+                            color: "#0f172a",
+                            margin: "0 0 2px 0",
+                          }}
+                        >
+                          Car Shifting Coverage Across Bangalore &amp; Pan-India
+                        </h4>
+                        <p style={{ fontSize: "12.5px", color: "#475569", margin: 0 }}>
+                          Doorstep enclosed car carrier pickup across every Bangalore zone and 550+ Indian cities with zero-km transit &amp; insurance.
+                        </p>
+                      </div>
+                      <div style={{ display: "flex", gap: "12px", flexWrap: "wrap" }}>
+                        <Link
+                          to="/car-shifting"
+                          style={{
+                            fontSize: "12.5px",
+                            fontWeight: "700",
+                            color: "#0045e6",
+                            textDecoration: "none",
+                          }}
+                        >
+                          Car Shifting Guide →
+                        </Link>
+                        <Link
+                          to="/car-transport"
+                          style={{
+                            fontSize: "12.5px",
+                            fontWeight: "700",
+                            color: "#0045e6",
+                            textDecoration: "none",
+                          }}
+                        >
+                          Car Carrier Charges →
+                        </Link>
+                      </div>
+                    </div>
+
+                    <div
+                      style={{
+                        display: "flex",
+                        flexWrap: "wrap",
+                        gap: "8px",
+                      }}
+                    >
+                      {[
+                        { label: "Car Shifting Whitefield", path: "/car-shifting-in-whitefield" },
+                        { label: "Car Shifting Electronic City", path: "/car-shifting-in-electronic-city" },
+                        { label: "Car Shifting Koramangala", path: "/car-shifting-in-koramangala" },
+                        { label: "Car Shifting Indiranagar", path: "/car-shifting-in-indiranagar" },
+                        { label: "Car Shifting HSR Layout", path: "/car-shifting-in-hsr-layout" },
+                        { label: "Car Shifting Hebbal", path: "/car-shifting-in-hebbal" },
+                        { label: "Car Shifting Marathahalli", path: "/car-shifting-in-marathahalli" },
+                        { label: "Car Shifting Yelahanka", path: "/car-shifting-in-yelahanka" },
+                        { label: "Car Shifting JP Nagar", path: "/car-shifting-in-jp-nagar" },
+                        { label: "Car Shifting Sarjapur Road", path: "/car-shifting-in-sarjapur-road" },
+                        { label: "Bangalore to Mumbai Car Shifting", path: "/bangalore-to-mumbai-packers-and-movers" },
+                        { label: "Bangalore to Delhi Car Shifting", path: "/bangalore-to-delhi-packers-and-movers" },
+                        { label: "Bangalore to Hyderabad Car Shifting", path: "/bangalore-to-hyderabad-packers-and-movers" },
+                        { label: "Bangalore to Pune Car Shifting", path: "/bangalore-to-pune-packers-and-movers" },
+                        { label: "Bangalore to Chennai Car Shifting", path: "/bangalore-to-chennai-packers-and-movers" },
+                        { label: "Bangalore to Patna Car Shifting", path: "/bangalore-to-patna-packers-and-movers" },
+                      ].map((area) => (
+                        <Link
+                          key={area.path}
+                          to={area.path}
+                          style={{
+                            fontSize: "12px",
+                            fontWeight: "600",
+                            color: "#334155",
+                            background: "#f8fafc",
+                            border: "1px solid #e2e8f0",
+                            borderRadius: "6px",
+                            padding: "5px 10px",
+                            textDecoration: "none",
+                          }}
+                        >
+                          {area.label}
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
 
             </div>
           </section>

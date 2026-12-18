@@ -164,6 +164,12 @@ const SITEMAP_DATA = [
         url: "https://packyatra.com/car-transport",
       },
       {
+        title: "Car Shifting Services",
+        desc: "Door-to-door enclosed car shifting across all Bangalore localities and 550+ Indian cities.",
+        path: "/car-shifting",
+        url: "https://packyatra.com/car-shifting",
+      },
+      {
         title: "Bike Transport Services",
         desc: "Foam-crated, wheel-locked two-wheeler transport across India.",
         path: "/bike-transport",

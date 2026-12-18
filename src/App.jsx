@@ -137,6 +137,7 @@ const MainRoutesWithBoundary = ({ onLoginStatusChange }) => {
           <Route path="/office-relocation" element={<ProgrammaticSeoPage forcedSlug="office-relocation" />} />
           <Route path="/bike-transport" element={<ProgrammaticSeoPage forcedSlug="bike-transport" />} />
           <Route path="/car-transport" element={<ProgrammaticSeoPage forcedSlug="car-transport" />} />
+          <Route path="/car-shifting" element={<ProgrammaticSeoPage forcedSlug="car-shifting" />} />
           <Route path="/packing-and-moving" element={<ProgrammaticSeoPage forcedSlug="packing-and-moving" />} />
           <Route path="/storage-warehouse" element={<ProgrammaticSeoPage forcedSlug="storage-warehouse" />} />
           <Route path="/loading-and-unloading" element={<ProgrammaticSeoPage forcedSlug="loading-and-unloading" />} />

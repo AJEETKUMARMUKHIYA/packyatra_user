@@ -5,7 +5,7 @@ const SITE_NAME = "PackYatra";
 const DEFAULT_ORIGIN = "https://packyatra.com";
 const DEFAULT_IMAGE = "/Images/moving-team.webp";
 const DEFAULT_KEYWORDS =
-  "packers and movers, packers and movers bangalore, house shifting, home relocation, office relocation, intercity packers and movers, vehicle transport, packyatra";
+  "packers and movers, packers and movers bangalore, car shifting, car shifting bangalore, enclosed hydraulic car carrier, house shifting, home relocation, office relocation, intercity packers and movers, vehicle transport, packyatra";
 
 const upsertMetaTag = (attrName, attrValue, content) => {
   if (typeof document === "undefined") return;
@@ -143,12 +143,15 @@ export const usePageSeo = (config, deps = []) => {
 
 export const buildWithinCityKeywords = (locality) => {
   if (!locality) {
-    return "within city packers and movers bangalore, local packers and movers bangalore, same day house shifting bangalore, 1bhk 2bhk 3bhk shifting charges bangalore, mini truck tata ace shifting bangalore, pg hostel luggage shifting bangalore, iba approved packers and movers bangalore, gated society relocation bangalore, PackYatra";
+    return "within city packers and movers bangalore, local packers and movers bangalore, car shifting bangalore, car transport bangalore, enclosed car carrier bangalore, same day house shifting bangalore, 1bhk 2bhk 3bhk shifting charges bangalore, mini truck tata ace shifting bangalore, pg hostel luggage shifting bangalore, iba approved packers and movers bangalore, gated society relocation bangalore, PackYatra";
   }
   const { name, zone, pincode } = locality;
   return [
     `packers and movers in ${name}`,
     `best packers and movers ${name} Bangalore`,
+    `car shifting in ${name}`,
+    `car transport ${name} Bangalore`,
+    `enclosed car carrier in ${name}`,
     `${name} ${pincode} house shifting`,
     `same day shifting in ${name}`,
     `1 bhk 2 bhk shifting charges in ${name}`,
@@ -181,6 +184,10 @@ export const buildWithinCityFaqs = (locality) => {
         q: "Do your crews handle AC dismantling, modular furniture, and society gate passes?",
         a: "Yes, our verified in-house teams handle carpentry dismantling/reassembly, appliance uninstallation, and coordinate society elevator slots and gate-pass permissions across Bangalore.",
       },
+      {
+        q: "Do you provide enclosed car shifting across all Bangalore localities and pan-India?",
+        a: "Yes. PackYatra operates single-bay enclosed containers and double-deck hydraulic car carriers across all Bangalore areas—delivering doorstep car shifting locally (from ₹3,500) and intercity pan-India (from ₹6,500) with wheel-lock harnesses and 360-degree digital inspection.",
+      },
     ];
   }
 
@@ -201,6 +208,10 @@ export const buildWithinCityFaqs = (locality) => {
       a: `Yes. Our ${name} crew specializes in ${propertyMix.toLowerCase()}, offering dedicated closed containers, mini-truck / Tata Ace options for single items or PG luggage, and full 5-layer packing with furniture dismantling.`,
     },
     {
+      q: `Do you provide enclosed car shifting and bike transport from ${name}?`,
+      a: `Yes. PackYatra offers doorstep car shifting in ${name} (${pincode}) using single-bay enclosed steel containers and double-deck hydraulic car carriers with wheel-lock straps, zero-km transit, and full insurance—starting ₹3,500 within Bangalore and ₹6,500+ intercity.`,
+    },
+    {
       q: `Is transit insurance and GST billing available for ${name} moves?`,
       a: `Every relocation from ${name} (${pincode}) includes transit protection coverage, GPS fleet tracking, and an official GST invoice suitable for company relocation claims.`,
     },
@@ -219,6 +230,8 @@ export const buildIntercityKeywords = ({
     `${originName} to ${destinationName} relocation cost`,
     `${originName} to ${destinationName} 1bhk 2bhk 3bhk shifting charges`,
     `part load shared truck ${originName} to ${destinationName}`,
+    `car shifting ${originName} to ${destinationName}`,
+    `enclosed car carrier ${originName} to ${destinationName}`,
     `car and bike transport ${originName} to ${destinationName}`,
     `household and car combo shifting ${originName} to ${destinationName}`,
     `IT employee relocation ${originName} to ${destinationName}`,
@@ -226,9 +239,11 @@ export const buildIntercityKeywords = ({
   ];
   if (corridorName && corridorName.toLowerCase() !== originName.toLowerCase()) {
     baseTerms.push(`${corridorName} to ${destinationName} movers`);
+    baseTerms.push(`car shifting ${corridorName} to ${destinationName}`);
   }
   if (pincode) {
     baseTerms.push(`${pincode} packers and movers`);
+    baseTerms.push(`${pincode} car shifting service`);
   }
   baseTerms.push("PackYatra");
   return baseTerms.join(", ");
@@ -250,6 +265,10 @@ export const buildIntercityRouteFaqs = ({
   {
     q: `How many days does shifting from ${originName} to ${destinationName} take?`,
     a: `Dedicated closed-container line-haul transit from ${originName}${state ? ` (${state})` : ""} to ${destinationName} typically takes ${transitDays}, complete with live GPS tracking and a single-point move coordinator.`,
+  },
+  {
+    q: `How much does car shifting from ${originName} to ${destinationName} cost?`,
+    a: `Enclosed hydraulic car carrier transport from ${originName} to ${destinationName} (${Number(distanceKm).toLocaleString("en-IN")} km) starts around ₹${(6500 + Math.round(Number(distanceKm || 500) * 4.2)).toLocaleString("en-IN")} for hatchbacks and scales for sedans, SUVs, and EVs—with 4-point wheel locks, 360-degree condition checks, and zero-km delivery.`,
   },
   {
     q: `Do you offer part-load, luggage, and car or bike transport from ${originName} to ${destinationName}?`,

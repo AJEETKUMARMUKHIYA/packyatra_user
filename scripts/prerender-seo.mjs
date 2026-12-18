@@ -217,6 +217,7 @@ const collectRoutes = () => {
     { label: "Local Shifting", path: "/local-shifting" },
     { label: "Domestic Relocation", path: "/domestic-relocation" },
     { label: "Office Relocation", path: "/office-relocation" },
+    { label: "Car Shifting Services", path: "/car-shifting" },
     { label: "Car Transport", path: "/car-transport" },
     { label: "Bike Transport", path: "/bike-transport" },
     { label: "Contact PackYatra", path: "/contact" },
@@ -403,7 +404,7 @@ const collectRoutes = () => {
       path: p,
       title,
       description,
-      keywords: `packers and movers in ${loc.name}, ${loc.name} ${loc.pincode} house shifting, PackYatra`,
+      keywords: `packers and movers in ${loc.name}, car shifting in ${loc.name}, enclosed car carrier ${loc.name}, ${loc.name} ${loc.pincode} house shifting, PackYatra`,
       jsonLd: buildServiceJsonLd({
         title,
         description,
@@ -453,7 +454,7 @@ const collectRoutes = () => {
       path: p,
       title,
       description,
-      keywords: `packers and movers Bangalore to ${route.destination}, Bangalore to ${route.destination} relocation cost, PackYatra`,
+      keywords: `packers and movers Bangalore to ${route.destination}, Bangalore to ${route.destination} car shifting, enclosed car carrier Bangalore to ${route.destination}, Bangalore to ${route.destination} relocation cost, PackYatra`,
       jsonLd: buildServiceJsonLd({
         title,
         description,

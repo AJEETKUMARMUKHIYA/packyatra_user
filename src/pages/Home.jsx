@@ -25,9 +25,9 @@ const Home = ({ onLoginStatusChange }) => {
   usePageSeo({
     title: "PackYatra – Packers and Movers in Bangalore & Pan-India",
     description:
-      "Book trusted packers and movers in Bangalore for same-day local shifting, 150+ intercity corridors, vehicle transport, and GPS-tracked relocation.",
+      "Book trusted packers and movers in Bangalore for same-day local shifting, 150+ intercity corridors, enclosed car shifting, bike transport & GPS-tracked moves.",
     keywords:
-      "packers and movers bangalore, within city packers and movers, intercity packers and movers, house shifting bangalore, vehicle transport, packyatra",
+      "packers and movers bangalore, car shifting bangalore, car transport bangalore, enclosed hydraulic car carrier, car carrier service pan india, within city packers and movers, intercity packers and movers, house shifting bangalore, vehicle transport, packyatra",
     canonicalPath: "/",
     jsonLd: {
       "@context": "https://schema.org",
@@ -38,7 +38,7 @@ const Home = ({ onLoginStatusChange }) => {
           name: "PackYatra",
           url: "https://packyatra.com/",
           description:
-            "Instant moving quotes, within-city shifting across 50 Bangalore areas, and verified intercity corridors across India.",
+            "Instant moving quotes, within-city shifting across 50 Bangalore areas, enclosed car shifting, and verified intercity corridors across India.",
         },
         {
           "@type": "MovingCompany",
@@ -47,7 +47,10 @@ const Home = ({ onLoginStatusChange }) => {
           alternateName: "PackYatra",
           url: "https://packyatra.com/",
           logo: "https://packyatra.com/Images/packyatra-logo.svg",
-          image: "https://packyatra.com/Images/moving-team.webp",
+          image: [
+            "https://packyatra.com/Images/moving-team.webp",
+            "https://packyatra.com/assets/aistudio/WhatsApp_Image_2026-12-18_at_10.23.19_AM_481eee46.jpeg",
+          ],
           telephone: "08047291107",
           email: "info@packyatra.com",
           address: {
@@ -72,6 +75,48 @@ const Home = ({ onLoginStatusChange }) => {
           },
           areaServed: "India",
           priceRange: "₹₹",
+          hasOfferCatalog: {
+            "@type": "OfferCatalog",
+            name: "Relocation & Car Shifting Services",
+            itemListElement: [
+              {
+                "@type": "Offer",
+                itemOffered: {
+                  "@type": "Service",
+                  name: "Car Shifting & Enclosed Hydraulic Car Carrier Transport",
+                  serviceType: "Car Shifting",
+                  url: "https://packyatra.com/car-shifting",
+                },
+              },
+              {
+                "@type": "Offer",
+                itemOffered: {
+                  "@type": "Service",
+                  name: "Car Transport Services Pan-India",
+                  serviceType: "Car Transport",
+                  url: "https://packyatra.com/car-transport",
+                },
+              },
+              {
+                "@type": "Offer",
+                itemOffered: {
+                  "@type": "Service",
+                  name: "Household Shifting & Within-City Relocation",
+                  serviceType: "Household Shifting",
+                  url: "https://packyatra.com/household-shifting",
+                },
+              },
+              {
+                "@type": "Offer",
+                itemOffered: {
+                  "@type": "Service",
+                  name: "Corporate Office Relocation",
+                  serviceType: "Office Relocation",
+                  url: "https://packyatra.com/office-relocation",
+                },
+              },
+            ],
+          },
           sameAs: [
             "https://www.facebook.com/profile.php?id=61588337520152",
             "https://www.instagram.com/pack.yatra",

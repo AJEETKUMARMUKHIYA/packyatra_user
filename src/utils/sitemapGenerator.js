@@ -119,6 +119,7 @@ export const BLOG_GUIDES = [
   { slug: "/household-shifting", title: "5-Layer Packing Checklist for Safe Apartment Shifting" },
   { slug: "/office-relocation", title: "Zero-Downtime IT & Corporate Office Relocation Playbook" },
   { slug: "/car-transport", title: "How Enclosed Hydraulic Car Carriers Protect Your Vehicle" },
+  { slug: "/car-shifting", title: "Door-to-Door Car Shifting Guide Across Bangalore & Pan-India" },
   { slug: "/bike-transport", title: "Two-Wheeler Packing & RC Documentation Checklist" },
   { slug: "/storage-warehouse", title: "When to Use Climate-Controlled Household Storage in Bangalore" },
   { slug: "/about", title: "About PackYatra Verified Moving Standards" },

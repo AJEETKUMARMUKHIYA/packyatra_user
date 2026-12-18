@@ -69,6 +69,7 @@ const formatInr = (num) => `₹${Number(num).toLocaleString("en-IN")}`;
 export const MANDATORY_INTERNAL_LINKS = [
   { label: "Household Shifting", path: "/household-shifting" },
   { label: "Office Relocation", path: "/office-relocation" },
+  { label: "Car Shifting Services", path: "/car-shifting" },
   { label: "Car Transport", path: "/car-transport" },
   { label: "Bike Transport", path: "/bike-transport" },
   { label: "Storage & Warehousing", path: "/storage-warehouse" },
@@ -193,8 +194,8 @@ export const build15Faqs = (ctx) => {
       a: `A 3 BHK flat or villa shift ${isIntercity ? `along the ${routeFrom}–${routeTo} corridor` : `in ${location} near ${landmarkTxt}`} costs approximately ${price3Bhk}, utilizing a 17–22 ft weatherproof container, wardrobe cartons, crockery crates, and a dedicated site supervisor.`,
     },
     {
-      q: `How much does car transport cost ${isIntercity ? `from ${routeFrom} to ${routeTo}` : `in ${location}`}?`,
-      a: `Enclosed hydraulic car carrier transport for ${targetLabel} ranges from ${carCost} depending on vehicle segment (hatchback, sedan, SUV, or EV). We conduct a 360-degree digital inspection, record odometer readings, and provide wheel-locked zero-km transit.`,
+      q: `How much does car shifting and car transport cost ${isIntercity ? `from ${routeFrom} to ${routeTo}` : `in ${location}`}?`,
+      a: `Enclosed hydraulic car carrier shifting for ${targetLabel} ranges from ${carCost} depending on vehicle segment (hatchback, sedan, SUV, or EV). We deploy single-bay enclosed containers and double-deck hydraulic carriers with 4-point wheel-lock harnesses, 360-degree digital inspection, and zero-km odometer delivery.`,
     },
     {
       q: `What are two-wheeler and bike transport charges in ${location}?`,
@@ -625,13 +626,13 @@ const build18ContentSections = (ctx) => {
     },
     {
       id: "vehicle-transport",
-      heading: `Car Transport & Bike Transport in ${location}`,
+      heading: `Car Shifting, Enclosed Car Carriers & Bike Transport in ${location}`,
       subheadings: [
-        "Enclosed Hydraulic Carriers & Foam-Armor Two-Wheeler Crating",
+        "Single-Bay & Double-Deck Hydraulic Car Carriers + Foam-Armor Two-Wheeler Crating",
       ],
       paragraphs: [
-        `Need to move your car or two-wheeler ${isIntercity ? `between ${routeFrom} and ${routeTo}` : `from ${location} to another city`}? PackYatra operates specialized hydraulic car carriers and dedicated two-wheeler transport racks that keep zero extra kilometers on your odometer.`,
-        `Cars are secured via four-point wheel lashing inside enclosed weatherproof trailers after a 360-degree photo inspection. Motorcycles and scooters receive triple-layer foam, bubble, and corrugated body armor with mirrors safely packed. You can book standalone vehicle shipping or bundle it with your household shifting for combined savings.`,
+        `Need safe car shifting or two-wheeler transport ${isIntercity ? `between ${routeFrom} and ${routeTo}` : `from ${location} (${pincode}) and ${nearbyText} to anywhere in India`}? PackYatra operates weather-sealed single-bay enclosed containers and double-deck hydraulic car carriers engineered for hatchbacks, sedans, luxury SUVs, and EVs with zero extra kilometers on your odometer.`,
+        `Every car is loaded via anti-skid ramps, secured with four-point wheel-lock straps after a 360-degree digital condition inspection, and GPS-tracked door-to-door across ${location}, ${district}, and 550+ Indian cities. Motorcycles and scooters receive triple-layer foam, bubble, and corrugated body armor with mirrors safely packed—available standalone or bundled with household shifting.`,
       ],
     },
     {
@@ -773,6 +774,7 @@ export const generateLocationSeoPayload = (localityOrSlug) => {
 
   const internalLinks = [
     ...ALL_SERVICE_INTERNAL_LINKS,
+    { label: `Car Shifting in ${loc.name}`, path: `/car-shifting-in-${loc.slug}` },
     ...nearbyLocations.map((n) => ({ label: `Packers and Movers in ${n.name}`, path: n.slug })),
     { label: "Within-City Bangalore Hub", path: "/within-city" },
   ];
@@ -781,11 +783,13 @@ export const generateLocationSeoPayload = (localityOrSlug) => {
     `Packers and Movers in ${loc.name}`,
     `Best Packers and Movers in ${loc.name}`,
     `Affordable Packers and Movers in ${loc.name}`,
+    `Car Shifting in ${loc.name}`,
+    `Car Transport in ${loc.name}`,
+    `Enclosed Car Carrier ${loc.name} Bangalore`,
     `Home Shifting Services in ${loc.name}`,
     `Household Relocation in ${loc.name}`,
     `Office Relocation in ${loc.name}`,
     `Bike Transport in ${loc.name}`,
-    `Car Transport in ${loc.name}`,
     `${loc.name} ${loc.pincode} packers and movers`,
     `Local shifting ${loc.name} ${loc.district}`,
   ];
@@ -961,7 +965,9 @@ export const generateRouteSeoPayload = (routeSlugOrParsed) => {
     `Best Packers and Movers from ${origin} to ${destination}`,
     `${origin} to ${destination} home shifting charges`,
     `${origin} to ${destination} household relocation`,
+    `${origin} to ${destination} car shifting`,
     `${origin} to ${destination} car transport`,
+    `enclosed car carrier ${origin} to ${destination}`,
     `${origin} to ${destination} bike transport`,
     `Part load truck ${origin} to ${destination}`,
     `IBA approved packers and movers ${origin} to ${destination}`,
@@ -1100,13 +1106,29 @@ export const generateServiceSeoPayload = (rawSlug) => {
     ...nearbyLocations.map((n) => ({ label: n.name, path: n.slug })),
   ];
 
-  const keywords = [
-    `${service.name} in ${locName}`,
-    `Best ${service.name} in ${locName}`,
-    `Affordable ${service.name} ${locName}`,
-    `Packers and Movers in ${locName}`,
-    `PackYatra ${service.name}`,
-  ];
+  const isCarService =
+    service.slug === "car-transport" || service.slug === "car-shifting";
+  const keywords = isCarService
+    ? [
+        `Car Shifting in ${locName}`,
+        `Car Transport in ${locName}`,
+        `Enclosed Car Carrier ${locName}`,
+        `Hydraulic Car Carrier Service ${locName}`,
+        `Hatchback Sedan SUV EV Car Shifting ${locName}`,
+        `Door to Door Car Shifting ${locName}`,
+        `Packers and Movers in ${locName}`,
+        `PackYatra Car Shifting`,
+      ]
+    : [
+        `${service.name} in ${locName}`,
+        `Best ${service.name} in ${locName}`,
+        `Affordable ${service.name} ${locName}`,
+        `Packers and Movers in ${locName}`,
+        `PackYatra ${service.name}`,
+      ];
+  const serviceOgImage = isCarService
+    ? `${ORIGIN_SITE}/assets/aistudio/WhatsApp_Image_2026-12-18_at_10.23.19_AM_481eee46.jpeg`
+    : `${ORIGIN_SITE}/Images/moving-team.webp`;
 
   return {
     pageType: ctx.pageType,
@@ -1125,13 +1147,13 @@ export const generateServiceSeoPayload = (rawSlug) => {
       title: seoTitle,
       description: metaDescription,
       url: canonicalUrl,
-      image: `${ORIGIN_SITE}/Images/moving-team.webp`,
+      image: serviceOgImage,
     },
     twitter: {
       card: "summary_large_image",
       title: seoTitle,
       description: metaDescription,
-      image: `${ORIGIN_SITE}/Images/moving-team.webp`,
+      image: serviceOgImage,
     },
     sections,
     content: contentMarkdown,
@@ -1255,7 +1277,9 @@ export const generateCityHubSeoPayload = (slugOrHub) => {
         `All District Packers and Movers ${hub.name}`,
         `Home Shifting Services in ${hub.name}`,
         `Office Relocation in ${hub.name}`,
+        `Car Shifting in ${hub.name}`,
         `Car Transport ${hub.name}`,
+        `Enclosed Car Carrier ${hub.name}`,
         `Bike Transport ${hub.name}`,
         `${hub.name} to Bangalore Packers and Movers`,
       ]
@@ -1266,7 +1290,9 @@ export const generateCityHubSeoPayload = (slugOrHub) => {
         `IBA Approved Packers and Movers ${hub.city}`,
         `Home Shifting Services in ${hub.city}`,
         `Office Relocation in ${hub.city}`,
+        `Car Shifting in ${hub.city}`,
         `Car Transport ${hub.city}`,
+        `Enclosed Car Carrier ${hub.city}`,
         `Bike Transport ${hub.city}`,
         `${hub.city} to Bangalore Packers and Movers`,
         `${hub.city} ${hub.state} packers and movers`,

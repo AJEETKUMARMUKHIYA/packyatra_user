@@ -139,6 +139,12 @@ const Footer = () => {
               </Link>
             </li>
             <li>
+              <Link to="/car-shifting">
+                <ArrowRight size={12} className="arrow-icon" />
+                <span>Car Shifting</span>
+              </Link>
+            </li>
+            <li>
               <Link to="/bike-transport">
                 <ArrowRight size={12} className="arrow-icon" />
                 <span>Bike Transport</span>
