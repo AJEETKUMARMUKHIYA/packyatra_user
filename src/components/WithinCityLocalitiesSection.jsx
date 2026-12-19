@@ -7,8 +7,9 @@ import "../styles/IntercityRoutes.css";
 const WithinCityLocalitiesSection = ({
   title = "Within-City Packers and Movers in Bangalore",
   excludeSlug = null,
+  defaultExpanded = true,
 }) => {
-  const [isExpanded, setIsExpanded] = useState(true);
+  const [isExpanded, setIsExpanded] = useState(defaultExpanded);
   const [searchQuery, setSearchQuery] = useState("");
 
   const baseLocalities = excludeSlug
@@ -87,6 +88,25 @@ const WithinCityLocalitiesSection = ({
             </button>
           </div>
         </div>
+
+        {!isExpanded && (
+          <div className="intercity-featured-bar" aria-label="Popular Bangalore localities">
+            <span className="intercity-featured-label">Top Hubs:</span>
+            <Link to="/within-city" className="intercity-featured-link">
+              All Bangalore Localities
+            </Link>
+            {baseLocalities.slice(0, 8).map((loc) => (
+              <Link
+                key={loc.slug}
+                to={`/within-city/${loc.slug}`}
+                className="intercity-featured-link"
+                title={loc.title}
+              >
+                {loc.name}
+              </Link>
+            ))}
+          </div>
+        )}
 
         {isExpanded && (
           <div

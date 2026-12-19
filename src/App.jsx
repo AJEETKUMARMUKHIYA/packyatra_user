@@ -1,6 +1,6 @@
 // src/App.jsx
 import React, { useState, Suspense } from "react";
-import { BrowserRouter as Router, Routes, Route, useParams, Navigate, useLocation } from "react-router-dom";
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from "react-router-dom";
 
 import Header from "./components/Header.jsx";
 import Footer from "./components/Footer.jsx";
@@ -12,11 +12,6 @@ import RouteErrorBoundary from "./components/RouteErrorBoundary.jsx";
 import Home from "./pages/Home.jsx";
 import ProtectedRoute from "./pages/ProtectedRoute.jsx";
 import { lazyWithRetry } from "./utils/lazyWithRetry.js";
-import { findHyderabadRouteBySlug } from "./data/hyderabadToBangaloreRoutes.js";
-import { findPatnaRouteBySlug } from "./data/patnaToBangaloreRoutes.js";
-import { resolveCorridorOrRouteBySlug } from "./data/originToBangaloreCorridors.js";
-import { findServicePageBySlug } from "./data/servicePagesCatalog.js";
-import { findCitySeoHubBySlug } from "./data/citySeoHubs.js";
 import "./App.css";
 
 // Lazy-loaded secondary, booking, admin, and route landing pages with retry recovery
@@ -33,56 +28,20 @@ const TermsAndConditions = lazyWithRetry(() => import("./pages/TermsAndCondition
 const RefundPolicy = lazyWithRetry(() => import("./pages/Refaundpolicy.jsx"));
 const PravacyPolicies = lazyWithRetry(() => import("./pages/Privacypolicy.jsx"));
 const Sitemap = lazyWithRetry(() => import("./pages/Sitemap.jsx"));
-const IntercityRoutePage = lazyWithRetry(() => import("./pages/IntercityRoutePage.jsx"));
 const WithinCityPage = lazyWithRetry(() => import("./pages/WithinCityPage.jsx"));
 const HyderabadToBangalorePage = lazyWithRetry(() => import("./pages/HyderabadToBangalorePage.jsx"));
 const PatnaToBangalorePage = lazyWithRetry(() => import("./pages/PatnaToBangalorePage.jsx"));
-const CorridorToBangalorePage = lazyWithRetry(() => import("./pages/CorridorToBangalorePage.jsx"));
 const UserProfile = lazyWithRetry(() => import("./components/UserProfile"));
 const HomeAdmin = lazyWithRetry(() => import("./pages/HomeAdmin.jsx"));
 const ProgrammaticSeoPage = lazyWithRetry(() => import("./pages/ProgrammaticSeoPage.jsx"));
 const SeoArchitecturePage = lazyWithRetry(() => import("./pages/SeoArchitecturePage.jsx"));
+const RouteSlugDispatcher = lazyWithRetry(() =>
+  import("./components/RouteDispatcher.jsx").then((m) => ({ default: m.RouteSlugDispatcher }))
+);
+const CorridorNestedDispatcher = lazyWithRetry(() =>
+  import("./components/RouteDispatcher.jsx").then((m) => ({ default: m.CorridorNestedDispatcher }))
+);
 const NotFound = lazyWithRetry(() => import("./pages/NotFound.jsx"));
-
-const RouteSlugDispatcher = ({ onLoginStatusChange }) => {
-  const { routeSlug } = useParams();
-  const normalized = (routeSlug || "").toLowerCase().trim();
-
-  if (
-    findCitySeoHubBySlug(normalized) ||
-    normalized.startsWith("packers-and-movers-in-") ||
-    (normalized.startsWith("bangalore-to-") && normalized.endsWith("-packers-and-movers")) ||
-    normalized.endsWith("-to-bangalore-packers-and-movers") ||
-    findServicePageBySlug(normalized)
-  ) {
-    return <ProgrammaticSeoPage />;
-  }
-
-  if (
-    routeSlug === "hyderabad-to-bangalore" ||
-    findHyderabadRouteBySlug(routeSlug)
-  ) {
-    return <HyderabadToBangalorePage onLoginStatusChange={onLoginStatusChange} />;
-  }
-  if (
-    routeSlug === "patna-to-bangalore" ||
-    findPatnaRouteBySlug(routeSlug)
-  ) {
-    return <PatnaToBangalorePage onLoginStatusChange={onLoginStatusChange} />;
-  }
-  if (resolveCorridorOrRouteBySlug(routeSlug)) {
-    return <CorridorToBangalorePage onLoginStatusChange={onLoginStatusChange} />;
-  }
-  return <IntercityRoutePage onLoginStatusChange={onLoginStatusChange} />;
-};
-
-const CorridorNestedDispatcher = ({ onLoginStatusChange }) => {
-  const { routeSlug, locationSlug } = useParams();
-  if (resolveCorridorOrRouteBySlug(routeSlug, locationSlug)) {
-    return <CorridorToBangalorePage onLoginStatusChange={onLoginStatusChange} />;
-  }
-  return <NotFound />;
-};
 
 const MainRoutesWithBoundary = ({ onLoginStatusChange }) => {
   const location = useLocation();

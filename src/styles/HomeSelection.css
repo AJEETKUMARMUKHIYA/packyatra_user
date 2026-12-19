@@ -9,7 +9,7 @@
 
 .home-section,
 .content-wrapper {
-  font-family: "Poppins", "Helvetica Neue", sans-serif;
+  font-family: var(--py-font-body, "Public Sans", system-ui, sans-serif);
   background: #f8fafc;
   color: #0f172a;
 }

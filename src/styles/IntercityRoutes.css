@@ -277,3 +277,36 @@
     padding-right: 8px;
   }
 }
+
+.intercity-featured-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  padding-top: 10px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.intercity-featured-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #475569;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.intercity-featured-link {
+  font-size: 13px;
+  font-weight: 600;
+  color: #1e293b;
+  text-decoration: none;
+  padding: 2px 0;
+  border-bottom: 1px solid transparent;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.intercity-featured-link:hover {
+  color: #0045e6;
+  border-bottom-color: #0045e6;
+}
+

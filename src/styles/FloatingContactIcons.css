@@ -52,4 +52,15 @@
     height: 46px;
     font-size: 20px;
   }
+
+  body.py-mobile-cta-active .floating-icons {
+    display: none;
+  }
+
+  body.py-mobile-cta-active .py-chatbot-fab {
+    bottom: 68px !important;
+    right: 14px !important;
+    width: 54px !important;
+    height: 54px !important;
+  }
 }

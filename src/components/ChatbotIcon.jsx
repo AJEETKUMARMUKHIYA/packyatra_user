@@ -39,6 +39,7 @@ const ChatbotIcon = ({ onClick, isOpen }) => {
   return (
     <button
       type="button"
+      className="py-chatbot-fab"
       onClick={onClick}
       onMouseEnter={() => setHover(true)}
       onMouseLeave={() => setHover(false)}

@@ -7,8 +7,9 @@ import "../styles/IntercityRoutes.css";
 const IntercityRoutesSection = ({
   title = "Intercity Packers and Movers from Bangalore",
   excludeSlug = null,
+  defaultExpanded = true,
 }) => {
-  const [isExpanded, setIsExpanded] = useState(true);
+  const [isExpanded, setIsExpanded] = useState(defaultExpanded);
   const [searchQuery, setSearchQuery] = useState("");
 
   const baseRoutes = excludeSlug
@@ -84,6 +85,22 @@ const IntercityRoutesSection = ({
             </button>
           </div>
         </div>
+
+        {!isExpanded && (
+          <div className="intercity-featured-bar" aria-label="Popular intercity routes">
+            <span className="intercity-featured-label">Top Routes:</span>
+            {baseRoutes.slice(0, 8).map((route) => (
+              <Link
+                key={route.slug}
+                to={`/${route.slug}`}
+                className="intercity-featured-link"
+                title={route.title}
+              >
+                Bangalore to {route.destination}
+              </Link>
+            ))}
+          </div>
+        )}
 
         {isExpanded && (
           <div id="intercity-routes-list" className="intercity-routes-scrollbox">

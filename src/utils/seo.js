@@ -122,6 +122,8 @@ export const applyPageSeo = ({
   if (jsonLd) {
     const baseJsonLd = document.getElementById("packyatra-base-jsonld");
     if (baseJsonLd) baseJsonLd.remove();
+    const homeFaqJsonLd = document.getElementById("packyatra-home-faq-jsonld");
+    if (homeFaqJsonLd) homeFaqJsonLd.remove();
   }
   upsertJsonLd("packyatra-page-jsonld", jsonLd);
 };

@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCheck } from "@fortawesome/free-solid-svg-icons";
 import FixedMovingForm from "../sections/FixedMovingForm";
-import heroBannerImg from "../assets/images/packyatra_hero_banner_branded_1795929077958.jpg";
+import heroBannerImg from "../assets/images/packyatra_hero_banner_branded_1795929077958.webp";
 import "../styles/Home.css";
 
 const RouteHeroBanner = ({

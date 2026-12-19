@@ -1,0 +1,55 @@
+import React from "react";
+import { useParams } from "react-router-dom";
+import { findHyderabadRouteBySlug } from "../data/hyderabadToBangaloreRoutes.js";
+import { findPatnaRouteBySlug } from "../data/patnaToBangaloreRoutes.js";
+import { resolveCorridorOrRouteBySlug } from "../data/originToBangaloreCorridors.js";
+import { findServicePageBySlug } from "../data/servicePagesCatalog.js";
+import { findCitySeoHubBySlug } from "../data/citySeoHubs.js";
+import { lazyWithRetry } from "../utils/lazyWithRetry.js";
+
+const IntercityRoutePage = lazyWithRetry(() => import("../pages/IntercityRoutePage.jsx"));
+const HyderabadToBangalorePage = lazyWithRetry(() => import("../pages/HyderabadToBangalorePage.jsx"));
+const PatnaToBangalorePage = lazyWithRetry(() => import("../pages/PatnaToBangalorePage.jsx"));
+const CorridorToBangalorePage = lazyWithRetry(() => import("../pages/CorridorToBangalorePage.jsx"));
+const ProgrammaticSeoPage = lazyWithRetry(() => import("../pages/ProgrammaticSeoPage.jsx"));
+const NotFound = lazyWithRetry(() => import("../pages/NotFound.jsx"));
+
+export const RouteSlugDispatcher = ({ onLoginStatusChange }) => {
+  const { routeSlug } = useParams();
+  const normalized = (routeSlug || "").toLowerCase().trim();
+
+  if (
+    findCitySeoHubBySlug(normalized) ||
+    normalized.startsWith("packers-and-movers-in-") ||
+    (normalized.startsWith("bangalore-to-") && normalized.endsWith("-packers-and-movers")) ||
+    normalized.endsWith("-to-bangalore-packers-and-movers") ||
+    findServicePageBySlug(normalized)
+  ) {
+    return <ProgrammaticSeoPage />;
+  }
+
+  if (
+    routeSlug === "hyderabad-to-bangalore" ||
+    findHyderabadRouteBySlug(routeSlug)
+  ) {
+    return <HyderabadToBangalorePage onLoginStatusChange={onLoginStatusChange} />;
+  }
+  if (
+    routeSlug === "patna-to-bangalore" ||
+    findPatnaRouteBySlug(routeSlug)
+  ) {
+    return <PatnaToBangalorePage onLoginStatusChange={onLoginStatusChange} />;
+  }
+  if (resolveCorridorOrRouteBySlug(routeSlug)) {
+    return <CorridorToBangalorePage onLoginStatusChange={onLoginStatusChange} />;
+  }
+  return <IntercityRoutePage onLoginStatusChange={onLoginStatusChange} />;
+};
+
+export const CorridorNestedDispatcher = ({ onLoginStatusChange }) => {
+  const { routeSlug, locationSlug } = useParams();
+  if (resolveCorridorOrRouteBySlug(routeSlug, locationSlug)) {
+    return <CorridorToBangalorePage onLoginStatusChange={onLoginStatusChange} />;
+  }
+  return <NotFound />;
+};

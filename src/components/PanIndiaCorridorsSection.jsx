@@ -143,6 +143,21 @@ const PanIndiaCorridorsSection = ({ defaultExpanded = false }) => {
           })}
         </div>
 
+        {!isExpanded && (
+          <div className="intercity-featured-bar" aria-label="Popular Pan-India to Bangalore corridors">
+            <span className="intercity-featured-label">Major Hubs:</span>
+            {ALL_CORRIDORS.slice(0, 8).map((corridor) => (
+              <Link
+                key={corridor.id}
+                to={`/${corridor.hubSlug || `${corridor.id}-to-bangalore`}`}
+                className="intercity-featured-link"
+              >
+                {corridor.corridorName} to Bangalore
+              </Link>
+            ))}
+          </div>
+        )}
+
         {isExpanded && activeCorridor && (
           <div id="pan-india-corridors-panel" className="intercity-routes-scrollbox">
             {routesToRender.length === 0 ? (

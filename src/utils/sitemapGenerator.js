@@ -180,6 +180,10 @@ export const generateMasterSitemapXml = () => `<?xml version="1.0" encoding="UTF
     <loc>${SITE_ORIGIN}/sitemap-services.xml</loc>
     <lastmod>${LASTMOD}</lastmod>
   </sitemap>
+  <sitemap>
+    <loc>${SITE_ORIGIN}/sitemap-blog.xml</loc>
+    <lastmod>${LASTMOD}</lastmod>
+  </sitemap>
 </sitemapindex>
 `;
 

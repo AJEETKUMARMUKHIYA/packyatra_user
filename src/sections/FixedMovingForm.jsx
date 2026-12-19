@@ -39,12 +39,27 @@ const FixedMovingForm = ({
   toCoords,
   setToCoords,
   variant = "card",
+  moveType = "home",
+  setMoveType,
 }) => {
   const [fromFocused, setFromFocused] = useState(false);
   const [toFocused, setToFocused] = useState(false);
   const [societyFocused, setSocietyFocused] = useState(false);
   const [pickupUnit, setPickupUnit] = useState("");
   const [destUnit, setDestUnit] = useState("");
+  const [localMoveType, setLocalMoveType] = useState(moveType);
+  const activeMoveType = setMoveType ? moveType : localMoveType;
+  const updateMoveType = (nextType) => {
+    if (setMoveType) {
+      setMoveType(nextType);
+    } else {
+      setLocalMoveType(nextType);
+    }
+    localStorage.setItem("moveCategory", nextType);
+    if (nextType === "vehicle" && activeTab !== "between") {
+      handleTabSwitch("between");
+    }
+  };
   const isInitialMount = useRef(true);
   
   useEffect(() => {
@@ -156,62 +171,85 @@ const FixedMovingForm = ({
   };
 
   if (variant === "banner") {
+    const originPlaceholder =
+      activeMoveType === "vehicle"
+        ? "Pickup City (e.g. Bangalore)"
+        : activeMoveType === "office"
+        ? "Office Location (e.g. Koramangala)"
+        : "Sending from (e.g. Indiranagar)";
+
+    const dropPlaceholder =
+      activeMoveType === "vehicle"
+        ? "Drop City (e.g. Mumbai, Delhi, Hyderabad)"
+        : activeTab === "between"
+        ? "Destination City (e.g. Hyderabad, Pune)"
+        : "Sending to (e.g. Whitefield)";
+
     return (
       <aside className="right-section fixed-form fixed-form-banner">
-        <div className="quote-banner-tabs" role="tablist" aria-label="Select shifting mode">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === "within"}
-            className={`quote-banner-tab-btn ${activeTab === "within" ? "active" : ""}`}
-            onClick={() => handleTabSwitch("within")}
-          >
-            Intra-City
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === "between"}
-            className={`quote-banner-tab-btn ${activeTab === "between" ? "active" : ""}`}
-            onClick={() => handleTabSwitch("between")}
-          >
-            Inter-City
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === "same_apartment"}
-            className={`quote-banner-tab-btn ${activeTab === "same_apartment" ? "active" : ""}`}
-            onClick={() => handleTabSwitch("same_apartment")}
-            title="Shifting within the same apartment complex or society"
-          >
-            Same Apartment
-          </button>
-        </div>
-
         <form
-          className="quote-banner-card"
+          className="quote-banner-card quote-banner-card-unified"
           onSubmit={(e) => {
             e.preventDefault();
             onFormSubmit();
           }}
           noValidate
         >
+          <div className="quote-banner-card-topbar">
+            <div className="quote-banner-tabs" role="tablist" aria-label="Select shifting mode">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === "within"}
+                className={`quote-banner-tab-btn ${activeTab === "within" ? "active" : ""}`}
+                onClick={() => handleTabSwitch("within")}
+              >
+                Intra-City
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === "between"}
+                className={`quote-banner-tab-btn ${activeTab === "between" ? "active" : ""}`}
+                onClick={() => handleTabSwitch("between")}
+              >
+                Inter-City
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === "same_apartment"}
+                className={`quote-banner-tab-btn ${activeTab === "same_apartment" ? "active" : ""}`}
+                onClick={() => handleTabSwitch("same_apartment")}
+                title="Shifting within the same apartment complex or society"
+              >
+                Same Apartment
+              </button>
+            </div>
+
+            <div className="quote-move-type-group" role="group" aria-label="Select relocation type">
+              {[
+                { id: "home", label: "Home Shifting" },
+                { id: "vehicle", label: "Car / Bike Carrier" },
+                { id: "office", label: "Office Move" },
+              ].map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  aria-pressed={activeMoveType === item.id}
+                  className={`quote-move-type-btn ${activeMoveType === item.id ? "active" : ""}`}
+                  onClick={() => updateMoveType(item.id)}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
           {error && (
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "8px",
-                background: "#fef2f2",
-                border: "1px solid #fecaca",
-                borderRadius: "8px",
-                padding: "8px 12px",
-                marginBottom: "12px",
-              }}
-            >
+            <div className="quote-banner-error" role="alert">
               <FontAwesomeIcon icon={faInfoCircle} style={{ color: "#dc2626", fontSize: "12px" }} aria-hidden="true" />
-              <span style={{ color: "#b91c1c", fontSize: "12.5px", fontWeight: "600" }}>{error}</span>
+              <span>{error}</span>
             </div>
           )}
 
@@ -231,7 +269,7 @@ const FixedMovingForm = ({
                       name="originAddress"
                       type="text"
                       autoComplete="street-address"
-                      placeholder="Sending from (e.g. Indiranagar)"
+                      placeholder={originPlaceholder}
                       value={fromAddress}
                       onFocus={() => setFromFocused(true)}
                       onBlur={() => setTimeout(() => setFromFocused(false), 200)}
@@ -292,7 +330,7 @@ const FixedMovingForm = ({
                       name="destinationAddress"
                       type="text"
                       autoComplete="street-address"
-                      placeholder="Sending to (e.g. Whitefield)"
+                      placeholder={dropPlaceholder}
                       value={toAddress}
                       onFocus={() => setToFocused(true)}
                       onBlur={() => setTimeout(() => setToFocused(false), 200)}

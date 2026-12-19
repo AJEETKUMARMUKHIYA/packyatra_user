@@ -1,4 +1,4 @@
-import React, { useState, Suspense } from "react";
+import React, { useState, useEffect, Suspense } from "react";
 import { Link } from "react-router-dom";
 import FixedMovingForm from "../sections/FixedMovingForm";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -11,23 +11,76 @@ import {
   faStar,
   faWarehouse,
   faArrowRight,
-  faPaw
+  faPaw,
+  faPhoneAlt
 } from "@fortawesome/free-solid-svg-icons";
 import WhyChoosePackYatra from "../components/WhyChoosePackYatra.jsx";
 import WithinCityLocalitiesSection from "../components/WithinCityLocalitiesSection.jsx";
 import IntercityRoutesSection from "../components/IntercityRoutesSection.jsx";
 import PanIndiaCorridorsSection from "../components/PanIndiaCorridorsSection.jsx";
 import { lazyWithRetry } from "../utils/lazyWithRetry.js";
-import heroBannerImg from "../assets/images/packyatra_hero_banner_branded_1795929077958.jpg";
+import heroBannerImg from "../assets/images/packyatra_hero_banner_branded_1795929077958.webp";
+import householdPackingImg from "../assets/images/packyatra_crew_packing_1790740227823.webp";
+import intraCityExpressImg from "../assets/images/packyatra_express_city_1791910627301.webp";
+import corporateOfficeImg from "../assets/images/corporate_office_move_1790739452657.webp";
+import petRelocationImg from "../assets/images/packyatra_luxury_relocation_1791910596759.webp";
+import storageFacilityImg from "../assets/images/corporate_logistics_hub_1790739440361.webp";
 import "../styles/app-styles.css";
 
 const Modal = lazyWithRetry(() => import("../pages/Model"));
+
+const CARRIER_GALLERY_PHOTOS = [
+  {
+    src: "/assets/aistudio/WhatsApp_Image_2026-12-18_at_10.23.19_AM__1__ce40d9d2.jpeg",
+    alt: "Blue hatchback loaded inside PackYatra enclosed steel car carrier container with wheel-lock ramp",
+    title: "Single-Bay Enclosed Container",
+    caption: "Weather-sealed steel container with anti-skid ramp & wheel locks",
+  },
+  {
+    src: "/assets/aistudio/WhatsApp_Image_2026-12-18_at_10.23.19_AM_481eee46.jpeg",
+    alt: "Two cars loaded on upper and lower decks of PackYatra hydraulic double-deck car carrier",
+    title: "Double-Deck Hydraulic Carrier",
+    caption: "Multi-tier hydraulic lift platform for safe pan-India car transit",
+  },
+  {
+    src: "/assets/aistudio/WhatsApp_Image_2026-12-18_at_10.23.18_AM_8a1b70e7.jpeg",
+    alt: "SUVs secured on double-deck enclosed vehicle carrier ready for interstate dispatch",
+    title: "SUV & Sedan Interstate Fleet",
+    caption: "Heavy-duty dual-deck loading for hatchbacks, sedans & full-size SUVs",
+  },
+];
+
+const CAR_SHIFTING_ROUTES = [
+  { label: "Bangalore to Mumbai Car Shifting", path: "/bangalore-to-mumbai" },
+  { label: "Bangalore to Delhi Car Shifting", path: "/bangalore-to-delhi" },
+  { label: "Bangalore to Hyderabad Car Shifting", path: "/bangalore-to-hyderabad" },
+  { label: "Bangalore to Pune Car Shifting", path: "/bangalore-to-pune" },
+  { label: "Bangalore to Chennai Car Shifting", path: "/bangalore-to-chennai" },
+  { label: "Bangalore to Kolkata Car Shifting", path: "/bangalore-to-kolkata" },
+  { label: "Bangalore to Patna Car Shifting", path: "/bangalore-to-patna" },
+  { label: "Bangalore to Ahmedabad Car Shifting", path: "/bangalore-to-ahmedabad" },
+  { label: "Bangalore to Jaipur Car Shifting", path: "/bangalore-to-jaipur" },
+  { label: "Bangalore to Lucknow Car Shifting", path: "/bangalore-to-lucknow" },
+  { label: "Bangalore to Kochi Car Shifting", path: "/bangalore-to-kochi" },
+  { label: "Bangalore to Chandigarh Car Shifting", path: "/bangalore-to-chandigarh" },
+  { label: "Bangalore to Bhubaneswar Car Shifting", path: "/bangalore-to-bhubaneswar" },
+  { label: "Bangalore to Indore Car Shifting", path: "/bangalore-to-indore" },
+  { label: "Bangalore to Bhopal Car Shifting", path: "/bangalore-to-bhopal" },
+  { label: "Bangalore to Coimbatore Car Shifting", path: "/bangalore-to-coimbatore" },
+  { label: "Bangalore to Nagpur Car Shifting", path: "/bangalore-to-nagpur" },
+  { label: "Bangalore to Surat Car Shifting", path: "/bangalore-to-surat" },
+  { label: "Bangalore to Ranchi Car Shifting", path: "/bangalore-to-ranchi" },
+  { label: "Bangalore to Visakhapatnam Car Shifting", path: "/bangalore-to-visakhapatnam" },
+  { label: "Bangalore to Gurgaon Car Shifting", path: "/bangalore-to-gurgaon" },
+  { label: "Bangalore to Goa Car Shifting", path: "/bangalore-to-goa" },
+];
 
 const HomeSelection = ({ onLoginStatusChange }) => {
   const [fromAddress, setFromAddress] = useState("");
   const [toAddress, setToAddress] = useState("");
   const [shiftingDate, setShiftingDate] = useState("");
   const [activeTab, setActiveTab] = useState("within");
+  const [moveType, setMoveType] = useState("home");
   const [selectedCity, setSelectedCity] = useState("");
   const [error, setError] = useState("");
   const [shiftFromSuggestion, setShiftFromSuggestion] = useState([]);
@@ -36,6 +89,37 @@ const HomeSelection = ({ onLoginStatusChange }) => {
   const [fromCoords, setFromCoords] = useState(null);
   const [toCoords, setToCoords] = useState(null);
   const [distance, setDistance] = useState(0);
+  const [showAllCarRoutes, setShowAllCarRoutes] = useState(false);
+  const [lightboxPhoto, setLightboxPhoto] = useState(null);
+  const [showMobileStickyBar, setShowMobileStickyBar] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const scrolled = window.scrollY > 360 && !isModalOpen;
+      setShowMobileStickyBar(scrolled);
+    };
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [isModalOpen]);
+
+  useEffect(() => {
+    if (showMobileStickyBar) {
+      document.body.classList.add("py-mobile-cta-active");
+    } else {
+      document.body.classList.remove("py-mobile-cta-active");
+    }
+    return () => document.body.classList.remove("py-mobile-cta-active");
+  }, [showMobileStickyBar]);
+
+  useEffect(() => {
+    if (!lightboxPhoto) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") setLightboxPhoto(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [lightboxPhoto]);
 
   const BANGALORE_COORDS = { lat: 12.9716, lon: 77.5946 };
   const CITY_RADIUS_KM = 30;
@@ -195,29 +279,43 @@ const HomeSelection = ({ onLoginStatusChange }) => {
 
   const [activeServiceTab, setActiveServiceTab] = useState("all");
 
-  const handleServiceSelect = (serviceTitle) => {
+  const scrollToQuoteDock = (tabOverride = null, categoryOverride = null) => {
     const element = document.querySelector(".fixed-form") || document.getElementById("home");
     if (element) {
-      element.scrollIntoView({ behavior: "smooth" });
+      element.scrollIntoView({ behavior: "smooth", block: "center" });
     } else {
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
+    if (tabOverride) setActiveTab(tabOverride);
+    if (categoryOverride) {
+      setMoveType(categoryOverride);
+      localStorage.setItem("moveCategory", categoryOverride);
+    }
+  };
 
-    if (serviceTitle.toLowerCase().includes("local") || serviceTitle.toLowerCase().includes("household")) {
-      setActiveTab("within");
+  const handleServiceSelect = (serviceTitle) => {
+    const lower = serviceTitle.toLowerCase();
+    if (lower.includes("vehicle")) {
+      scrollToQuoteDock("between", "vehicle");
+    } else if (lower.includes("office")) {
+      scrollToQuoteDock("within", "office");
+    } else if (lower.includes("local") || lower.includes("household") || lower.includes("intra-city")) {
+      scrollToQuoteDock("within", "home");
     } else {
-      setActiveTab("between");
+      scrollToQuoteDock("between", "home");
     }
   };
 
   const servicesData = [
     {
+      index: "01",
       icon: faHome,
+      image: householdPackingImg,
+      imageAlt: "PackYatra crew carefully packing household furniture and corrugated boxes",
       title: "Executive Household Relocation",
       desc: "White-glove residential moving solutions including multi-layer protective packaging, carpentry dismantling, and unpacking.",
       category: "shifting",
       badge: "White-Glove Standard",
-      accentColor: "blue",
       features: [
         "Precision 5-layer box packaging & custom crating",
         "Modular wardrobe, kitchen & carpentry re-assembly",
@@ -226,12 +324,14 @@ const HomeSelection = ({ onLoginStatusChange }) => {
       ]
     },
     {
+      index: "02",
       icon: faTruckMoving,
+      image: intraCityExpressImg,
+      imageAlt: "PackYatra closed-body container fleet operating across Bangalore neighborhoods",
       title: "Metropolitan Intra-City Transit",
       desc: "Fast-track local shifting across Bangalore & metro hubs with dedicated vehicles and vetted in-house crew.",
       category: "shifting",
       badge: "Same-Day Handover",
-      accentColor: "navy",
       features: [
         "Guaranteed same-day delivery across metro areas",
         "Dedicated closed-body container fleet",
@@ -240,12 +340,14 @@ const HomeSelection = ({ onLoginStatusChange }) => {
       ]
     },
     {
+      index: "03",
       icon: faBuilding,
+      image: corporateOfficeImg,
+      imageAlt: "PackYatra corporate office relocation crew handling IT workstations and modular desks",
       title: "Corporate Office Relocation",
       desc: "Zero-downtime office migration engineered for IT workstations, modular partitions, meeting rooms, and servers.",
       category: "commercial",
       badge: "Zero Business Downtime",
-      accentColor: "navy",
       features: [
         "IT workstation, partition & conference hub setup",
         "Document indexing & physical chain of custody",
@@ -254,12 +356,14 @@ const HomeSelection = ({ onLoginStatusChange }) => {
       ]
     },
     {
+      index: "04",
       icon: faCar,
+      image: "/assets/aistudio/WhatsApp_Image_2026-12-18_at_10.23.19_AM_481eee46.jpeg",
+      imageAlt: "Cars loaded onto PackYatra double-deck hydraulic enclosed car carrier",
       title: "Executive Vehicle Transport Fleet",
       desc: "Hydraulic-lift enclosed car carriers and multi-tier bike transport containers engineered for zero-damage interstate transit.",
       category: "commercial",
       badge: "Hydraulic Enclosed Carriers",
-      accentColor: "teal",
       features: [
         "Fully enclosed multi-car hydraulic transport trailers",
         "Wheel-lock safety harness and scratch-prevention wrapping",
@@ -268,12 +372,14 @@ const HomeSelection = ({ onLoginStatusChange }) => {
       ]
     },
     {
+      index: "05",
       icon: faPaw,
+      image: petRelocationImg,
+      imageAlt: "PackYatra climate-controlled and assisted luxury household relocation service",
       title: "Compassionate Pet Relocation",
       desc: "Stress-free, climate-controlled, veterinary-assisted pet moving solutions designed for dogs, cats, and companion animals.",
       category: "shifting",
       badge: "Vet-Certified Transit",
-      accentColor: "blue",
       features: [
         "IATA-compliant, well-ventilated travel crates & sanitized bedding",
         "Veterinary health check & vaccination compliance assistance",
@@ -282,12 +388,14 @@ const HomeSelection = ({ onLoginStatusChange }) => {
       ]
     },
     {
+      index: "06",
       icon: faWarehouse,
+      image: storageFacilityImg,
+      imageAlt: "PackYatra secure CCTV-monitored commercial storage and warehousing hub",
       title: "Commercial Warehousing & Storage",
       desc: "High-security, climate-controlled warehousing facilities with 24/7 CCTV surveillance and digital inventory logging.",
       category: "storage",
       badge: "24/7 Monitored Facility",
-      accentColor: "teal",
       features: [
         "Climate-regulated pest-proof storage chambers",
         "Biometric security & continuous CCTV telemetry",
@@ -301,6 +409,10 @@ const HomeSelection = ({ onLoginStatusChange }) => {
     if (activeServiceTab === "all") return true;
     return service.category === activeServiceTab;
   });
+
+  const visibleCarRoutes = showAllCarRoutes
+    ? CAR_SHIFTING_ROUTES
+    : CAR_SHIFTING_ROUTES.slice(0, 8);
 
 
   return (
@@ -345,6 +457,8 @@ const HomeSelection = ({ onLoginStatusChange }) => {
                   variant="banner"
                   activeTab={activeTab}
                   setActiveTab={setActiveTab}
+                  moveType={moveType}
+                  setMoveType={setMoveType}
                   fromAddress={fromAddress}
                   setFromAddress={setFromAddress}
                   toAddress={toAddress}
@@ -416,57 +530,123 @@ const HomeSelection = ({ onLoginStatusChange }) => {
           )}
 
           {/* =========================================================
-              WHY CHOOSE PACKYATRA - BENTO GRID GUARANTEES & PERKS
+              HOW IT WORKS + TRANSPARENT STARTING RATES
              ========================================================= */}
-          <WhyChoosePackYatra />
+          <section className="py-process-rates-section" aria-label="How PackYatra Works and Starting Rates">
+            <div className="py-section-container">
+              <div className="py-section-head">
+                <div className="py-section-eyebrow">Predictable Pricing &amp; Process</div>
+                <h2 className="py-section-title">How Your Move Works in 3 Steps</h2>
+                <p className="py-section-subtitle">
+                  Locked route estimates upfront, multi-layer protective packing at your door, and GPS-tracked delivery with full transit coverage.
+                </p>
+              </div>
+
+              <div className="py-process-grid">
+                {[
+                  {
+                    num: "STEP 01",
+                    title: "Instant Fixed Quote",
+                    desc: "Select intra-city, pan-India intercity, or car carrier and view exact move pricing before booking."
+                  },
+                  {
+                    num: "STEP 02",
+                    title: "5-Layer Packing & Loading",
+                    desc: "Vetted PackYatra crew brings bubble wrap, corrugated sheets, wardrobe cartons, and hydraulic ramps."
+                  },
+                  {
+                    num: "STEP 03",
+                    title: "GPS Transit & Room Setup",
+                    desc: "Track your sealed container live and get furniture re-assembly and insured doorstep handover."
+                  }
+                ].map((step) => (
+                  <div key={step.num} className="py-process-step">
+                    <span className="py-process-step-num">{step.num}</span>
+                    <h3 className="py-process-step-title">{step.title}</h3>
+                    <p className="py-process-step-desc">{step.desc}</p>
+                  </div>
+                ))}
+              </div>
+
+              <div className="py-rates-panel">
+                <div className="py-rates-panel-head">
+                  <h3 className="py-rates-panel-title">Transparent Starting Rates</h3>
+                  <span className="py-rates-panel-note">Includes crew, 5-layer packing &amp; sealed transport</span>
+                </div>
+
+                <div className="py-rates-grid">
+                  {[
+                    {
+                      type: "1 BHK Local Shifting",
+                      price: "₹2,700",
+                      unit: "onwards",
+                      meta: "Same-day Bangalore move · Dedicated closed mini-truck",
+                      tab: "within",
+                      category: "home"
+                    },
+                    {
+                      type: "2 BHK Complete Home",
+                      price: "₹4,500",
+                      unit: "onwards",
+                      meta: "Appliance & wardrobe dismantle + 5-layer bubble & carton packing",
+                      tab: "within",
+                      category: "home"
+                    },
+                    {
+                      type: "3 BHK / Villa Relocation",
+                      price: "₹7,200",
+                      unit: "onwards",
+                      meta: "Full carpentry team, TV/glass crating & room-by-room placement",
+                      tab: "within",
+                      category: "home"
+                    },
+                    {
+                      type: "Enclosed Car Carrier",
+                      price: "₹6,500",
+                      unit: "onwards",
+                      meta: "Bangalore to Mumbai, Delhi, Hyderabad, Pune & 550+ Indian cities",
+                      tab: "between",
+                      category: "vehicle"
+                    }
+                  ].map((rate) => (
+                    <div key={rate.type} className="py-rate-card">
+                      <div>
+                        <div className="py-rate-type">{rate.type}</div>
+                        <div className="py-rate-price">
+                          {rate.price}
+                          <span>{rate.unit}</span>
+                        </div>
+                        <div className="py-rate-meta">{rate.meta}</div>
+                      </div>
+                      <button
+                        type="button"
+                        className="py-rate-cta"
+                        onClick={() => scrollToQuoteDock(rate.tab, rate.category)}
+                      >
+                        <span>Check Exact Fare</span>
+                        <FontAwesomeIcon icon={faArrowRight} style={{ fontSize: "10px" }} aria-hidden="true" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </section>
 
           {/* =========================================================
               EXECUTIVE SERVICES SECTION
              ========================================================= */}
-          <section id="services" style={{ padding: "5rem 24px", background: "#f8fafc" }}>
-            <div className="container" style={{ maxWidth: "1280px", margin: "0 auto" }}>
-              
-              <div style={{ textAlign: "center", marginBottom: "3rem" }}>
-                <div style={{
-                  fontSize: "12px",
-                  fontWeight: "700",
-                  textTransform: "uppercase",
-                  letterSpacing: "0.12em",
-                  color: "#0045e6",
-                  marginBottom: "8px"
-                }}>
-                  Capabilities & Specialized Services
-                </div>
-                <h2 style={{
-                  fontSize: "clamp(2rem, 3.2vw, 2.6rem)",
-                  fontWeight: "800",
-                  color: "#0f172a",
-                  marginBottom: "12px",
-                  letterSpacing: "-0.025em"
-                }}>
-                  Comprehensive Relocation Solutions
-                </h2>
-                <p style={{
-                  fontSize: "15.5px",
-                  color: "#475569",
-                  maxWidth: "640px",
-                  margin: "0 auto",
-                  lineHeight: "1.6"
-                }}>
+          <section id="services" className="py-services-section">
+            <div className="py-section-container">
+              <div className="py-section-head">
+                <div className="py-section-eyebrow">Capabilities &amp; Specialized Services</div>
+                <h2 className="py-section-title">Comprehensive Relocation Solutions</h2>
+                <p className="py-section-subtitle">
                   Engineered end-to-end relocation management for household moves, vehicle carriers, corporate offices, and climate-controlled storage across 50+ cities.
                 </p>
 
                 {/* Segmented Corporate Tabs */}
-                <div style={{
-                  display: "inline-flex",
-                  backgroundColor: "#e2e8f0",
-                  padding: "4px",
-                  borderRadius: "10px",
-                  gap: "4px",
-                  marginTop: "24px",
-                  flexWrap: "wrap",
-                  justifyContent: "center"
-                }}>
+                <div className="py-service-tabs">
                   {[
                     { id: "all", label: "All Services" },
                     { id: "shifting", label: "Home & Pet Shifting" },
@@ -478,18 +658,7 @@ const HomeSelection = ({ onLoginStatusChange }) => {
                       key={tab.id}
                       aria-pressed={activeServiceTab === tab.id}
                       onClick={() => setActiveServiceTab(tab.id)}
-                      style={{
-                        padding: "8px 18px",
-                        borderRadius: "8px",
-                        fontSize: "13px",
-                        fontWeight: "600",
-                        cursor: "pointer",
-                        border: "none",
-                        backgroundColor: activeServiceTab === tab.id ? "#ffffff" : "transparent",
-                        color: activeServiceTab === tab.id ? "#0f172a" : "#475569",
-                        boxShadow: activeServiceTab === tab.id ? "0 2px 6px rgba(15, 23, 42, 0.08)" : "none",
-                        transition: "all 0.15s ease"
-                      }}
+                      className={`py-service-tab-btn ${activeServiceTab === tab.id ? "active" : ""}`}
                     >
                       {tab.label}
                     </button>
@@ -498,328 +667,134 @@ const HomeSelection = ({ onLoginStatusChange }) => {
               </div>
 
               {/* Service Cards Grid */}
-              <div 
-                style={{
-                  display: "grid",
-                  gridTemplateColumns: "repeat(auto-fill, minmax(350px, 1fr))",
-                  gap: "28px"
-                }}
-              >
+              <div className="py-services-grid">
                 {filteredServices.map((service) => (
                   <ServiceCard
                     key={service.title}
+                    index={service.index}
                     icon={service.icon}
+                    image={service.image}
+                    imageAlt={service.imageAlt}
                     title={service.title}
                     desc={service.desc}
                     features={service.features}
                     badge={service.badge}
-                    accentColor={service.accentColor}
                     onSelect={() => handleServiceSelect(service.title)}
                   />
                 ))}
               </div>
 
               {(activeServiceTab === "all" || activeServiceTab === "commercial") && (
-                <div
-                  style={{
-                    marginTop: "40px",
-                    background: "#ffffff",
-                    border: "1px solid #e2e8f0",
-                    borderRadius: "12px",
-                    padding: "28px 24px",
-                    boxShadow: "0 2px 4px rgba(15, 23, 42, 0.03)",
-                  }}
-                >
-                  <div
-                    style={{
-                      display: "flex",
-                      flexWrap: "wrap",
-                      alignItems: "flex-end",
-                      justifyContent: "space-between",
-                      gap: "16px",
-                      marginBottom: "22px",
-                    }}
-                  >
+                <div className="py-carrier-panel">
+                  <div className="py-carrier-head">
                     <div>
-                      <div
-                        style={{
-                          fontSize: "11.5px",
-                          fontWeight: "700",
-                          textTransform: "uppercase",
-                          letterSpacing: "0.1em",
-                          color: "#0045e6",
-                          marginBottom: "4px",
-                        }}
-                      >
-                        Vehicle Transport Fleet in Action
-                      </div>
-                      <h3
-                        style={{
-                          fontSize: "20px",
-                          fontWeight: "800",
-                          color: "#0f172a",
-                          margin: 0,
-                          letterSpacing: "-0.015em",
-                        }}
-                      >
-                        Hydraulic Enclosed Car Carriers
-                      </h3>
+                      <div className="py-carrier-eyebrow">Vehicle Transport Fleet in Action</div>
+                      <h3 className="py-carrier-title">Hydraulic Enclosed Car Carriers</h3>
                     </div>
                     <button
                       type="button"
                       onClick={() => handleServiceSelect("Executive Vehicle Transport Fleet")}
-                      style={{
-                        padding: "9px 16px",
-                        borderRadius: "8px",
-                        background: "#0045e6",
-                        color: "#ffffff",
-                        border: "none",
-                        fontSize: "13px",
-                        fontWeight: "700",
-                        cursor: "pointer",
-                        display: "inline-flex",
-                        alignItems: "center",
-                        gap: "8px",
-                      }}
+                      className="py-carrier-cta"
                     >
                       <span>Book Car Carrier</span>
                       <FontAwesomeIcon icon={faArrowRight} style={{ fontSize: "11px" }} aria-hidden="true" />
                     </button>
                   </div>
 
-                  <div
-                    style={{
-                      display: "grid",
-                      gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
-                      gap: "20px",
-                    }}
-                  >
-                    {[
-                      {
-                        src: "/assets/aistudio/WhatsApp_Image_2026-12-18_at_10.23.19_AM__1__ce40d9d2.jpeg",
-                        alt: "Blue hatchback loaded inside PackYatra enclosed steel car carrier container with wheel-lock ramp",
-                        title: "Single-Bay Enclosed Container",
-                        caption: "Weather-sealed steel container with anti-skid ramp & wheel locks",
-                      },
-                      {
-                        src: "/assets/aistudio/WhatsApp_Image_2026-12-18_at_10.23.19_AM_481eee46.jpeg",
-                        alt: "Two cars loaded on upper and lower decks of PackYatra hydraulic double-deck car carrier",
-                        title: "Double-Deck Hydraulic Carrier",
-                        caption: "Multi-tier hydraulic lift platform for safe pan-India car transit",
-                      },
-                      {
-                        src: "/assets/aistudio/WhatsApp_Image_2026-12-18_at_10.23.18_AM_8a1b70e7.jpeg",
-                        alt: "SUVs secured on double-deck enclosed vehicle carrier ready for interstate dispatch",
-                        title: "SUV & Sedan Interstate Fleet",
-                        caption: "Heavy-duty dual-deck loading for hatchbacks, sedans & full-size SUVs",
-                      },
-                    ].map((photo) => (
-                      <div
+                  <div className="py-carrier-gallery">
+                    {CARRIER_GALLERY_PHOTOS.map((photo) => (
+                      <button
+                        type="button"
                         key={photo.src}
-                        style={{
-                          borderRadius: "10px",
-                          overflow: "hidden",
-                          border: "1px solid #e2e8f0",
-                          background: "#f8fafc",
-                          display: "flex",
-                          flexDirection: "column",
-                        }}
+                        className="py-carrier-card"
+                        onClick={() => setLightboxPhoto(photo)}
+                        aria-label={`Inspect ${photo.title}`}
                       >
-                        <div style={{ aspectRatio: "3 / 4", width: "100%", overflow: "hidden", background: "#0f172a" }}>
+                        <div className="py-carrier-photo-wrap">
                           <img
                             src={photo.src}
                             alt={photo.alt}
                             loading="lazy"
                             decoding="async"
-                            style={{
-                              width: "100%",
-                              height: "100%",
-                              objectFit: "cover",
-                              objectPosition: "center",
-                              display: "block",
-                            }}
+                            referrerPolicy="no-referrer"
                           />
+                          <span className="py-carrier-zoom-hint">Tap to zoom</span>
                         </div>
-                        <div style={{ padding: "14px 16px" }}>
-                          <div style={{ fontSize: "14px", fontWeight: "700", color: "#0f172a", marginBottom: "4px" }}>
-                            {photo.title}
-                          </div>
-                          <div style={{ fontSize: "12.5px", color: "#475569", lineHeight: "1.45" }}>
-                            {photo.caption}
-                          </div>
+                        <div className="py-carrier-card-body">
+                          <div className="py-carrier-card-title">{photo.title}</div>
+                          <div className="py-carrier-card-caption">{photo.caption}</div>
                         </div>
-                      </div>
+                      </button>
                     ))}
                   </div>
 
                   {/* Car Shifting SEO Coverage Strip — Bangalore to Entire India */}
-                  <div
-                    style={{
-                      marginTop: "24px",
-                      paddingTop: "20px",
-                      borderTop: "1px solid #e2e8f0",
-                    }}
-                  >
-                    <div
-                      style={{
-                        display: "flex",
-                        flexWrap: "wrap",
-                        alignItems: "center",
-                        justifyContent: "space-between",
-                        gap: "12px",
-                        marginBottom: "12px",
-                      }}
-                    >
+                  <div className="py-car-routes-strip">
+                    <div className="py-car-routes-head">
                       <div>
-                        <h4
-                          style={{
-                            fontSize: "14.5px",
-                            fontWeight: "700",
-                            color: "#0f172a",
-                            margin: "0 0 2px 0",
-                          }}
-                        >
+                        <h4 className="py-car-routes-title">
                           Car Shifting from Bangalore to Entire India
                         </h4>
-                        <p style={{ fontSize: "12.5px", color: "#475569", margin: 0 }}>
+                        <p className="py-car-routes-desc">
                           Doorstep enclosed hydraulic car carrier transport from Bangalore to 550+ Indian cities with zero-km transit &amp; insurance.
                         </p>
                       </div>
-                      <div style={{ display: "flex", gap: "12px", flexWrap: "wrap" }}>
-                        <Link
-                          to="/car-shifting"
-                          style={{
-                            fontSize: "12.5px",
-                            fontWeight: "700",
-                            color: "#0045e6",
-                            textDecoration: "none",
-                          }}
-                        >
-                          Car Shifting Guide →
-                        </Link>
-                        <Link
-                          to="/car-transport"
-                          style={{
-                            fontSize: "12.5px",
-                            fontWeight: "700",
-                            color: "#0045e6",
-                            textDecoration: "none",
-                          }}
-                        >
-                          Car Carrier Charges →
-                        </Link>
+                      <div className="py-car-routes-guides">
+                        <Link to="/car-shifting">Car Shifting Guide →</Link>
+                        <Link to="/car-transport">Car Carrier Charges →</Link>
                       </div>
                     </div>
 
-                    <div
-                      style={{
-                        display: "flex",
-                        flexWrap: "wrap",
-                        gap: "8px",
-                      }}
-                    >
-                      {[
-                        { label: "Bangalore to Mumbai Car Shifting", path: "/bangalore-to-mumbai" },
-                        { label: "Bangalore to Delhi Car Shifting", path: "/bangalore-to-delhi" },
-                        { label: "Bangalore to Hyderabad Car Shifting", path: "/bangalore-to-hyderabad" },
-                        { label: "Bangalore to Pune Car Shifting", path: "/bangalore-to-pune" },
-                        { label: "Bangalore to Chennai Car Shifting", path: "/bangalore-to-chennai" },
-                        { label: "Bangalore to Kolkata Car Shifting", path: "/bangalore-to-kolkata" },
-                        { label: "Bangalore to Patna Car Shifting", path: "/bangalore-to-patna" },
-                        { label: "Bangalore to Ahmedabad Car Shifting", path: "/bangalore-to-ahmedabad" },
-                        { label: "Bangalore to Jaipur Car Shifting", path: "/bangalore-to-jaipur" },
-                        { label: "Bangalore to Lucknow Car Shifting", path: "/bangalore-to-lucknow" },
-                        { label: "Bangalore to Kochi Car Shifting", path: "/bangalore-to-kochi" },
-                        { label: "Bangalore to Chandigarh Car Shifting", path: "/bangalore-to-chandigarh" },
-                        { label: "Bangalore to Bhubaneswar Car Shifting", path: "/bangalore-to-bhubaneswar" },
-                        { label: "Bangalore to Indore Car Shifting", path: "/bangalore-to-indore" },
-                        { label: "Bangalore to Bhopal Car Shifting", path: "/bangalore-to-bhopal" },
-                        { label: "Bangalore to Coimbatore Car Shifting", path: "/bangalore-to-coimbatore" },
-                        { label: "Bangalore to Nagpur Car Shifting", path: "/bangalore-to-nagpur" },
-                        { label: "Bangalore to Surat Car Shifting", path: "/bangalore-to-surat" },
-                        { label: "Bangalore to Ranchi Car Shifting", path: "/bangalore-to-ranchi" },
-                        { label: "Bangalore to Visakhapatnam Car Shifting", path: "/bangalore-to-visakhapatnam" },
-                        { label: "Bangalore to Gurgaon Car Shifting", path: "/bangalore-to-gurgaon" },
-                        { label: "Bangalore to Goa Car Shifting", path: "/bangalore-to-goa" },
-                      ].map((area) => (
+                    <div className="py-car-routes-grid">
+                      {visibleCarRoutes.map((area) => (
                         <Link
                           key={area.path}
                           to={area.path}
-                          style={{
-                            fontSize: "12px",
-                            fontWeight: "600",
-                            color: "#334155",
-                            background: "#f8fafc",
-                            border: "1px solid #e2e8f0",
-                            borderRadius: "6px",
-                            padding: "5px 10px",
-                            textDecoration: "none",
-                          }}
+                          className="py-car-route-link"
+                          title={area.label}
                         >
                           {area.label}
                         </Link>
                       ))}
                     </div>
+
+                    <button
+                      type="button"
+                      className="py-car-routes-toggle"
+                      onClick={() => setShowAllCarRoutes((prev) => !prev)}
+                      aria-expanded={showAllCarRoutes}
+                    >
+                      {showAllCarRoutes
+                        ? "Show fewer car routes −"
+                        : `View all ${CAR_SHIFTING_ROUTES.length} Bangalore to India car routes →`}
+                    </button>
                   </div>
                 </div>
               )}
-
             </div>
           </section>
 
           {/* =========================================================
+              WHY CHOOSE PACKYATRA - BENTO GRID GUARANTEES & PERKS
+             ========================================================= */}
+          <WhyChoosePackYatra />
+
+          {/* =========================================================
               VERIFIED CLIENT REVIEWS (GOOGLE 4.9 RATING)
              ========================================================= */}
-          <section id="reviews" style={{ padding: "80px 24px", background: "#ffffff", borderTop: "1px solid #e2e8f0" }}>
-            <div className="container" style={{ maxWidth: "1280px", margin: "0 auto" }}>
-              
-              <div style={{ textAlign: "center", marginBottom: "48px" }}>
-                <div style={{
-                  fontSize: "12px",
-                  fontWeight: "700",
-                  textTransform: "uppercase",
-                  letterSpacing: "0.12em",
-                  color: "#0045e6",
-                  marginBottom: "8px"
-                }}>
-                  Client Satisfaction
-                </div>
-                <h2 style={{
-                  fontSize: "clamp(1.8rem, 3.2vw, 2.5rem)",
-                  fontWeight: "800",
-                  color: "#0f172a",
-                  marginBottom: "12px",
-                  letterSpacing: "-0.025em"
-                }}>
-                  Audited Client Reviews · 4.9 Rating on Google
-                </h2>
-                <p style={{
-                  fontSize: "15.5px",
-                  color: "#475569",
-                  maxWidth: "600px",
-                  margin: "0 auto",
-                  lineHeight: "1.6"
-                }}>
+          <section id="reviews" className="py-reviews-section">
+            <div className="py-section-container">
+              <div className="py-section-head">
+                <div className="py-section-eyebrow">Client Satisfaction</div>
+                <h2 className="py-section-title">Audited Client Reviews · 4.9 Rating on Google</h2>
+                <p className="py-section-subtitle">
                   Reflecting our uncompromising commitment to zero damage, transparent pricing, and punctual delivery.
                 </p>
               </div>
 
-              {/* Two Column Layout */}
               <div className="reviews-two-col">
-                
-                {/* Left Column: Rating Box */}
-                <div style={{
-                  background: "#f8fafc",
-                  border: "1px solid #e2e8f0",
-                  borderRadius: "12px",
-                  padding: "36px 28px",
-                  textAlign: "center",
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "center",
-                  justifyContent: "center"
-                }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "16px" }}>
+                <div className="py-rating-summary-card">
+                  <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "14px" }}>
                     <svg viewBox="0 0 24 24" width="30" height="30" style={{ display: "block" }} aria-hidden="true">
                       <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
                       <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
@@ -829,11 +804,9 @@ const HomeSelection = ({ onLoginStatusChange }) => {
                     <span style={{ fontSize: "18px", fontWeight: "800", color: "#0f172a" }}>Google Reviews</span>
                   </div>
 
-                  <div style={{ fontSize: "64px", fontWeight: "800", color: "#0f172a", lineHeight: "1", letterSpacing: "-0.03em", fontFamily: "var(--py-font-display)", fontVariantNumeric: "tabular-nums" }}>
-                    4.9
-                  </div>
-                  
-                  <div aria-hidden="true" style={{ display: "flex", gap: "4px", color: "#fbc02d", fontSize: "20px", margin: "14px 0 8px" }}>
+                  <div className="py-rating-score">4.9</div>
+
+                  <div aria-hidden="true" style={{ display: "flex", gap: "4px", color: "#fbc02d", fontSize: "20px", margin: "12px 0 8px" }}>
                     <FontAwesomeIcon icon={faStar} />
                     <FontAwesomeIcon icon={faStar} />
                     <FontAwesomeIcon icon={faStar} />
@@ -844,38 +817,20 @@ const HomeSelection = ({ onLoginStatusChange }) => {
                   <p style={{ fontSize: "13.5px", fontWeight: "700", color: "#334155", marginBottom: "2px" }}>
                     Consistently Rated Excellent
                   </p>
-                  <p style={{ fontSize: "12px", color: "#475569", marginBottom: "28px" }}>
+                  <p style={{ fontSize: "12px", color: "#475569", marginBottom: "24px" }}>
                     Over 1,250+ audited client ratings
                   </p>
 
-                  <div style={{ display: "flex", flexDirection: "column", gap: "10px", width: "100%" }}>
-                    <a 
-                      href="https://www.google.com/search?q=PackYatra+Packers+and+Movers+Reviews" 
-                      target="_blank" 
-                      rel="noopener noreferrer" 
-                      style={{
-                        background: "#0045e6",
-                        color: "#ffffff",
-                        padding: "12px 18px",
-                        borderRadius: "8px",
-                        fontSize: "13.5px",
-                        fontWeight: "700",
-                        textDecoration: "none",
-                        transition: "all 0.2s ease",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        gap: "8px"
-                      }}
-                      onMouseEnter={(e) => e.currentTarget.style.background = "#0033aa"}
-                      onMouseLeave={(e) => e.currentTarget.style.background = "#0045e6"}
-                    >
-                      Read All 1,250+ Reviews
-                    </a>
-                  </div>
+                  <a
+                    href="https://www.google.com/search?q=PackYatra+Packers+and+Movers+Reviews"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="py-reviews-link-btn"
+                  >
+                    Read All 1,250+ Reviews
+                  </a>
                 </div>
 
-                {/* Right Column: Review Cards */}
                 <div className="reviews-grid-responsive">
                   {[
                     {
@@ -911,41 +866,17 @@ const HomeSelection = ({ onLoginStatusChange }) => {
                       text: "I was super nervous about transport of my car, but they transported it in an enclosed carrier and provided WhatsApp status checks. Delivered in absolute perfect condition with zero scuffs."
                     }
                   ].map((rev, rIdx) => (
-                    <div
-                      key={rIdx}
-                      style={{
-                        background: "#ffffff",
-                        border: "1px solid #e2e8f0",
-                        borderRadius: "12px",
-                        padding: "24px",
-                        display: "flex",
-                        flexDirection: "column",
-                        justifyContent: "space-between"
-                      }}
-                    >
+                    <div key={rIdx} className="py-review-card">
                       <div>
                         <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "12px" }}>
-                          <div style={{
-                            width: "38px",
-                            height: "38px",
-                            borderRadius: "8px",
-                            background: "#eff6ff",
-                            color: "#0045e6",
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                            fontSize: "14px",
-                            fontWeight: "800"
-                          }}>
-                            {rev.initial}
-                          </div>
+                          <div className="py-review-avatar">{rev.initial}</div>
                           <div>
                             <div style={{ fontSize: "14.5px", fontWeight: "700", color: "#0f172a" }}>{rev.name}</div>
                             <div style={{ fontSize: "11.5px", color: "#475569" }}>{rev.role} · {rev.meta}</div>
                           </div>
                         </div>
 
-                        <div style={{ display: "flex", alignItems: "center", gap: "6px", marginBottom: "12px" }}>
+                        <div style={{ display: "flex", alignItems: "center", gap: "6px", marginBottom: "10px" }}>
                           <div aria-hidden="true" style={{ display: "flex", gap: "2px", color: "#fbc02d", fontSize: "12px" }}>
                             <FontAwesomeIcon icon={faStar} />
                             <FontAwesomeIcon icon={faStar} />
@@ -963,28 +894,138 @@ const HomeSelection = ({ onLoginStatusChange }) => {
                     </div>
                   ))}
                 </div>
-
               </div>
-
             </div>
           </section>
 
+          {/* =========================================================
+              FREQUENTLY ASKED QUESTIONS (SYNCED WITH FAQPAGE SCHEMA)
+             ========================================================= */}
+          <section id="home-faq" className="py-faq-section" aria-label="Packers and Movers FAQs">
+            <div className="py-section-container">
+              <div className="py-section-head">
+                <div className="py-section-eyebrow">Relocation &amp; Car Carrier Answers</div>
+                <h2 className="py-section-title">Frequently Asked Questions</h2>
+                <p className="py-section-subtitle">
+                  Clear pricing rules, 5-layer packing standards, and car carrier details across Bangalore and Pan-India.
+                </p>
+              </div>
 
+              <div className="py-faq-grid">
+                {[
+                  {
+                    q: "What are packers and movers charges in Bangalore?",
+                    a: "Local shifting in Bangalore starts at ₹2,700 for 1 BHK, ₹4,500 for 2 BHK, and ₹7,200 for 3 BHK moves, including dedicated closed-container transport, background-verified crew, and multi-layer packing."
+                  },
+                  {
+                    q: "How does PackYatra shift cars from Bangalore to other Indian cities?",
+                    a: "We offer doorstep pickup across Bangalore and load vehicles onto enclosed hydraulic single-bay or double-deck car carriers with wheel locks, zero-km transit, and pre/post-delivery inspection to 550+ Indian cities starting at ₹6,500."
+                  },
+                  {
+                    q: "Are there hidden charges or surprise surcharges on moving day?",
+                    a: "No. Your instant quote displays the full itemized cost before booking. Weekend (+10% on Sat/Sun) and month-end (+15% from 28th to 2nd) demand rates are transparently marked right on the date calendar."
+                  },
+                  {
+                    q: "What packing materials are included in a PackYatra move?",
+                    a: "Standard and premium tiers include 5-layer protective packing using bubble wrap, foam sheets, corrugated rolls, heavy-duty cartons, stretch film, and custom wooden crating for LED TVs, glass, and marble."
+                  },
+                  {
+                    q: "Is transit insurance available for household goods and cars?",
+                    a: "Yes. Comprehensive door-to-door transit insurance is available for both residential household moves and interstate car/bike carrier shipments, backed by GST invoices and IBA-compliant documentation."
+                  },
+                  {
+                    q: "How far in advance should I schedule my home or vehicle move?",
+                    a: "Same-day and next-day slots are available for within-city Bangalore and same-apartment moves. For intercity household moves and enclosed car carriers, booking 2–3 days ahead locks preferred pickup slots."
+                  }
+                ].map((item, idx) => (
+                  <details key={idx} className="py-faq-item" open={idx === 0}>
+                    <summary className="py-faq-summary">{item.q}</summary>
+                    <p className="py-faq-answer">{item.a}</p>
+                  </details>
+                ))}
+              </div>
+            </div>
+          </section>
 
           {/* =========================================================
-              WITHIN-CITY BANGALORE 50 LOCALITIES GRID
+              WITHIN-CITY BANGALORE 50 LOCALITIES GRID (COLLAPSIBLE)
              ========================================================= */}
-          <WithinCityLocalitiesSection />
+          <WithinCityLocalitiesSection defaultExpanded={false} />
 
           {/* =========================================================
               INTERCITY PACKERS AND MOVERS FROM BANGALORE ROUTES GRID
              ========================================================= */}
-          <IntercityRoutesSection />
+          <IntercityRoutesSection defaultExpanded={false} />
 
           {/* =========================================================
               CONSOLIDATED PAN-INDIA TO BANGALORE CORRIDORS DIRECTORY
              ========================================================= */}
           <PanIndiaCorridorsSection defaultExpanded={false} />
+
+          {/* Mobile Sticky Bottom Quick-Action Bar */}
+          {showMobileStickyBar && (
+            <nav className="py-mobile-sticky-bar" aria-label="Quick move actions">
+              <button
+                type="button"
+                className="py-mobile-sticky-quote"
+                onClick={() => scrollToQuoteDock()}
+              >
+                <span>Get Free Quote</span>
+                <FontAwesomeIcon icon={faArrowRight} style={{ fontSize: "10px" }} aria-hidden="true" />
+              </button>
+              <a href="tel:08047291107" className="py-mobile-sticky-call">
+                <FontAwesomeIcon icon={faPhoneAlt} style={{ fontSize: "11px", color: "#0045e6" }} aria-hidden="true" />
+                <span>Call</span>
+              </a>
+              <a
+                href="https://wa.me/9071535535"
+                target="_blank"
+                rel="noreferrer"
+                className="py-mobile-sticky-wa"
+              >
+                <span>WhatsApp</span>
+              </a>
+            </nav>
+          )}
+
+          {/* Car Carrier Photo Lightbox */}
+          {lightboxPhoto && (
+            <div
+              className="py-lightbox-backdrop"
+              role="dialog"
+              aria-modal="true"
+              aria-label={lightboxPhoto.title}
+              onClick={() => setLightboxPhoto(null)}
+            >
+              <div
+                className="py-lightbox-dialog"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <button
+                  type="button"
+                  className="py-lightbox-close"
+                  onClick={() => setLightboxPhoto(null)}
+                  aria-label="Close fleet preview"
+                >
+                  ×
+                </button>
+                <img
+                  src={lightboxPhoto.src}
+                  alt={lightboxPhoto.alt}
+                  className="py-lightbox-img"
+                  referrerPolicy="no-referrer"
+                />
+                <div className="py-lightbox-caption">
+                  <div style={{ fontSize: "15px", fontWeight: "800", color: "#0f172a", marginBottom: "4px" }}>
+                    {lightboxPhoto.title}
+                  </div>
+                  <div style={{ fontSize: "13px", color: "#475569" }}>
+                    {lightboxPhoto.caption}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
 
         </div>
       </div>
@@ -993,153 +1034,66 @@ const HomeSelection = ({ onLoginStatusChange }) => {
 };
 
 // =========================================================
-// SERVICE CARD COMPONENT (Executive styling with #0045e6 CTA)
+// SERVICE CARD COMPONENT (Photo-backed card with #0045e6 CTA)
 // =========================================================
-const ServiceCard = ({ icon, title, desc, features, badge, onSelect }) => {
-  const [isHovered, setIsHovered] = useState(false);
-
+const ServiceCard = ({ index, icon, image, imageAlt, title, desc, features, badge, onSelect }) => {
   return (
-    <div
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-      style={{
-        background: "#ffffff",
-        borderRadius: "12px",
-        padding: "28px 24px",
-        boxShadow: isHovered 
-          ? "0 14px 28px rgba(15, 23, 42, 0.08), 0 0 0 1px rgba(0, 69, 230, 0.4)" 
-          : "0 2px 4px rgba(15, 23, 42, 0.03)",
-        border: isHovered ? "1px solid #0045e6" : "1px solid #e2e8f0",
-        transition: "all 0.2s ease",
-        display: "flex",
-        flexDirection: "column",
-        justifyContent: "space-between",
-        height: "100%",
-        boxSizing: "border-box"
-      }}
-    >
-      <div>
-        {/* Top Icon & Unboxed Category Kicker */}
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "18px" }}>
-          <div style={{
-            width: "44px",
-            height: "44px",
-            borderRadius: "8px",
-            background: "#eff6ff",
-            color: "#0045e6",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            fontSize: "19px",
-            border: "1px solid #dbeafe"
-          }}>
-            <FontAwesomeIcon icon={icon} />
-          </div>
-
-          {badge && (
-            <span style={{
-              fontSize: "11px",
-              fontWeight: "700",
-              textTransform: "uppercase",
-              letterSpacing: "0.08em",
-              color: "#0045e6"
-            }}>
-              {badge}
-            </span>
-          )}
-        </div>
-
-        {/* Title and Description */}
-        <h3 style={{
-          fontSize: "18px",
-          fontWeight: "800",
-          color: "#0f172a",
-          marginBottom: "8px",
-          letterSpacing: "-0.015em"
-        }}>
-          {title}
-        </h3>
-        
-        <p style={{
-          fontSize: "13.5px",
-          color: "#475569",
-          lineHeight: "1.6",
-          marginBottom: "18px",
-          minHeight: "42px"
-        }}>
-          {desc}
-        </p>
-
-        <div style={{ height: "1px", backgroundColor: "#f1f5f9", margin: "14px 0", width: "100%" }} />
-
-        {/* Features Checklist */}
-        <ul style={{ listStyle: "none", padding: 0, margin: "0 0 24px 0", display: "flex", flexDirection: "column", gap: "9px" }}>
-          {features.map((f, i) => (
-            <li
-              key={i}
-              style={{
-                fontSize: "13px",
-                color: "#334155",
-                display: "flex",
-                alignItems: "flex-start",
-                gap: "9px",
-                fontWeight: "500",
-                lineHeight: "1.4"
-              }}
-            >
-              <div style={{
-                width: "16px",
-                height: "16px",
-                borderRadius: "4px",
-                backgroundColor: "#f0fdf4",
-                border: "1px solid #bbf7d0",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                flexShrink: 0,
-                marginTop: "2px"
-              }}>
-                <FontAwesomeIcon icon={faCheck} style={{ color: "#16a34a", fontSize: "9px" }} />
-              </div>
-              <span>{f}</span>
-            </li>
-          ))}
-        </ul>
+    <article className="py-service-card">
+      <div className="py-service-media">
+        <img
+          src={image}
+          alt={imageAlt}
+          width="900"
+          height="506"
+          loading="lazy"
+          decoding="async"
+          referrerPolicy="no-referrer"
+        />
       </div>
 
-      {/* Corporate Action Button in #0045e6 */}
-      <div>
+      <div className="py-service-body">
+        <div>
+          <div className="py-service-meta-row">
+            <div className="py-service-icon-wrap">
+              <span className="py-service-icon-box" aria-hidden="true">
+                <FontAwesomeIcon icon={icon} />
+              </span>
+              {index && <span className="py-service-index">{index}</span>}
+            </div>
+
+            {badge && <span className="py-service-kicker">{badge}</span>}
+          </div>
+
+          <h3 className="py-service-title">{title}</h3>
+          <p className="py-service-desc">{desc}</p>
+
+          <div className="py-service-divider" />
+
+          <ul className="py-service-list">
+            {features.map((f, i) => (
+              <li key={i} className="py-service-list-item">
+                <span className="py-service-check" aria-hidden="true">
+                  <FontAwesomeIcon icon={faCheck} />
+                </span>
+                <span>{f}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
         <button
           type="button"
           onClick={(e) => {
             e.stopPropagation();
             onSelect();
           }}
-          style={{
-            width: "100%",
-            padding: "11px 16px",
-            borderRadius: "8px",
-            background: "#0045e6",
-            color: "#ffffff",
-            border: "none",
-            fontSize: "13.5px",
-            fontWeight: "700",
-            cursor: "pointer",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: "8px",
-            boxShadow: "0 4px 12px rgba(0, 69, 230, 0.22)",
-            transition: "background 0.2s"
-          }}
-          onMouseEnter={(e) => e.currentTarget.style.background = "#0033aa"}
-          onMouseLeave={(e) => e.currentTarget.style.background = "#0045e6"}
+          className="py-service-btn"
         >
           <span>Calculate Shifting Cost</span>
           <FontAwesomeIcon icon={faArrowRight} style={{ fontSize: "11px" }} aria-hidden="true" />
         </button>
       </div>
-    </div>
+    </article>
   );
 };
 

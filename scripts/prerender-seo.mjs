@@ -933,6 +933,77 @@ const renderHtmlForRoute = (templateHtml, route) => {
   return html;
 };
 
+const buildHomepageSsrBody = () => {
+  const topLocalities = WITHIN_CITY_LOCALITIES.slice(0, 12).map((l) => ({
+    label: l.title,
+    path: `/within-city/${l.slug}`,
+  }));
+  const topIntercity = INTERCITY_ROUTES.slice(0, 12).map((r) => ({
+    label: r.title,
+    path: `/${r.slug}`,
+  }));
+  const carRoutes = [
+    { label: "Car Shifting Services", path: "/car-shifting" },
+    { label: "Car Carrier Charges", path: "/car-transport" },
+    { label: "Bangalore to Mumbai Car Shifting", path: "/bangalore-to-mumbai" },
+    { label: "Bangalore to Delhi Car Shifting", path: "/bangalore-to-delhi" },
+    { label: "Bangalore to Hyderabad Car Shifting", path: "/bangalore-to-hyderabad" },
+    { label: "Bangalore to Pune Car Shifting", path: "/bangalore-to-pune" },
+    { label: "Bangalore to Chennai Car Shifting", path: "/bangalore-to-chennai" },
+    { label: "Bangalore to Kolkata Car Shifting", path: "/bangalore-to-kolkata" },
+    { label: "Bangalore to Patna Car Shifting", path: "/bangalore-to-patna" },
+  ];
+
+  const homeFaqs = [
+    {
+      q: "What are packers and movers charges in Bangalore?",
+      a: "Local shifting in Bangalore starts at ₹2,700 for 1 BHK, ₹4,500 for 2 BHK, and ₹7,200 for 3 BHK moves, including dedicated closed-container transport, background-verified crew, and multi-layer packing.",
+    },
+    {
+      q: "How does PackYatra shift cars from Bangalore to other Indian cities?",
+      a: "We offer doorstep pickup across Bangalore and load vehicles onto enclosed hydraulic single-bay or double-deck car carriers with wheel locks, zero-km transit, and pre/post-delivery inspection to 550+ Indian cities starting at ₹6,500.",
+    },
+    {
+      q: "Are there hidden charges or surprise surcharges on moving day?",
+      a: "No. Your instant quote displays the full itemized cost before booking. Weekend (+10% on Sat/Sun) and month-end (+15% from 28th to 2nd) demand rates are transparently marked right on the date calendar.",
+    },
+    {
+      q: "What packing materials are included in a PackYatra move?",
+      a: "Standard and premium tiers include 5-layer protective packing using bubble wrap, foam sheets, corrugated rolls, heavy-duty cartons, stretch film, and custom wooden crating for LED TVs, glass, and marble.",
+    },
+    {
+      q: "Is transit insurance available for household goods and cars?",
+      a: "Yes. Comprehensive door-to-door transit insurance is available for both residential household moves and interstate car/bike carrier shipments, backed by GST invoices and IBA-compliant documentation.",
+    },
+    {
+      q: "How far in advance should I schedule my home or vehicle move?",
+      a: "Same-day and next-day slots are available for within-city Bangalore and same-apartment moves. For intercity household moves and enclosed car carriers, booking 2–3 days ahead locks preferred pickup slots.",
+    },
+  ];
+
+  return buildSsrBodyHtml({
+    h1: "Best Packers & Movers Across Bangalore & India",
+    description:
+      "Book trusted packers and movers in Bangalore & pan-India with PackYatra. Instant fixed quotes, 5-layer packing, enclosed hydraulic car shifting, GPS tracking & insured doorstep delivery starting at ₹2,700.",
+    highlights: [
+      "1 BHK Local Shifting Bangalore: ₹2,700 onwards · Same-day dedicated container",
+      "2 BHK Complete Home Shifting: ₹4,500 onwards · 5-layer packing & dismantling",
+      "3 BHK / Villa Relocation: ₹7,200 onwards · Carpentry & crating included",
+      "Enclosed Hydraulic Car Carrier (Bangalore to Pan-India): ₹6,500 onwards · Zero-km transit",
+    ],
+    sections: [
+      {
+        heading: "Comprehensive Relocation & Car Shifting Services",
+        paragraphs: [
+          "PackYatra provides within-city Bangalore shifting across 50+ localities, pan-India intercity household relocation across 550+ cities, corporate office moves, and weather-sealed enclosed hydraulic car and bike transport.",
+        ],
+      },
+    ],
+    faqs: homeFaqs,
+    links: [...carRoutes, ...topLocalities, ...topIntercity],
+  });
+};
+
 const run = () => {
   const indexHtmlPath = path.join(DIST_DIR, "index.html");
   if (!fs.existsSync(indexHtmlPath)) {
@@ -950,7 +1021,74 @@ const run = () => {
     fs.writeFileSync(outFile, renderHtmlForRoute(templateHtml, route), "utf8");
   }
 
-  console.log(`Pre-rendered semantic HTML + SEO metadata for ${routes.length} routes.`);
+  // Also pre-render semantic SEO content + FAQPage schema directly into dist/index.html for crawlers on "/"
+  const homeFaqSchema = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "@id": "https://packyatra.com/#faq",
+    mainEntity: [
+      {
+        "@type": "Question",
+        name: "What are packers and movers charges in Bangalore?",
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: "Local shifting in Bangalore starts at ₹2,700 for 1 BHK, ₹4,500 for 2 BHK, and ₹7,200 for 3 BHK moves, including dedicated closed-container transport, background-verified crew, and multi-layer packing.",
+        },
+      },
+      {
+        "@type": "Question",
+        name: "How does PackYatra shift cars from Bangalore to other Indian cities?",
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: "We offer doorstep pickup across Bangalore and load vehicles onto enclosed hydraulic single-bay or double-deck car carriers with wheel locks, zero-km transit, and pre/post-delivery inspection to 550+ Indian cities starting at ₹6,500.",
+        },
+      },
+      {
+        "@type": "Question",
+        name: "Are there hidden charges or surprise surcharges on moving day?",
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: "No. Your instant quote displays the full itemized cost before booking. Weekend (+10% on Sat/Sun) and month-end (+15% from 28th to 2nd) demand rates are transparently marked right on the date calendar.",
+        },
+      },
+      {
+        "@type": "Question",
+        name: "What packing materials are included in a PackYatra move?",
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: "Standard and premium tiers include 5-layer protective packing using bubble wrap, foam sheets, corrugated rolls, heavy-duty cartons, stretch film, and custom wooden crating for LED TVs, glass, and marble.",
+        },
+      },
+      {
+        "@type": "Question",
+        name: "Is transit insurance available for household goods and cars?",
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: "Yes. Comprehensive door-to-door transit insurance is available for both residential household moves and interstate car/bike carrier shipments, backed by GST invoices and IBA-compliant documentation.",
+        },
+      },
+      {
+        "@type": "Question",
+        name: "How far in advance should I schedule my home or vehicle move?",
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: "Same-day and next-day slots are available for within-city Bangalore and same-apartment moves. For intercity household moves and enclosed car carriers, booking 2–3 days ahead locks preferred pickup slots.",
+        },
+      },
+    ],
+  };
+
+  let homeSsrHtml = templateHtml.replace(
+    /<div\s+id="root"><\/div>/i,
+    `<div id="root">${buildHomepageSsrBody()}</div>`
+  );
+  homeSsrHtml = homeSsrHtml.replace(
+    "</head>",
+    `  <script type="application/ld+json" id="packyatra-home-faq-jsonld">${safeJsonLdString(homeFaqSchema)}</script>\n  </head>`
+  );
+  fs.writeFileSync(indexHtmlPath, homeSsrHtml, "utf8");
+
+  console.log(`Pre-rendered semantic HTML + SEO metadata for ${routes.length} routes + homepage.`);
 };
 
 run();
