@@ -53,6 +53,143 @@
         ]
       }
     ],
+    "redirects": [
+      {
+        "source": "/about-us",
+        "destination": "/about",
+        "type": 301
+      },
+      {
+        "source": "/contact-us",
+        "destination": "/contact",
+        "type": 301
+      },
+      {
+        "source": "/sitemap-blog.xml",
+        "destination": "/sitemap-services.xml",
+        "type": 301
+      },
+      {
+        "source": "/rs-puram-tamil-nadu-to-bangalore",
+        "destination": "/rs-puram-coimbatore-tamil-nadu-to-bangalore",
+        "type": 301
+      },
+      {
+        "source": "/visakhapatnam-to-bangalore",
+        "destination": "/visakhapatnam-to-bangalore-packers-and-movers",
+        "type": 301
+      },
+      {
+        "source": "/guwahati-to-bangalore",
+        "destination": "/guwahati-to-bangalore-packers-and-movers",
+        "type": 301
+      },
+      {
+        "source": "/gurgaon-to-bangalore",
+        "destination": "/gurgaon-to-bangalore-packers-and-movers",
+        "type": 301
+      },
+      {
+        "source": "/ludhiana-to-bangalore",
+        "destination": "/ludhiana-to-bangalore-packers-and-movers",
+        "type": 301
+      },
+      {
+        "source": "/pondicherry-to-bangalore",
+        "destination": "/pondicherry-to-bangalore-packers-and-movers",
+        "type": 301
+      },
+      {
+        "source": "/jaipur-to-bangalore",
+        "destination": "/jaipur-to-bangalore-packers-and-movers",
+        "type": 301
+      },
+      {
+        "source": "/raipur-to-bangalore",
+        "destination": "/raipur-to-bangalore-packers-and-movers",
+        "type": 301
+      },
+      {
+        "source": "/dehradun-to-bangalore",
+        "destination": "/dehradun-to-bangalore-packers-and-movers",
+        "type": 301
+      },
+      {
+        "source": "/chandigarh-to-bangalore",
+        "destination": "/chandigarh-to-bangalore-packers-and-movers",
+        "type": 301
+      },
+      {
+        "regex": "^/household-shifting-in-.+$",
+        "destination": "/household-shifting",
+        "type": 301
+      },
+      {
+        "regex": "^/local-shifting-in-.+$",
+        "destination": "/local-shifting",
+        "type": 301
+      },
+      {
+        "regex": "^/domestic-relocation-in-.+$",
+        "destination": "/domestic-relocation",
+        "type": 301
+      },
+      {
+        "regex": "^/office-relocation-in-.+$",
+        "destination": "/office-relocation",
+        "type": 301
+      },
+      {
+        "regex": "^/bike-transport-in-.+$",
+        "destination": "/bike-transport",
+        "type": 301
+      },
+      {
+        "regex": "^/car-transport-in-.+$",
+        "destination": "/car-transport",
+        "type": 301
+      },
+      {
+        "regex": "^/car-shifting-in-.+$",
+        "destination": "/car-shifting",
+        "type": 301
+      },
+      {
+        "regex": "^/packing-and-moving-in-.+$",
+        "destination": "/packing-and-moving",
+        "type": 301
+      },
+      {
+        "regex": "^/storage-warehouse-in-.+$",
+        "destination": "/storage-warehouse",
+        "type": 301
+      },
+      {
+        "regex": "^/loading-and-unloading-in-.+$",
+        "destination": "/loading-and-unloading",
+        "type": 301
+      },
+      {
+        "regex": "^/packers-and-movers-bangalore-charges-in-.+$",
+        "destination": "/packers-and-movers-bangalore-charges",
+        "type": 301
+      },
+      {
+        "regex": "^/pg-hostel-shifting-bangalore-in-.+$",
+        "destination": "/pg-hostel-shifting-bangalore",
+        "type": 301
+      },
+      {
+        "regex": "^/mini-truck-shifting-bangalore-in-.+$",
+        "destination": "/mini-truck-shifting-bangalore",
+        "type": 301
+      },
+      {
+        "regex": "^/iba-approved-packers-and-movers-bangalore-in-.+$",
+        "destination": "/iba-approved-packers-and-movers-bangalore",
+        "type": 301
+      }
+    ],
     "rewrites": [
       {
         "source": "**",

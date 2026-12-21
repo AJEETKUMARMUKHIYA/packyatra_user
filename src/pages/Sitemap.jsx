@@ -21,6 +21,10 @@ import { HYDERABAD_TO_BANGALORE_ROUTES } from "../data/hyderabadToBangaloreRoute
 import { PATNA_TO_BANGALORE_ROUTES } from "../data/patnaToBangaloreRoutes.js";
 import { ORIGIN_TO_BANGALORE_CORRIDORS } from "../data/originToBangaloreCorridors.js";
 import { CITY_SEO_HUBS, DISTRICT_SEO_HUBS, STATE_SEO_HUBS } from "../data/citySeoHubs.js";
+import {
+  getCanonicalLocationsForSitemap,
+  getCanonicalRoutesForSitemap,
+} from "../utils/sitemapGenerator.js";
 import { usePageSeo } from "../utils/seo";
 import "../styles/Sitemap.css";
 
@@ -113,12 +117,6 @@ const SITEMAP_DATA = [
         desc: "Daily NH-44 container service across all 33 Telangana districts (Warangal, Karimnagar, Khammam, Nizamabad, Nalgonda, Secunderabad, ORR towns & Hyderabad) to Bangalore.",
         path: "/telangana-to-bangalore",
         url: "https://packyatra.com/telangana-to-bangalore",
-      },
-      {
-        title: "Relocation Booking Flow",
-        desc: "Schedule move dates, choose packing materials, and reserve dispatch crews.",
-        path: "/booking",
-        url: "https://packyatra.com/booking",
       },
       {
         title: "Domestic Relocation & Pan-India Movers",
@@ -397,6 +395,36 @@ const LOCATION_GROUPS = [
       searchText: `${route.name} ${route.zone} ${route.pincode} ${corridor.corridorName} ${corridor.state} to bangalore`,
     })),
   })),
+  {
+    id: "bangalore-100km-localities",
+    title: "Bangalore 100 KM Belt – Extended Localities & Satellite Towns",
+    hubPath: "/within-city",
+    hubLabel: "Bangalore Hub",
+    items: getCanonicalLocationsForSitemap().map((loc) => ({
+      id: `b100-${loc.slug}`,
+      name: `Packers and Movers in ${loc.name}`,
+      meta: `${loc.zone} · PIN ${loc.pincode} · From ₹${loc.startingPrice.toLocaleString("en-IN")}`,
+      path: `/${loc.seoSlug}`,
+      searchText: `${loc.name} ${loc.zone} ${loc.district} ${loc.pincode}`,
+    })),
+  },
+  {
+    id: "pan-india-routes",
+    title: "Pan-India Cities ↔ Bangalore Intercity Shifting Routes",
+    hubPath: "/domestic-relocation",
+    hubLabel: "Domestic Relocation",
+    items: getCanonicalRoutesForSitemap().map((r) => ({
+      id: `route-${r.slug}`,
+      name: r.slug
+        .replace(/-packers-and-movers$/, "")
+        .split("-")
+        .map((w) => (w === "to" ? "to" : w.charAt(0).toUpperCase() + w.slice(1)))
+        .join(" "),
+      meta: `Intercity Door-to-Door · GPS & Car Carrier`,
+      path: `/${r.slug}`,
+      searchText: `${r.slug.replace(/-/g, " ")}`,
+    })),
+  },
 ];
 
 const TOTAL_LOCATION_URLS = LOCATION_GROUPS.reduce(
@@ -407,7 +435,10 @@ const TOTAL_LOCATION_URLS = LOCATION_GROUPS.reduce(
 const Sitemap = () => {
   const [copied, setCopied] = useState(false);
   const [locationQuery, setLocationQuery] = useState("");
-  const [collapsedGroups, setCollapsedGroups] = useState({});
+  const [collapsedGroups, setCollapsedGroups] = useState({
+    "bangalore-100km-localities": true,
+    "pan-india-routes": true,
+  });
 
   usePageSeo(
     {
@@ -732,7 +763,7 @@ const Sitemap = () => {
           </div>
           <div className="sitemap-meta-col">
             <span style={{ fontSize: "13px", color: "#64748b" }}>
-              Last Synchronized: <strong>2026-11-25</strong>
+              Last Synchronized: <strong>2026-12-20</strong>
             </span>
           </div>
         </div>

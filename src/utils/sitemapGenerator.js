@@ -11,6 +11,8 @@ import { INDIA_CITIES_CATALOG } from "../data/indiaCitiesCatalog.js";
 import { SERVICE_PAGES_CATALOG } from "../data/servicePagesCatalog.js";
 import { WITHIN_CITY_LOCALITIES } from "../data/withinCityLocalities.js";
 import { INTERCITY_ROUTES } from "../data/intercityRoutes.js";
+import { HYDERABAD_TO_BANGALORE_ROUTES } from "../data/hyderabadToBangaloreRoutes.js";
+import { PATNA_TO_BANGALORE_ROUTES } from "../data/patnaToBangaloreRoutes.js";
 import { ORIGIN_TO_BANGALORE_CORRIDORS } from "../data/originToBangaloreCorridors.js";
 import { ALL_INDIA_SEO_HUBS, CITY_SEO_HUBS } from "../data/citySeoHubs.js";
 
@@ -158,6 +160,48 @@ export const generateIndiaHubsSitemapXml = () => {
   return wrapUrlset(urls);
 };
 
+export const generateCoreSitemapXml = () => {
+  const seen = new Set();
+  const urls = [];
+  const pushUrl = (loc, changefreq = "weekly", priority = "0.8") => {
+    if (seen.has(loc)) return;
+    seen.add(loc);
+    urls.push({ loc, changefreq, priority });
+  };
+
+  pushUrl(`${SITE_ORIGIN}/`, "daily", "1.0");
+  pushUrl(`${SITE_ORIGIN}/hyderabad-to-bangalore`, "weekly", "0.9");
+  pushUrl(`${SITE_ORIGIN}/patna-to-bangalore`, "weekly", "0.9");
+  pushUrl(`${SITE_ORIGIN}/about`, "monthly", "0.8");
+  pushUrl(`${SITE_ORIGIN}/contact`, "monthly", "0.8");
+  pushUrl(`${SITE_ORIGIN}/faq`, "weekly", "0.8");
+  pushUrl(`${SITE_ORIGIN}/sitemap`, "weekly", "0.7");
+
+  for (const loc of WITHIN_CITY_LOCALITIES) {
+    pushUrl(`${SITE_ORIGIN}/within-city/${loc.slug}`, "weekly", "0.8");
+  }
+  for (const r of INTERCITY_ROUTES) {
+    pushUrl(`${SITE_ORIGIN}/${r.slug}`, "weekly", "0.85");
+  }
+  for (const r of HYDERABAD_TO_BANGALORE_ROUTES) {
+    pushUrl(`${SITE_ORIGIN}/${r.slug}`, "weekly", "0.8");
+  }
+  for (const r of PATNA_TO_BANGALORE_ROUTES) {
+    pushUrl(`${SITE_ORIGIN}/${r.slug}`, "weekly", "0.8");
+  }
+  for (const corridor of ORIGIN_TO_BANGALORE_CORRIDORS) {
+    pushUrl(`${SITE_ORIGIN}/${corridor.hubSlug}`, "weekly", "0.9");
+    for (const r of corridor.routes) {
+      pushUrl(`${SITE_ORIGIN}${r.canonicalPath || `/${r.slug}`}`, "weekly", "0.8");
+    }
+  }
+  for (const hub of CITY_SEO_HUBS) {
+    pushUrl(`${SITE_ORIGIN}/${hub.canonicalSlug}`, "weekly", "0.9");
+  }
+
+  return wrapUrlset(urls);
+};
+
 export const generateMasterSitemapXml = () => `<?xml version="1.0" encoding="UTF-8"?>
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <sitemap>
@@ -178,10 +222,6 @@ export const generateMasterSitemapXml = () => `<?xml version="1.0" encoding="UTF
   </sitemap>
   <sitemap>
     <loc>${SITE_ORIGIN}/sitemap-services.xml</loc>
-    <lastmod>${LASTMOD}</lastmod>
-  </sitemap>
-  <sitemap>
-    <loc>${SITE_ORIGIN}/sitemap-blog.xml</loc>
     <lastmod>${LASTMOD}</lastmod>
   </sitemap>
 </sitemapindex>

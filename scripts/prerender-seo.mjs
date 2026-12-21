@@ -9,13 +9,17 @@ import { ORIGIN_TO_BANGALORE_CORRIDORS } from "../src/data/originToBangaloreCorr
 import { SERVICE_PAGES_CATALOG } from "../src/data/servicePagesCatalog.js";
 import { BANGALORE_100KM_LOCALITIES } from "../src/data/bangalore100kmLocalities.js";
 import { INDIA_CITIES_CATALOG } from "../src/data/indiaCitiesCatalog.js";
-import { ALL_INDIA_SEO_HUBS } from "../src/data/citySeoHubs.js";
+import { ALL_INDIA_SEO_HUBS, CITY_SEO_HUBS, STATE_SEO_HUBS } from "../src/data/citySeoHubs.js";
 import {
   generateCityHubSeoPayload,
   generateLocationSeoPayload,
   generateRouteSeoPayload,
   generateServiceSeoPayload,
 } from "../src/utils/programmaticSeoEngine.js";
+import {
+  getCanonicalLocationsForSitemap,
+  getCanonicalRoutesForSitemap,
+} from "../src/utils/sitemapGenerator.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, "..");
@@ -182,10 +186,17 @@ const buildSsrBodyHtml = ({
           .join("")}</dl></section>`
       : "";
 
+  const dedupedLinks = [];
+  const seenLinkPaths = new Set();
+  for (const l of links || []) {
+    if (!l?.path || seenLinkPaths.has(l.path)) continue;
+    seenLinkPaths.add(l.path);
+    dedupedLinks.push(l);
+  }
+
   const linksHtml =
-    links.length > 0
-      ? `<nav aria-label="Related Relocation Pages"><ul>${links
-          .slice(0, 12)
+    dedupedLinks.length > 0
+      ? `<nav aria-label="Related Relocation Pages"><ul>${dedupedLinks
           .map(
             (l) =>
               `<li><a href="${escapeHtmlAttr(l.path)}">${escapeHtmlText(l.label)}</a></li>`
@@ -307,7 +318,54 @@ const collectRoutes = () => {
         "Browse PackYatra relocation routes, Bangalore within-city localities, intercity hubs, quote calculators, and customer support pages.",
       keywords:
         "packyatra sitemap, all locations packers and movers, bangalore within city routes, intercity shifting directory",
-      links: coreLinks,
+      links: [
+        ...coreLinks,
+        { label: "About PackYatra", path: "/about" },
+        { label: "Moving & Shifting FAQ", path: "/faq" },
+        { label: "Hyderabad to Bangalore Hub", path: "/hyderabad-to-bangalore" },
+        { label: "Patna to Bangalore Hub", path: "/patna-to-bangalore" },
+        ...SERVICE_PAGES_CATALOG.map((s) => ({
+          label: s.name,
+          path: `/${s.slug}`,
+        })),
+        ...WITHIN_CITY_LOCALITIES.map((l) => ({
+          label: l.title || `Packers and Movers in ${l.name}`,
+          path: `/within-city/${l.slug}`,
+        })),
+        ...INTERCITY_ROUTES.map((r) => ({
+          label: r.title,
+          path: `/${r.slug}`,
+        })),
+        ...HYDERABAD_TO_BANGALORE_ROUTES.map((r) => ({
+          label: r.title,
+          path: `/${r.slug}`,
+        })),
+        ...PATNA_TO_BANGALORE_ROUTES.map((r) => ({
+          label: r.title,
+          path: `/${r.slug}`,
+        })),
+        ...ORIGIN_TO_BANGALORE_CORRIDORS.flatMap((c) => [
+          { label: `${c.corridorName} to Bangalore`, path: `/${c.hubSlug}` },
+          ...c.routes.map((r) => ({
+            label: r.title,
+            path: r.canonicalPath || `/${r.slug}`,
+          })),
+        ]),
+        ...ALL_INDIA_SEO_HUBS.map((h) => ({
+          label: h.isStateHub
+            ? `Packers and Movers in ${h.name}`
+            : `Packers and Movers in ${h.city}, ${h.state}`,
+          path: `/${h.canonicalSlug}`,
+        })),
+        ...getCanonicalLocationsForSitemap().map((loc) => ({
+          label: `Packers and Movers in ${loc.name}`,
+          path: `/${loc.seoSlug}`,
+        })),
+        ...getCanonicalRoutesForSitemap().map((route) => ({
+          label: route.slug.replace(/-/g, " "),
+          path: `/${route.slug}`,
+        })),
+      ],
     },
     {
       path: "/terms-and-conditions",
@@ -384,14 +442,19 @@ const collectRoutes = () => {
         "Covers East, South-East IT Corridor, North, West & Central Bengaluru",
       ],
       links: [
-        ...WITHIN_CITY_LOCALITIES.slice(0, 8).map((l) => ({
+        ...WITHIN_CITY_LOCALITIES.map((l) => ({
           label: `Packers and Movers in ${l.name}`,
           path: `/within-city/${l.slug}`,
+        })),
+        ...getCanonicalLocationsForSitemap().map((l) => ({
+          label: `Packers and Movers in ${l.name}`,
+          path: `/${l.seoSlug}`,
         })),
         { label: "Packers & Movers Charges in Bangalore", path: "/packers-and-movers-bangalore-charges" },
         { label: "PG & Hostel Shifting Bangalore", path: "/pg-hostel-shifting-bangalore" },
         { label: "Mini Truck Shifting Bangalore", path: "/mini-truck-shifting-bangalore" },
         { label: "IBA Approved Movers Bangalore", path: "/iba-approved-packers-and-movers-bangalore" },
+        { label: "All Locations Sitemap", path: "/sitemap" },
       ],
     }),
   });
@@ -522,7 +585,7 @@ const collectRoutes = () => {
         { name: "Home", path: "/" },
         { name: "Hyderabad to Bangalore", path: "/hyderabad-to-bangalore" },
       ],
-      links: HYDERABAD_TO_BANGALORE_ROUTES.slice(0, 12).map((r) => ({
+      links: HYDERABAD_TO_BANGALORE_ROUTES.map((r) => ({
         label: r.title,
         path: `/${r.slug}`,
       })),
@@ -595,7 +658,7 @@ const collectRoutes = () => {
         { name: "Home", path: "/" },
         { name: "Patna to Bangalore", path: "/patna-to-bangalore" },
       ],
-      links: PATNA_TO_BANGALORE_ROUTES.slice(0, 12).map((r) => ({
+      links: PATNA_TO_BANGALORE_ROUTES.map((r) => ({
         label: r.title,
         path: `/${r.slug}`,
       })),
@@ -673,9 +736,9 @@ const collectRoutes = () => {
           `Highway Corridor: ${corridor.highwayLabel} via ${corridor.waypoints}`,
           `Estimated Transit: ${corridor.defaultTransitDays} · Starting ${formatInr(corridor.defaultBasePrice)}`,
         ],
-        links: corridor.routes.slice(0, 12).map((r) => ({
+        links: corridor.routes.map((r) => ({
           label: r.title,
-          path: `/${r.slug}`,
+          path: r.canonicalPath || `/${r.slug}`,
         })),
       }),
     });
@@ -835,30 +898,6 @@ const collectRoutes = () => {
     }
   }
 
-  // 8. Legacy service-in-locality combinations (pre-render with noindex + parent canonical so GSC validation clears immediately)
-  for (const srv of SERVICE_PAGES_CATALOG) {
-    for (const loc of BANGALORE_100KM_LOCALITIES.slice(0, 60)) {
-      const payload = generateServiceSeoPayload(`${srv.slug}-in-${loc.slug}`);
-      if (payload) {
-        add({
-          path: payload.slug,
-          canonicalPath: payload.canonicalPath,
-          noIndex: true,
-          title: payload.seoTitle,
-          description: payload.metaDescription,
-          keywords: payload.keywords.join(", "),
-          jsonLd: payload.schema,
-          ssrBody: buildSsrBodyHtml({
-            h1: payload.h1,
-            description: payload.metaDescription,
-            breadcrumbs: payload.breadcrumbs,
-            links: coreLinks,
-          }),
-        });
-      }
-    }
-  }
-
   return Array.from(routes.values());
 };
 
@@ -1000,7 +1039,31 @@ const buildHomepageSsrBody = () => {
       },
     ],
     faqs: homeFaqs,
-    links: [...carRoutes, ...topLocalities, ...topIntercity],
+    links: [
+      ...SERVICE_PAGES_CATALOG.map((s) => ({ label: s.name, path: `/${s.slug}` })),
+      { label: "Within-City Packers and Movers Bangalore", path: "/within-city" },
+      { label: "Hyderabad to Bangalore Packers and Movers", path: "/hyderabad-to-bangalore" },
+      { label: "Patna to Bangalore Packers and Movers", path: "/patna-to-bangalore" },
+      ...ORIGIN_TO_BANGALORE_CORRIDORS.map((c) => ({
+        label: `${c.corridorName} to Bangalore Packers and Movers`,
+        path: `/${c.hubSlug}`,
+      })),
+      ...CITY_SEO_HUBS.map((h) => ({
+        label: `Packers and Movers ${h.city}`,
+        path: `/${h.canonicalSlug}`,
+      })),
+      ...STATE_SEO_HUBS.map((s) => ({
+        label: `Packers and Movers ${s.name}`,
+        path: `/${s.canonicalSlug}`,
+      })),
+      ...carRoutes,
+      ...topLocalities,
+      ...topIntercity,
+      { label: "About PackYatra", path: "/about" },
+      { label: "Relocation FAQs", path: "/faq" },
+      { label: "Contact PackYatra", path: "/contact" },
+      { label: "Complete Sitemap & Directory", path: "/sitemap" },
+    ],
   });
 };
 

@@ -3,7 +3,7 @@
 // Bangalore <-> India Route Pages (*-packers-and-movers), Service Pages, and Long-Tail combinations.
 
 import React, { useEffect, useMemo, useState } from "react";
-import { Link, useLocation, useParams } from "react-router-dom";
+import { Link, Navigate, useLocation, useParams } from "react-router-dom";
 import {
   ArrowRight,
   Building2,
@@ -78,7 +78,7 @@ const ProgrammaticSeoPage = ({ forcedSlug = null }) => {
   const [copiedJson, setCopiedJson] = useState(false);
 
   useEffect(() => {
-    if (!payload) return;
+    if (!payload || payload.noIndex) return;
 
     applyPageSeo({
       title: payload.seoTitle,
@@ -133,6 +133,10 @@ const ProgrammaticSeoPage = ({ forcedSlug = null }) => {
 
   if (!payload) {
     return <NotFound />;
+  }
+
+  if (payload.noIndex && payload.canonicalPath) {
+    return <Navigate to={payload.canonicalPath} replace />;
   }
 
   const calculateDistance = (coord1, coord2) => {

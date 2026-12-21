@@ -1,11 +1,24 @@
 import React from "react";
-import { useParams } from "react-router-dom";
+import { Navigate, useParams } from "react-router-dom";
 import { findHyderabadRouteBySlug } from "../data/hyderabadToBangaloreRoutes.js";
 import { findPatnaRouteBySlug } from "../data/patnaToBangaloreRoutes.js";
 import { resolveCorridorOrRouteBySlug } from "../data/originToBangaloreCorridors.js";
 import { findServicePageBySlug } from "../data/servicePagesCatalog.js";
 import { findCitySeoHubBySlug } from "../data/citySeoHubs.js";
 import { lazyWithRetry } from "../utils/lazyWithRetry.js";
+
+const LEGACY_CORRIDOR_REDIRECTS = {
+  "rs-puram-tamil-nadu-to-bangalore": "/rs-puram-coimbatore-tamil-nadu-to-bangalore",
+  "visakhapatnam-to-bangalore": "/visakhapatnam-to-bangalore-packers-and-movers",
+  "guwahati-to-bangalore": "/guwahati-to-bangalore-packers-and-movers",
+  "gurgaon-to-bangalore": "/gurgaon-to-bangalore-packers-and-movers",
+  "ludhiana-to-bangalore": "/ludhiana-to-bangalore-packers-and-movers",
+  "pondicherry-to-bangalore": "/pondicherry-to-bangalore-packers-and-movers",
+  "jaipur-to-bangalore": "/jaipur-to-bangalore-packers-and-movers",
+  "raipur-to-bangalore": "/raipur-to-bangalore-packers-and-movers",
+  "dehradun-to-bangalore": "/dehradun-to-bangalore-packers-and-movers",
+  "chandigarh-to-bangalore": "/chandigarh-to-bangalore-packers-and-movers",
+};
 
 const IntercityRoutePage = lazyWithRetry(() => import("../pages/IntercityRoutePage.jsx"));
 const HyderabadToBangalorePage = lazyWithRetry(() => import("../pages/HyderabadToBangalorePage.jsx"));
@@ -17,6 +30,10 @@ const NotFound = lazyWithRetry(() => import("../pages/NotFound.jsx"));
 export const RouteSlugDispatcher = ({ onLoginStatusChange }) => {
   const { routeSlug } = useParams();
   const normalized = (routeSlug || "").toLowerCase().trim();
+
+  if (LEGACY_CORRIDOR_REDIRECTS[normalized]) {
+    return <Navigate to={LEGACY_CORRIDOR_REDIRECTS[normalized]} replace />;
+  }
 
   if (
     findCitySeoHubBySlug(normalized) ||

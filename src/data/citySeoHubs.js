@@ -706,7 +706,7 @@ export const CITY_SEO_HUBS = [
       { label: "Bangalore to Coimbatore Movers", path: "/bangalore-to-coimbatore" },
       { label: "Saravanampatti Coimbatore to Bangalore", path: "/saravanampatti-tamil-nadu-to-bangalore" },
       { label: "Peelamedu Coimbatore to Bangalore", path: "/peelamedu-tamil-nadu-to-bangalore" },
-      { label: "RS Puram Coimbatore to Bangalore", path: "/rs-puram-tamil-nadu-to-bangalore" },
+      { label: "RS Puram Coimbatore to Bangalore", path: "/rs-puram-coimbatore-tamil-nadu-to-bangalore" },
     ],
     localSeo: {
       landmarks: [
