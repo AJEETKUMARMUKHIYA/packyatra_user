@@ -10,7 +10,47 @@
       content="Book trusted packers and movers in Bangalore & pan-India with PackYatra. Instant quotes, 5-layer packing, enclosed car shifting, GPS tracking & safe relocation."
     />
     <meta name="robots" content="index, follow" />
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
     <meta name="google-site-verification" content="hRxH3qpfIu9lA_K1op1fb_sJ4OG8FquLSztOf8qd2eQ" />
+    <script>
+      (function () {
+        var RELOAD_KEY = "packyatra_asset_reload_at";
+        var COOLDOWN_MS = 15000;
+        function reloadOnceForStaleAssets() {
+          try {
+            var now = Date.now();
+            var last = Number(sessionStorage.getItem(RELOAD_KEY) || "0");
+            if (last && now - last < COOLDOWN_MS) return;
+            sessionStorage.setItem(RELOAD_KEY, String(now));
+            var url = new URL(window.location.href);
+            url.searchParams.set("_v", String(now));
+            window.location.replace(url.toString());
+          } catch (e) {
+            window.location.reload();
+          }
+        }
+        window.addEventListener(
+          "error",
+          function (event) {
+            var target = event && event.target;
+            if (!target || (target.tagName !== "SCRIPT" && target.tagName !== "LINK")) return;
+            var src = target.src || target.href || "";
+            if (src.indexOf("/assets/") !== -1) {
+              reloadOnceForStaleAssets();
+            }
+          },
+          true
+        );
+        window.addEventListener("unhandledrejection", function (event) {
+          var reason = event && event.reason;
+          var msg = String((reason && reason.message) || reason || "");
+          if (/Failed to fetch dynamically imported module|Importing a module script failed|error loading dynamically imported module/i.test(msg)) {
+            reloadOnceForStaleAssets();
+          }
+        });
+      })();
+    </script>
 
     <!-- OpenGraph -->
     <meta property="og:type" content="website" />

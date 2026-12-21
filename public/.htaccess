@@ -2,20 +2,39 @@
   RewriteEngine On
   RewriteBase /
   RewriteRule ^index\.html$ - [L]
-  RewriteCond %{REQUEST_FILENAME} !-d
+
+  # Strip trailing slash BEFORE -d check so hubs like /within-city/ serve within-city.html cleanly
+  RewriteCond %{REQUEST_URI} !^/(api|\.well-known|assets|Images)/
   RewriteRule ^(.+)/$ /$1 [R=301,L]
+
+  # Legacy & GSC SEO 301 Redirects
+  RewriteRule ^about-us$ /about [R=301,L,NC]
+  RewriteRule ^contact-us$ /contact [R=301,L,NC]
+  RewriteRule ^sitemap-blog\.xml$ /sitemap-services.xml [R=301,L,NC]
+  RewriteRule ^rs-puram-tamil-nadu-to-bangalore$ /rs-puram-coimbatore-tamil-nadu-to-bangalore [R=301,L,NC]
+  RewriteRule ^(visakhapatnam|guwahati|gurgaon|ludhiana|pondicherry|jaipur|raipur|dehradun|chandigarh)-to-bangalore$ /$1-to-bangalore-packers-and-movers [R=301,L,NC]
+  RewriteRule ^(household-shifting|local-shifting|domestic-relocation|office-relocation|bike-transport|car-transport|car-shifting|packing-and-moving|storage-warehouse|loading-and-unloading|packers-and-movers-bangalore-charges|pg-hostel-shifting-bangalore|mini-truck-shifting-bangalore|iba-approved-packers-and-movers-bangalore)-in-.+$ /$1 [R=301,L,NC]
+
+  # Serve pre-rendered .html files BEFORE -d directory fallback
   RewriteCond %{REQUEST_FILENAME} !-f
-  RewriteCond %{REQUEST_FILENAME}.html -f
+  RewriteCond %{REQUEST_URI} !^/(api|\.well-known|assets|Images)/
+  RewriteCond %{DOCUMENT_ROOT}/$1.html -f
   RewriteRule ^(.+?)/?$ /$1.html [L]
+
+  # SPA fallback for dynamic React Router routes (exclude missing static assets)
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d
-  RewriteCond %{REQUEST_URI} !^/api/
-  RewriteCond %{REQUEST_URI} !^/\.well-known/
+  RewriteCond %{REQUEST_URI} !^/(api|\.well-known|assets|Images)/
+  RewriteCond %{REQUEST_URI} !\.(js|mjs|css|map|json|xml|txt|svg|png|jpg|jpeg|webp|ico|woff2?|ttf|eot)$ [NC]
   RewriteRule . /index.html [L]
 </IfModule>
 
 <IfModule mod_headers.c>
-  <FilesMatch "\.(js|css|woff2)$">
+  <FilesMatch "\.html$">
+    Header set Cache-Control "no-cache, no-store, must-revalidate"
+    Header set Pragma "no-cache"
+  </FilesMatch>
+  <FilesMatch "\.(js|mjs|css|woff2)$">
     Header set Cache-Control "public, max-age=31536000, immutable"
   </FilesMatch>
   <FilesMatch "\.(webp|png|jpg|jpeg|svg|ico)$">

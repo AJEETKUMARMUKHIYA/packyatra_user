@@ -141,6 +141,32 @@ const buildServiceJsonLd = ({
   ],
 });
 
+const SSR_SHELL_STYLE = `<style id="py-ssr-style">
+.py-ssr-shell{max-width:1120px;margin:0 auto;padding:24px 20px 48px;font-family:"Public Sans",system-ui,-apple-system,sans-serif;color:#0f172a;line-height:1.6}
+.py-ssr-topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:14px 20px;margin-bottom:24px;background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;box-shadow:0 4px 14px rgba(15,23,42,.04)}
+.py-ssr-brand{font-weight:900;font-size:20px;letter-spacing:-.03em;color:#0a192f;text-decoration:none}
+.py-ssr-brand span{color:#1d4ed8}
+.py-ssr-top-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:13.5px;font-weight:600}
+.py-ssr-top-actions a{color:#334155;text-decoration:none}
+.py-ssr-top-actions .py-ssr-call{background:#0045e6;color:#fff;padding:7px 14px;border-radius:8px}
+.py-ssr-hero{background:linear-gradient(135deg,#0a192f 0%,#1e3a8a 100%);color:#fff;padding:30px 28px;border-radius:14px;margin-bottom:24px}
+.py-ssr-hero h1{font-size:28px;font-weight:800;line-height:1.25;margin:0 0 10px;color:#fff}
+.py-ssr-hero p{margin:0;color:#e2e8f0;font-size:15.5px;max-width:820px}
+.py-ssr-bc ol{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0 0 14px;padding:0;font-size:13px;color:#475569}
+.py-ssr-bc li+li::before{content:"/";margin-right:6px;color:#94a3b8}
+.py-ssr-bc a{color:#1d4ed8;text-decoration:none}
+.py-ssr-highlights ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;list-style:none;margin:0 0 24px;padding:0}
+.py-ssr-highlights li{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:14px 16px;font-size:14px;font-weight:600;color:#1e293b}
+.py-ssr-sec{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:20px 22px;margin-bottom:18px}
+.py-ssr-sec h2{font-size:19px;font-weight:800;margin:0 0 8px;color:#0f172a}
+.py-ssr-sec p{margin:0 0 8px;color:#334155;font-size:14.5px}
+.py-ssr-sec dl{margin:0}
+.py-ssr-sec dt{font-weight:700;color:#0f172a;margin-top:12px}
+.py-ssr-sec dd{margin:4px 0 0;color:#475569;font-size:14px}
+.py-ssr-links ul{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:10px 0 0;padding:0}
+.py-ssr-links a{display:inline-block;padding:6px 12px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;color:#1d4ed8;text-decoration:none;font-size:13px;font-weight:600}
+</style>`;
+
 const buildSsrBodyHtml = ({
   h1,
   description,
@@ -150,9 +176,11 @@ const buildSsrBodyHtml = ({
   faqs = [],
   links = [],
 }) => {
+  const topBarHtml = `<header class="py-ssr-topbar"><a class="py-ssr-brand" href="/">PACK<span>YATRA</span></a><nav class="py-ssr-top-actions" aria-label="Quick Navigation"><a href="/within-city">Within City</a><a href="/car-shifting">Car Shifting</a><a href="/household-shifting">Household Shifting</a><a href="/faq">FAQs</a><a class="py-ssr-call" href="tel:08047291107">Call 08047291107</a></nav></header>`;
+
   const breadcrumbHtml =
     breadcrumbs.length > 0
-      ? `<nav aria-label="Breadcrumb"><ol>${breadcrumbs
+      ? `<nav class="py-ssr-bc" aria-label="Breadcrumb"><ol>${breadcrumbs
           .map(
             (b) =>
               `<li><a href="${escapeHtmlAttr(b.path)}">${escapeHtmlText(b.name)}</a></li>`
@@ -162,7 +190,7 @@ const buildSsrBodyHtml = ({
 
   const highlightsHtml =
     highlights.length > 0
-      ? `<section aria-label="Relocation Summary"><ul>${highlights
+      ? `<section class="py-ssr-highlights" aria-label="Relocation Summary"><ul>${highlights
           .map((item) => `<li>${escapeHtmlText(item)}</li>`)
           .join("")}</ul></section>`
       : "";
@@ -170,7 +198,7 @@ const buildSsrBodyHtml = ({
   const sectionsHtml = sections
     .map(
       (sec) =>
-        `<section><h2>${escapeHtmlText(sec.heading)}</h2>${(sec.paragraphs || [])
+        `<section class="py-ssr-sec"><h2>${escapeHtmlText(sec.heading)}</h2>${(sec.paragraphs || [])
           .map((p) => `<p>${escapeHtmlText(p)}</p>`)
           .join("")}</section>`
     )
@@ -178,7 +206,7 @@ const buildSsrBodyHtml = ({
 
   const faqHtml =
     faqs.length > 0
-      ? `<section aria-label="Frequently Asked Questions"><h2>Frequently Asked Questions</h2><dl>${faqs
+      ? `<section class="py-ssr-sec" aria-label="Frequently Asked Questions"><h2>Frequently Asked Questions</h2><dl>${faqs
           .map(
             (f) =>
               `<dt>${escapeHtmlText(f.q)}</dt><dd>${escapeHtmlText(f.a)}</dd>`
@@ -196,7 +224,7 @@ const buildSsrBodyHtml = ({
 
   const linksHtml =
     dedupedLinks.length > 0
-      ? `<nav aria-label="Related Relocation Pages"><ul>${dedupedLinks
+      ? `<nav class="py-ssr-sec py-ssr-links" aria-label="Related Relocation Pages"><h2>Explore Relocation Routes &amp; Services</h2><ul>${dedupedLinks
           .map(
             (l) =>
               `<li><a href="${escapeHtmlAttr(l.path)}">${escapeHtmlText(l.label)}</a></li>`
@@ -204,9 +232,9 @@ const buildSsrBodyHtml = ({
           .join("")}</ul></nav>`
       : "";
 
-  return `<main class="py-ssr-shell" style="max-width:1100px;margin:0 auto;padding:32px 20px;font-family:system-ui,-apple-system,sans-serif;color:#0f172a;line-height:1.6">${breadcrumbHtml}<article><h1>${escapeHtmlText(
+  return `<main class="py-ssr-shell">${topBarHtml}${breadcrumbHtml}<article><div class="py-ssr-hero"><h1>${escapeHtmlText(
     h1
-  )}</h1><p>${escapeHtmlText(description)}</p>${highlightsHtml}${sectionsHtml}${faqHtml}${linksHtml}</article></main>`;
+  )}</h1><p>${escapeHtmlText(description)}</p></div>${highlightsHtml}${sectionsHtml}${faqHtml}${linksHtml}</article></main>`;
 };
 
 const collectRoutes = () => {
@@ -964,6 +992,10 @@ const renderHtmlForRoute = (templateHtml, route) => {
 
   if (route.ssrBody) {
     html = html.replace(
+      "</head>",
+      `  ${SSR_SHELL_STYLE}\n  </head>`
+    );
+    html = html.replace(
       /<div\s+id="root"><\/div>/i,
       `<div id="root">${route.ssrBody}</div>`
     );
@@ -1147,7 +1179,7 @@ const run = () => {
   );
   homeSsrHtml = homeSsrHtml.replace(
     "</head>",
-    `  <script type="application/ld+json" id="packyatra-home-faq-jsonld">${safeJsonLdString(homeFaqSchema)}</script>\n  </head>`
+    `  ${SSR_SHELL_STYLE}\n  <script type="application/ld+json" id="packyatra-home-faq-jsonld">${safeJsonLdString(homeFaqSchema)}</script>\n  </head>`
   );
   fs.writeFileSync(indexHtmlPath, homeSsrHtml, "utf8");
 
