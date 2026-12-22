@@ -94,13 +94,22 @@ const HomeSelection = ({ onLoginStatusChange }) => {
   const [showMobileStickyBar, setShowMobileStickyBar] = useState(false);
 
   useEffect(() => {
-    const handleScroll = () => {
-      const scrolled = window.scrollY > 360 && !isModalOpen;
-      setShowMobileStickyBar(scrolled);
+    let rafId = null;
+    const updateStickyState = () => {
+      rafId = null;
+      const next = window.scrollY > 360 && !isModalOpen;
+      setShowMobileStickyBar((prev) => (prev === next ? prev : next));
     };
-    handleScroll();
+    const handleScroll = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(updateStickyState);
+    };
+    updateStickyState();
     window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
+    return () => {
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", handleScroll);
+    };
   }, [isModalOpen]);
 
   useEffect(() => {
@@ -452,35 +461,33 @@ const HomeSelection = ({ onLoginStatusChange }) => {
 
             {/* Overlapping Horizontal Quote Widget */}
             <div className="hero-quote-dock-wrap">
-              {!isModalOpen && (
-                <FixedMovingForm
-                  variant="banner"
-                  activeTab={activeTab}
-                  setActiveTab={setActiveTab}
-                  moveType={moveType}
-                  setMoveType={setMoveType}
-                  fromAddress={fromAddress}
-                  setFromAddress={setFromAddress}
-                  toAddress={toAddress}
-                  setToAddress={setToAddress}
-                  shiftingDate={shiftingDate}
-                  setShiftingDate={setShiftingDate}
-                  selectedCity={selectedCity}
-                  setSelectedCity={setSelectedCity}
-                  error={error}
-                  setError={setError}
-                  shiftFromSuggestion={shiftFromSuggestion}
-                  setShiftFromSuggestion={setShiftFromSuggestion}
-                  shiftingToSuggestion={shiftingToSuggestion}
-                  setShiftingToSuggestion={setShiftingToSuggestion}
-                  fetchAddressSuggestions={fetchAddressSuggestions}
-                  handleCheckPrices={handleCheckPrices}
-                  fromCoords={fromCoords}
-                  setFromCoords={setFromCoords}
-                  toCoords={toCoords}
-                  setToCoords={setToCoords}
-                />
-              )}
+              <FixedMovingForm
+                variant="banner"
+                activeTab={activeTab}
+                setActiveTab={setActiveTab}
+                moveType={moveType}
+                setMoveType={setMoveType}
+                fromAddress={fromAddress}
+                setFromAddress={setFromAddress}
+                toAddress={toAddress}
+                setToAddress={setToAddress}
+                shiftingDate={shiftingDate}
+                setShiftingDate={setShiftingDate}
+                selectedCity={selectedCity}
+                setSelectedCity={setSelectedCity}
+                error={error}
+                setError={setError}
+                shiftFromSuggestion={shiftFromSuggestion}
+                setShiftFromSuggestion={setShiftFromSuggestion}
+                shiftingToSuggestion={shiftingToSuggestion}
+                setShiftingToSuggestion={setShiftingToSuggestion}
+                fetchAddressSuggestions={fetchAddressSuggestions}
+                handleCheckPrices={handleCheckPrices}
+                fromCoords={fromCoords}
+                setFromCoords={setFromCoords}
+                toCoords={toCoords}
+                setToCoords={setToCoords}
+              />
             </div>
 
             {/* Clean SLA & Trust Metrics Strip directly below quote dock */}
@@ -714,6 +721,8 @@ const HomeSelection = ({ onLoginStatusChange }) => {
                           <img
                             src={photo.src}
                             alt={photo.alt}
+                            width="600"
+                            height="750"
                             loading="lazy"
                             decoding="async"
                             referrerPolicy="no-referrer"
@@ -1036,7 +1045,7 @@ const HomeSelection = ({ onLoginStatusChange }) => {
 // =========================================================
 // SERVICE CARD COMPONENT (Photo-backed card with #0045e6 CTA)
 // =========================================================
-const ServiceCard = ({ index, icon, image, imageAlt, title, desc, features, badge, onSelect }) => {
+const ServiceCard = React.memo(({ index, icon, image, imageAlt, title, desc, features, badge, onSelect }) => {
   return (
     <article className="py-service-card">
       <div className="py-service-media">
@@ -1095,6 +1104,6 @@ const ServiceCard = ({ index, icon, image, imageAlt, title, desc, features, badg
       </div>
     </article>
   );
-};
+});
 
 export default HomeSelection;

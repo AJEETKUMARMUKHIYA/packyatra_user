@@ -45,4 +45,4 @@ const GlobalChatbot = () => {
   );
 };
 
-export default GlobalChatbot;
+export default React.memo(GlobalChatbot);

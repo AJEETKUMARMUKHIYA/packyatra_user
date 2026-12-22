@@ -11,8 +11,10 @@ import UrlMasking from "./components/UrlMasking.jsx";
 import RouteErrorBoundary from "./components/RouteErrorBoundary.jsx";
 import Home from "./pages/Home.jsx";
 import ProtectedRoute from "./pages/ProtectedRoute.jsx";
+import { RouteSlugDispatcher, CorridorNestedDispatcher } from "./components/RouteDispatcher.jsx";
 import { lazyWithRetry } from "./utils/lazyWithRetry.js";
 import "./App.css";
+import "./styles/Home.css";
 
 // Lazy-loaded secondary, booking, admin, and route landing pages with retry recovery
 const Modal = lazyWithRetry(() => import("./pages/Model.jsx"));
@@ -35,19 +37,13 @@ const UserProfile = lazyWithRetry(() => import("./components/UserProfile"));
 const HomeAdmin = lazyWithRetry(() => import("./pages/HomeAdmin.jsx"));
 const ProgrammaticSeoPage = lazyWithRetry(() => import("./pages/ProgrammaticSeoPage.jsx"));
 const SeoArchitecturePage = lazyWithRetry(() => import("./pages/SeoArchitecturePage.jsx"));
-const RouteSlugDispatcher = lazyWithRetry(() =>
-  import("./components/RouteDispatcher.jsx").then((m) => ({ default: m.RouteSlugDispatcher }))
-);
-const CorridorNestedDispatcher = lazyWithRetry(() =>
-  import("./components/RouteDispatcher.jsx").then((m) => ({ default: m.CorridorNestedDispatcher }))
-);
 const NotFound = lazyWithRetry(() => import("./pages/NotFound.jsx"));
 
 const MainRoutesWithBoundary = ({ onLoginStatusChange }) => {
   const location = useLocation();
   return (
     <RouteErrorBoundary resetKey={location.pathname}>
-      <Suspense fallback={<div style={{ minHeight: "65vh" }} />}>
+      <Suspense fallback={<div style={{ minHeight: "120vh" }} aria-busy="true" />}>
         <Routes>
           {/* Home */}
           <Route path="/" element={<Home onLoginStatusChange={onLoginStatusChange} />} />

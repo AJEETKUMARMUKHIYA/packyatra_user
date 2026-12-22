@@ -38,4 +38,4 @@ const FloatingContactIcons = () => {
   );
 };
 
-export default FloatingContactIcons;
+export default React.memo(FloatingContactIcons);

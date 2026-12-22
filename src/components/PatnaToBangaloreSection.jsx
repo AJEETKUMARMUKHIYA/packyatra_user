@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { startTransition, useDeferredValue, useState } from "react";
 import { Link } from "react-router-dom";
 import { Search } from "lucide-react";
 import { PATNA_TO_BANGALORE_ROUTES } from "../data/patnaToBangaloreRoutes";
@@ -10,12 +10,13 @@ const PatnaToBangaloreSection = ({
 }) => {
   const [isExpanded, setIsExpanded] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
+  const deferredQuery = useDeferredValue(searchQuery);
 
   const baseRoutes = excludeSlug
     ? PATNA_TO_BANGALORE_ROUTES.filter((r) => r.slug !== excludeSlug)
     : PATNA_TO_BANGALORE_ROUTES;
 
-  const trimmedQuery = searchQuery.trim().toLowerCase();
+  const trimmedQuery = deferredQuery.trim().toLowerCase();
   const routesToRender = trimmedQuery
     ? baseRoutes.filter(
         (r) =>
@@ -24,6 +25,12 @@ const PatnaToBangaloreSection = ({
           r.pincode.includes(trimmedQuery)
       )
     : baseRoutes;
+
+  const handleToggleExpanded = () => {
+    startTransition(() => {
+      setIsExpanded((prev) => !prev);
+    });
+  };
 
   return (
     <section
@@ -37,7 +44,7 @@ const PatnaToBangaloreSection = ({
             <button
               type="button"
               className="intercity-routes-header"
-              onClick={() => setIsExpanded((prev) => !prev)}
+              onClick={handleToggleExpanded}
               aria-expanded={isExpanded}
               aria-controls="patna-to-bangalore-list"
             >
@@ -76,7 +83,7 @@ const PatnaToBangaloreSection = ({
             <button
               type="button"
               className="intercity-routes-toggle-btn"
-              onClick={() => setIsExpanded((prev) => !prev)}
+              onClick={handleToggleExpanded}
               aria-expanded={isExpanded}
               aria-controls="patna-to-bangalore-list"
               aria-label={
@@ -127,4 +134,4 @@ const PatnaToBangaloreSection = ({
   );
 };
 
-export default PatnaToBangaloreSection;
+export default React.memo(PatnaToBangaloreSection);

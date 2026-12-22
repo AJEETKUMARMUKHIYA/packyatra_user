@@ -2,7 +2,7 @@
 // Single database-driven template rendering Location Pages (/packers-and-movers-in-*),
 // Bangalore <-> India Route Pages (*-packers-and-movers), Service Pages, and Long-Tail combinations.
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState, Suspense } from "react";
 import { Link, Navigate, useLocation, useParams } from "react-router-dom";
 import {
   ArrowRight,
@@ -30,8 +30,10 @@ import {
 } from "lucide-react";
 import RouteHeroBanner from "../components/RouteHeroBanner";
 import NotFound from "./NotFound";
-import Modal from "./Model";
+import { lazyWithRetry } from "../utils/lazyWithRetry";
 import { applyPageSeo } from "../utils/seo";
+
+const Modal = lazyWithRetry(() => import("./Model"));
 import {
   resolveProgrammaticSeoBySlug,
   toOutputJsonFormat,
@@ -197,7 +199,10 @@ const ProgrammaticSeoPage = ({ forcedSlug = null }) => {
     setIsModalOpen(true);
   };
 
-  const jsonOutput = useMemo(() => toOutputJsonFormat(payload), [payload]);
+  const jsonOutput = useMemo(
+    () => (showJsonPanel ? toOutputJsonFormat(payload) : null),
+    [payload, showJsonPanel]
+  );
 
   const handleCopyJson = async () => {
     try {
@@ -902,16 +907,18 @@ const ProgrammaticSeoPage = ({ forcedSlug = null }) => {
 
       {/* Instant Quote Modal */}
       {isModalOpen && (
-        <Modal
-          isOpen={isModalOpen}
-          closeModal={() => setIsModalOpen(false)}
-          distance={distance}
-          fromAddress={fromAddress}
-          toAddress={toAddress}
-          shiftingDate={shiftingDate}
-          activeTab={activeTab}
-          selectedCity={selectedCity}
-        />
+        <Suspense fallback={null}>
+          <Modal
+            isOpen={isModalOpen}
+            closeModal={() => setIsModalOpen(false)}
+            distance={distance}
+            fromAddress={fromAddress}
+            toAddress={toAddress}
+            shiftingDate={shiftingDate}
+            activeTab={activeTab}
+            selectedCity={selectedCity}
+          />
+        </Suspense>
       )}
     </div>
   );

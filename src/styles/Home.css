@@ -59,7 +59,7 @@
   color: #1e293b !important;
   background-color: #ffffff !important;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .suggestion-item:hover {

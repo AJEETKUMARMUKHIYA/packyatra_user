@@ -60,9 +60,7 @@ const RouteHeroBanner = ({
 
       {/* Overlapping Horizontal Quote Widget */}
       <div className="hero-quote-dock-wrap">
-        {!isModalOpen && (
-          <FixedMovingForm key={formKey} variant="banner" {...formProps} />
-        )}
+        <FixedMovingForm key={formKey} variant="banner" {...formProps} />
       </div>
 
       {/* Clean SLA & Trust Metrics Strip + Route Highlights directly below quote dock */}
@@ -110,4 +108,4 @@ const RouteHeroBanner = ({
   );
 };
 
-export default RouteHeroBanner;
+export default React.memo(RouteHeroBanner);

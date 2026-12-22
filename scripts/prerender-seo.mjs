@@ -142,17 +142,18 @@ const buildServiceJsonLd = ({
 });
 
 const SSR_SHELL_STYLE = `<style id="py-ssr-style">
-.py-ssr-shell{max-width:1120px;margin:0 auto;padding:24px 20px 48px;font-family:"Public Sans",system-ui,-apple-system,sans-serif;color:#0f172a;line-height:1.6}
-.py-ssr-topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:14px 20px;margin-bottom:24px;background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;box-shadow:0 4px 14px rgba(15,23,42,.04)}
+.py-ssr-shell{max-width:1280px;margin:0 auto;padding:84px 20px 48px;font-family:"Public Sans",system-ui,-apple-system,sans-serif;color:#0f172a;line-height:1.6}
+.py-ssr-topbar{position:fixed;top:0;left:0;right:0;height:72px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 20px;background:#ffffff;border-bottom:1px solid #e2e8f0;z-index:1001;box-sizing:border-box}
 .py-ssr-brand{font-weight:900;font-size:20px;letter-spacing:-.03em;color:#0a192f;text-decoration:none}
 .py-ssr-brand span{color:#1d4ed8}
 .py-ssr-top-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:13.5px;font-weight:600}
 .py-ssr-top-actions a{color:#334155;text-decoration:none}
 .py-ssr-top-actions .py-ssr-call{background:#0045e6;color:#fff;padding:7px 14px;border-radius:8px}
-.py-ssr-hero{background:linear-gradient(135deg,#0a192f 0%,#1e3a8a 100%);color:#fff;padding:30px 28px;border-radius:14px;margin-bottom:24px}
-.py-ssr-hero h1{font-size:28px;font-weight:800;line-height:1.25;margin:0 0 10px;color:#fff}
-.py-ssr-hero p{margin:0;color:#e2e8f0;font-size:15.5px;max-width:820px}
-.py-ssr-bc ol{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0 0 14px;padding:0;font-size:13px;color:#475569}
+@media(max-width:1080px){.py-ssr-top-actions a:not(.py-ssr-call){display:none}}
+.py-ssr-hero{background:linear-gradient(180deg,rgba(7,13,24,.94) 0%,rgba(12,21,39,.96) 100%);color:#fff;min-height:240px;padding:32px 24px;border-radius:14px;margin-bottom:24px;display:flex;flex-direction:column;justify-content:center;text-align:center}
+.py-ssr-hero h1{font-size:clamp(1.75rem,3.6vw,2.6rem);font-weight:800;line-height:1.2;margin:0 auto 10px;color:#fff;max-width:820px}
+.py-ssr-hero p{margin:0 auto;color:#e2e8f0;font-size:15.5px;max-width:760px}
+.py-ssr-bc ol{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0 0 12px;padding:0;font-size:13px;color:#475569}
 .py-ssr-bc li+li::before{content:"/";margin-right:6px;color:#94a3b8}
 .py-ssr-bc a{color:#1d4ed8;text-decoration:none}
 .py-ssr-highlights ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;list-style:none;margin:0 0 24px;padding:0}

@@ -284,4 +284,4 @@ const CitySeoInsightsSection = ({
   );
 };
 
-export default CitySeoInsightsSection;
+export default React.memo(CitySeoInsightsSection);

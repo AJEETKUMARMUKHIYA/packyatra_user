@@ -45,6 +45,7 @@
     left: 12px;
     bottom: 16px;
     gap: 10px;
+    transition: opacity 0.2s ease, transform 0.2s ease;
   }
 
   .floating-icons .icon {
@@ -53,14 +54,20 @@
     font-size: 20px;
   }
 
-  body.py-mobile-cta-active .floating-icons {
-    display: none;
-  }
-
-  body.py-mobile-cta-active .py-chatbot-fab {
-    bottom: 68px !important;
+  .py-chatbot-fab {
+    bottom: 16px !important;
     right: 14px !important;
     width: 54px !important;
     height: 54px !important;
+  }
+
+  body.py-mobile-cta-active .floating-icons {
+    opacity: 0;
+    pointer-events: none;
+    transform: translate3d(-12px, 0, 0);
+  }
+
+  body.py-mobile-cta-active .py-chatbot-fab {
+    transform: translate3d(0, -52px, 0);
   }
 }

@@ -4,8 +4,6 @@
   background: #f8fafc;
   padding: 52px 24px 64px;
   border-top: 1px solid #e2e8f0;
-  content-visibility: auto;
-  contain-intrinsic-size: auto 320px;
 }
 
 .intercity-routes-container {

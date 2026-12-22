@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { startTransition, useDeferredValue, useState } from "react";
 import { Link } from "react-router-dom";
 import { Search } from "lucide-react";
 import "../styles/IntercityRoutes.css";
@@ -11,6 +11,7 @@ const CorridorToBangaloreSection = ({
 }) => {
   const [isExpanded, setIsExpanded] = useState(defaultExpanded);
   const [searchQuery, setSearchQuery] = useState("");
+  const deferredQuery = useDeferredValue(searchQuery);
 
   if (!corridor) return null;
 
@@ -18,7 +19,7 @@ const CorridorToBangaloreSection = ({
     ? corridor.routes.filter((r) => r.slug !== excludeSlug)
     : corridor.routes;
 
-  const trimmedQuery = searchQuery.trim().toLowerCase();
+  const trimmedQuery = deferredQuery.trim().toLowerCase();
   const routesToRender = trimmedQuery
     ? baseRoutes.filter(
         (r) =>
@@ -27,6 +28,12 @@ const CorridorToBangaloreSection = ({
           r.pincode.includes(trimmedQuery)
       )
     : baseRoutes;
+
+  const handleToggleExpanded = () => {
+    startTransition(() => {
+      setIsExpanded((prev) => !prev);
+    });
+  };
 
   const sectionHeading = title || corridor.sectionTitle;
   const listId = `${corridor.id}-to-bangalore-list`;
@@ -43,7 +50,7 @@ const CorridorToBangaloreSection = ({
             <button
               type="button"
               className="intercity-routes-header"
-              onClick={() => setIsExpanded((prev) => !prev)}
+              onClick={handleToggleExpanded}
               aria-expanded={isExpanded}
               aria-controls={listId}
             >
@@ -82,7 +89,7 @@ const CorridorToBangaloreSection = ({
             <button
               type="button"
               className="intercity-routes-toggle-btn"
-              onClick={() => setIsExpanded((prev) => !prev)}
+              onClick={handleToggleExpanded}
               aria-expanded={isExpanded}
               aria-controls={listId}
               aria-label={
@@ -130,4 +137,4 @@ const CorridorToBangaloreSection = ({
   );
 };
 
-export default CorridorToBangaloreSection;
+export default React.memo(CorridorToBangaloreSection);

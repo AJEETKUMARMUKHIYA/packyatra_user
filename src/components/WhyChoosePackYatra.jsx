@@ -196,4 +196,4 @@ const WhyChoosePackYatra = () => {
   );
 };
 
-export default WhyChoosePackYatra;
+export default React.memo(WhyChoosePackYatra);

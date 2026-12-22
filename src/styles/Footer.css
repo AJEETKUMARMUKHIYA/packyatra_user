@@ -6,7 +6,7 @@
   background: linear-gradient(180deg, #070d18 0%, #040810 100%);
   color: #cbd5e1;
   padding: 72px 24px 0;
-  font-family: "Inter", system-ui, -apple-system, sans-serif;
+  font-family: var(--py-font-body, "Public Sans", system-ui, -apple-system, sans-serif);
   position: relative;
   overflow: hidden;
   border-top: 1px solid rgba(255, 255, 255, 0.08);

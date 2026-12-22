@@ -43,11 +43,8 @@ const Header = ({ onLoginStatusChange }) => {
   ====================== */
   useEffect(() => {
     const handleScroll = () => {
-      if (window.scrollY > 20) {
-        setScrolled(true);
-      } else {
-        setScrolled(false);
-      }
+      const next = window.scrollY > 20;
+      setScrolled((prev) => (prev === next ? prev : next));
     };
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
@@ -68,20 +65,17 @@ const Header = ({ onLoginStatusChange }) => {
   /* ======================
      AUTO CLOSE ON ROUTE CHANGE
   ====================== */
-  const closeMenu = (e) => {
+  const closeMenu = () => {
+    setMenuOpen(false);
+    setMobileServicesOpen(false);
+  };
+
+  const handleDrawerDismiss = (e) => {
     if (e) {
       if (typeof e.preventDefault === "function") e.preventDefault();
       if (typeof e.stopPropagation === "function") e.stopPropagation();
     }
-    setMenuOpen(false);
-    setMobileServicesOpen(false);
-    const nav = document.querySelector(".nav-container");
-    if (nav) nav.classList.remove("active");
-    const overlay = document.querySelector(".menu-overlay");
-    if (overlay) overlay.classList.remove("active");
-    const btn = document.querySelector(".mobile-menu-btn");
-    if (btn) btn.classList.remove("open", "active");
-    document.body.style.overflow = "auto";
+    closeMenu();
   };
 
   const toggleMenu = (e) => {
@@ -89,16 +83,14 @@ const Header = ({ onLoginStatusChange }) => {
       if (typeof e.preventDefault === "function") e.preventDefault();
       if (typeof e.stopPropagation === "function") e.stopPropagation();
     }
-    if (menuOpen) {
-      closeMenu();
-    } else {
-      setMenuOpen(true);
-    }
+    setMenuOpen((prev) => {
+      if (prev) setMobileServicesOpen(false);
+      return !prev;
+    });
   };
 
   useEffect(() => {
     closeMenu();
-    document.body.style.overflow = "auto";
   }, [location.pathname]);
 
   /* ======================
@@ -484,8 +476,7 @@ const Header = ({ onLoginStatusChange }) => {
         {menuOpen && (
           <div 
             className="menu-overlay" 
-            onClick={closeMenu} 
-            onTouchEnd={closeMenu}
+            onClick={handleDrawerDismiss} 
             aria-hidden="true"
           />
         )}
@@ -505,8 +496,7 @@ const Header = ({ onLoginStatusChange }) => {
             <button 
               type="button"
               className="mobile-close-btn" 
-              onClick={closeMenu}
-              onTouchEnd={closeMenu}
+              onClick={handleDrawerDismiss}
               aria-label="Close menu"
               title="Close menu"
             >
@@ -748,4 +738,4 @@ const Header = ({ onLoginStatusChange }) => {
   );
 };
 
-export default Header;
+export default React.memo(Header);

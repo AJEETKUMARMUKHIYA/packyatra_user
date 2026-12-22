@@ -61,6 +61,30 @@ const FixedMovingForm = ({
     }
   };
   const isInitialMount = useRef(true);
+  const suggestTimersRef = useRef({ from: null, to: null });
+
+  useEffect(() => {
+    const timers = suggestTimersRef.current;
+    return () => {
+      if (timers.from) window.clearTimeout(timers.from);
+      if (timers.to) window.clearTimeout(timers.to);
+    };
+  }, []);
+
+  const scheduleAddressLookup = (key, val, setter) => {
+    if (suggestTimersRef.current[key]) {
+      window.clearTimeout(suggestTimersRef.current[key]);
+      suggestTimersRef.current[key] = null;
+    }
+    if (!val || val.trim().length < 2) {
+      setter([]);
+      return;
+    }
+    suggestTimersRef.current[key] = window.setTimeout(() => {
+      suggestTimersRef.current[key] = null;
+      fetchAddressSuggestions(val, setter, selectedCity);
+    }, 200);
+  };
   
   useEffect(() => {
     if (isInitialMount.current) {
@@ -139,6 +163,14 @@ const FixedMovingForm = ({
   };
 
   const handleTabSwitch = (nextTab) => {
+    if (suggestTimersRef.current.from) {
+      window.clearTimeout(suggestTimersRef.current.from);
+      suggestTimersRef.current.from = null;
+    }
+    if (suggestTimersRef.current.to) {
+      window.clearTimeout(suggestTimersRef.current.to);
+      suggestTimersRef.current.to = null;
+    }
     setActiveTab(nextTab);
     setFromAddress("");
     setToAddress("");
@@ -278,7 +310,7 @@ const FixedMovingForm = ({
                         setFromAddress(val);
                         setFromCoords(null);
                         setError("");
-                        fetchAddressSuggestions(val, setShiftFromSuggestion, selectedCity);
+                        scheduleAddressLookup("from", val, setShiftFromSuggestion);
                       }}
                       className="quote-banner-input"
                     />
@@ -339,7 +371,7 @@ const FixedMovingForm = ({
                         setToAddress(val);
                         setToCoords(null);
                         setError("");
-                        fetchAddressSuggestions(val, setShiftingToSuggestion, selectedCity);
+                        scheduleAddressLookup("to", val, setShiftingToSuggestion);
                       }}
                       className="quote-banner-input"
                     />
@@ -402,7 +434,7 @@ const FixedMovingForm = ({
                         setFromAddress(val);
                         setFromCoords(null);
                         setError("");
-                        fetchAddressSuggestions(val, setShiftFromSuggestion, selectedCity);
+                        scheduleAddressLookup("from", val, setShiftFromSuggestion);
                       }}
                       className="quote-banner-input"
                     />
@@ -628,7 +660,7 @@ const FixedMovingForm = ({
               fontSize: "11.5px",
               fontWeight: "700",
               cursor: "pointer",
-              transition: "all 0.2s ease",
+              transition: "background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease",
               background: activeTab === "within" ? "#0045e6" : "transparent",
               color: activeTab === "within" ? "#ffffff" : "#475569",
               boxShadow: activeTab === "within" ? "0 2px 6px rgba(0, 69, 230, 0.25)" : "none",
@@ -658,7 +690,7 @@ const FixedMovingForm = ({
               fontSize: "11.5px",
               fontWeight: "700",
               cursor: "pointer",
-              transition: "all 0.2s ease",
+              transition: "background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease",
               background: activeTab === "between" ? "#0045e6" : "transparent",
               color: activeTab === "between" ? "#ffffff" : "#475569",
               boxShadow: activeTab === "between" ? "0 2px 6px rgba(0, 69, 230, 0.25)" : "none",
@@ -688,7 +720,7 @@ const FixedMovingForm = ({
               fontSize: "11.5px",
               fontWeight: "700",
               cursor: "pointer",
-              transition: "all 0.2s ease",
+              transition: "background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease",
               background: activeTab === "same_apartment" ? "#0045e6" : "transparent",
               color: activeTab === "same_apartment" ? "#ffffff" : "#475569",
               boxShadow: activeTab === "same_apartment" ? "0 2px 6px rgba(0, 69, 230, 0.25)" : "none",
@@ -764,7 +796,7 @@ const FixedMovingForm = ({
                     setFromAddress(val);
                     setFromCoords(null);
                     setError("");
-                    fetchAddressSuggestions(val, setShiftFromSuggestion, selectedCity);
+                    scheduleAddressLookup("from", val, setShiftFromSuggestion);
                   }}
                   style={{
                     width: "100%",
@@ -776,7 +808,7 @@ const FixedMovingForm = ({
                     color: "#0f172a",
                     outline: "none",
                     boxSizing: "border-box",
-                    transition: "all 0.15s ease",
+                    transition: "border-color 0.15s ease, box-shadow 0.15s ease",
                     background: "#ffffff",
                     boxShadow: fromFocused ? "0 0 0 3px rgba(0, 69, 230, 0.12)" : "none"
                   }}
@@ -873,7 +905,7 @@ const FixedMovingForm = ({
                     setToAddress(val);
                     setToCoords(null);
                     setError("");
-                    fetchAddressSuggestions(val, setShiftingToSuggestion, selectedCity);
+                    scheduleAddressLookup("to", val, setShiftingToSuggestion);
                   }}
                   style={{
                     width: "100%",
@@ -885,7 +917,7 @@ const FixedMovingForm = ({
                     color: "#0f172a",
                     outline: "none",
                     boxSizing: "border-box",
-                    transition: "all 0.15s ease",
+                    transition: "border-color 0.15s ease, box-shadow 0.15s ease",
                     background: "#ffffff",
                     boxShadow: toFocused ? "0 0 0 3px rgba(0, 69, 230, 0.12)" : "none"
                   }}
@@ -989,7 +1021,7 @@ const FixedMovingForm = ({
                     setFromAddress(val);
                     setFromCoords(null);
                     setError("");
-                    fetchAddressSuggestions(val, setShiftFromSuggestion, selectedCity);
+                    scheduleAddressLookup("from", val, setShiftFromSuggestion);
                   }}
                   style={{
                     width: "100%",
@@ -1001,7 +1033,7 @@ const FixedMovingForm = ({
                     color: "#0f172a",
                     outline: "none",
                     boxSizing: "border-box",
-                    transition: "all 0.15s ease",
+                    transition: "border-color 0.15s ease, box-shadow 0.15s ease",
                     background: "#ffffff",
                     boxShadow: societyFocused ? "0 0 0 3px rgba(0, 69, 230, 0.12)" : "none"
                   }}
@@ -1210,7 +1242,7 @@ const FixedMovingForm = ({
             fontWeight: "700",
             cursor: "pointer",
             boxShadow: "0 4px 14px rgba(0, 69, 230, 0.3)",
-            transition: "all 0.2s ease",
+            transition: "background-color 0.2s ease, box-shadow 0.2s ease",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
@@ -1251,4 +1283,4 @@ const FixedMovingForm = ({
   );
 };
 
-export default FixedMovingForm;
+export default React.memo(FixedMovingForm);

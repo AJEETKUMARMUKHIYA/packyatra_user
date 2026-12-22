@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { startTransition, useDeferredValue, useState } from "react";
 import { Link } from "react-router-dom";
 import { Search } from "lucide-react";
 import { ORIGIN_TO_BANGALORE_CORRIDORS } from "../data/originToBangaloreCorridors.js";
@@ -22,23 +22,26 @@ const ALL_CORRIDORS = [
   ...ORIGIN_TO_BANGALORE_CORRIDORS,
 ];
 
+const TOTAL_CORRIDOR_ROUTES = ALL_CORRIDORS.reduce(
+  (sum, c) => sum + c.routes.length,
+  0
+);
+
 const PanIndiaCorridorsSection = ({ defaultExpanded = false }) => {
   const [isExpanded, setIsExpanded] = useState(defaultExpanded);
   const [activeCorridorId, setActiveCorridorId] = useState(
     ALL_CORRIDORS[0]?.id || "hyderabad"
   );
   const [searchQuery, setSearchQuery] = useState("");
+  const deferredQuery = useDeferredValue(searchQuery);
 
   const activeCorridor =
     ALL_CORRIDORS.find((c) => c.id === activeCorridorId) ||
     ALL_CORRIDORS[0];
 
-  const totalRoutes = ALL_CORRIDORS.reduce(
-    (sum, c) => sum + c.routes.length,
-    0
-  );
+  const totalRoutes = TOTAL_CORRIDOR_ROUTES;
 
-  const trimmedQuery = searchQuery.trim().toLowerCase();
+  const trimmedQuery = deferredQuery.trim().toLowerCase();
   const routesToRender = activeCorridor
     ? trimmedQuery
       ? activeCorridor.routes.filter(
@@ -50,10 +53,18 @@ const PanIndiaCorridorsSection = ({ defaultExpanded = false }) => {
       : activeCorridor.routes
     : [];
 
+  const handleToggleExpanded = () => {
+    startTransition(() => {
+      setIsExpanded((prev) => !prev);
+    });
+  };
+
   const handleSelectCorridor = (id) => {
-    setActiveCorridorId(id);
-    setSearchQuery("");
-    if (!isExpanded) setIsExpanded(true);
+    startTransition(() => {
+      setActiveCorridorId(id);
+      setSearchQuery("");
+      if (!isExpanded) setIsExpanded(true);
+    });
   };
 
   return (
@@ -68,7 +79,7 @@ const PanIndiaCorridorsSection = ({ defaultExpanded = false }) => {
             <button
               type="button"
               className="intercity-routes-header"
-              onClick={() => setIsExpanded((prev) => !prev)}
+              onClick={handleToggleExpanded}
               aria-expanded={isExpanded}
               aria-controls="pan-india-corridors-panel"
             >
@@ -107,7 +118,7 @@ const PanIndiaCorridorsSection = ({ defaultExpanded = false }) => {
             <button
               type="button"
               className="intercity-routes-toggle-btn"
-              onClick={() => setIsExpanded((prev) => !prev)}
+              onClick={handleToggleExpanded}
               aria-expanded={isExpanded}
               aria-controls="pan-india-corridors-panel"
               aria-label={
@@ -192,4 +203,4 @@ const PanIndiaCorridorsSection = ({ defaultExpanded = false }) => {
   );
 };
 
-export default PanIndiaCorridorsSection;
+export default React.memo(PanIndiaCorridorsSection);

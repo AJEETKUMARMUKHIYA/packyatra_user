@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { startTransition, useDeferredValue, useState } from "react";
 import { Link } from "react-router-dom";
 import { Search } from "lucide-react";
 import { WITHIN_CITY_LOCALITIES } from "../data/withinCityLocalities";
@@ -11,12 +11,13 @@ const WithinCityLocalitiesSection = ({
 }) => {
   const [isExpanded, setIsExpanded] = useState(defaultExpanded);
   const [searchQuery, setSearchQuery] = useState("");
+  const deferredQuery = useDeferredValue(searchQuery);
 
   const baseLocalities = excludeSlug
     ? WITHIN_CITY_LOCALITIES.filter((loc) => loc.slug !== excludeSlug)
     : WITHIN_CITY_LOCALITIES;
 
-  const trimmedQuery = searchQuery.trim().toLowerCase();
+  const trimmedQuery = deferredQuery.trim().toLowerCase();
   const localitiesToRender = trimmedQuery
     ? baseLocalities.filter(
         (loc) =>
@@ -25,6 +26,12 @@ const WithinCityLocalitiesSection = ({
           loc.pincode.includes(trimmedQuery)
       )
     : baseLocalities;
+
+  const handleToggleExpanded = () => {
+    startTransition(() => {
+      setIsExpanded((prev) => !prev);
+    });
+  };
 
   return (
     <section
@@ -38,7 +45,7 @@ const WithinCityLocalitiesSection = ({
             <button
               type="button"
               className="intercity-routes-header"
-              onClick={() => setIsExpanded((prev) => !prev)}
+              onClick={handleToggleExpanded}
               aria-expanded={isExpanded}
               aria-controls="within-city-localities-list"
             >
@@ -77,7 +84,7 @@ const WithinCityLocalitiesSection = ({
             <button
               type="button"
               className="intercity-routes-toggle-btn"
-              onClick={() => setIsExpanded((prev) => !prev)}
+              onClick={handleToggleExpanded}
               aria-expanded={isExpanded}
               aria-controls="within-city-localities-list"
               aria-label={
@@ -145,4 +152,4 @@ const WithinCityLocalitiesSection = ({
   );
 };
 
-export default WithinCityLocalitiesSection;
+export default React.memo(WithinCityLocalitiesSection);

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, Suspense } from "react";
 import { useParams, Link } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
@@ -17,8 +17,10 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import RouteHeroBanner from "../components/RouteHeroBanner";
 import NotFound from "./NotFound";
-import Modal from "./Model";
+import { lazyWithRetry } from "../utils/lazyWithRetry";
 import PatnaToBangaloreSection from "../components/PatnaToBangaloreSection";
+
+const Modal = lazyWithRetry(() => import("./Model"));
 import CitySeoInsightsSection from "../components/CitySeoInsightsSection";
 import {
   BANGALORE_DESTINATION,
@@ -427,16 +429,20 @@ const PatnaToBangalorePage = ({ onLoginStatusChange }) => {
         }
       />
 
-      <Modal
-        isOpen={isModalOpen}
-        closeModal={closeModal}
-        distance={distance}
-        activeTab={activeTab === "same_apartment" ? "within" : activeTab}
-        shiftingDate={shiftingDate}
-        fromAddress={fromAddress}
-        toAddress={toAddress}
-        onLoginStatusChange={onLoginStatusChange}
-      />
+      {isModalOpen && (
+        <Suspense fallback={null}>
+          <Modal
+            isOpen={isModalOpen}
+            closeModal={closeModal}
+            distance={distance}
+            activeTab={activeTab === "same_apartment" ? "within" : activeTab}
+            shiftingDate={shiftingDate}
+            fromAddress={fromAddress}
+            toAddress={toAddress}
+            onLoginStatusChange={onLoginStatusChange}
+          />
+        </Suspense>
+      )}
 
       {/* Interactive Corridor Move Configurator & Transit Blueprint */}
       <section
@@ -522,7 +528,7 @@ const PatnaToBangalorePage = ({ onLoginStatusChange }) => {
                   background:
                     carrierMode === "dedicated" ? "#0045e6" : "transparent",
                   color: carrierMode === "dedicated" ? "#ffffff" : "#475569",
-                  transition: "all 0.15s ease",
+                  transition: "background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease",
                 }}
               >
                 Dedicated Direct Truck
@@ -541,7 +547,7 @@ const PatnaToBangalorePage = ({ onLoginStatusChange }) => {
                   background:
                     carrierMode === "shared" ? "#0045e6" : "transparent",
                   color: carrierMode === "shared" ? "#ffffff" : "#475569",
-                  transition: "all 0.15s ease",
+                  transition: "background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease",
                 }}
               >
                 Shared Part-Load Container
@@ -576,7 +582,7 @@ const PatnaToBangalorePage = ({ onLoginStatusChange }) => {
                     display: "flex",
                     alignItems: "center",
                     gap: "14px",
-                    transition: "all 0.15s ease",
+                    transition: "background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease",
                   }}
                 >
                   <div

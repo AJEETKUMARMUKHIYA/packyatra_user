@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { startTransition, useDeferredValue, useState } from "react";
 import { Link } from "react-router-dom";
 import { Search } from "lucide-react";
 import { INTERCITY_ROUTES } from "../data/intercityRoutes";
@@ -11,12 +11,13 @@ const IntercityRoutesSection = ({
 }) => {
   const [isExpanded, setIsExpanded] = useState(defaultExpanded);
   const [searchQuery, setSearchQuery] = useState("");
+  const deferredQuery = useDeferredValue(searchQuery);
 
   const baseRoutes = excludeSlug
     ? INTERCITY_ROUTES.filter((r) => r.slug !== excludeSlug)
     : INTERCITY_ROUTES;
 
-  const trimmedQuery = searchQuery.trim().toLowerCase();
+  const trimmedQuery = deferredQuery.trim().toLowerCase();
   const routesToRender = trimmedQuery
     ? baseRoutes.filter(
         (r) =>
@@ -24,6 +25,12 @@ const IntercityRoutesSection = ({
           r.state.toLowerCase().includes(trimmedQuery)
       )
     : baseRoutes;
+
+  const handleToggleExpanded = () => {
+    startTransition(() => {
+      setIsExpanded((prev) => !prev);
+    });
+  };
 
   return (
     <section
@@ -37,7 +44,7 @@ const IntercityRoutesSection = ({
             <button
               type="button"
               className="intercity-routes-header"
-              onClick={() => setIsExpanded((prev) => !prev)}
+              onClick={handleToggleExpanded}
               aria-expanded={isExpanded}
               aria-controls="intercity-routes-list"
             >
@@ -76,7 +83,7 @@ const IntercityRoutesSection = ({
             <button
               type="button"
               className="intercity-routes-toggle-btn"
-              onClick={() => setIsExpanded((prev) => !prev)}
+              onClick={handleToggleExpanded}
               aria-expanded={isExpanded}
               aria-controls="intercity-routes-list"
               aria-label={isExpanded ? "Collapse route list" : "Expand route list"}
@@ -136,4 +143,4 @@ const IntercityRoutesSection = ({
   );
 };
 
-export default IntercityRoutesSection;
+export default React.memo(IntercityRoutesSection);

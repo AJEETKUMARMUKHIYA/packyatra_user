@@ -61,8 +61,8 @@ const ChatbotIcon = ({ onClick, isOpen }) => {
         boxShadow: "0 12px 28px rgba(30,58,138,0.45)",
         border: "3px solid #60a5fa",
         padding: 0,
-        transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
-        transform: isOpen ? "rotate(180deg)" : "rotate(0deg)"
+        transition: "transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.2s ease",
+        transform: isOpen ? "rotate(180deg)" : undefined
       }}
     >
       {/* Light shine */}
@@ -127,4 +127,4 @@ const ChatbotIcon = ({ onClick, isOpen }) => {
   );
 };
 
-export default ChatbotIcon;
+export default React.memo(ChatbotIcon);

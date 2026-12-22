@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, Suspense } from "react";
 import { useParams, Link } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
@@ -17,8 +17,10 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import RouteHeroBanner from "../components/RouteHeroBanner";
 import NotFound from "./NotFound";
-import Modal from "./Model";
+import { lazyWithRetry } from "../utils/lazyWithRetry";
 import IntercityRoutesSection from "../components/IntercityRoutesSection";
+
+const Modal = lazyWithRetry(() => import("./Model"));
 import CitySeoInsightsSection from "../components/CitySeoInsightsSection";
 import { BANGALORE_ORIGIN, findRouteBySlug } from "../data/intercityRoutes";
 import {
@@ -386,16 +388,20 @@ const IntercityRoutePage = ({ onLoginStatusChange }) => {
         }
       />
 
-      <Modal
-        isOpen={isModalOpen}
-        closeModal={closeModal}
-        distance={distance}
-        activeTab={activeTab === "same_apartment" ? "within" : activeTab}
-        shiftingDate={shiftingDate}
-        fromAddress={fromAddress}
-        toAddress={toAddress}
-        onLoginStatusChange={onLoginStatusChange}
-      />
+      {isModalOpen && (
+        <Suspense fallback={null}>
+          <Modal
+            isOpen={isModalOpen}
+            closeModal={closeModal}
+            distance={distance}
+            activeTab={activeTab === "same_apartment" ? "within" : activeTab}
+            shiftingDate={shiftingDate}
+            fromAddress={fromAddress}
+            toAddress={toAddress}
+            onLoginStatusChange={onLoginStatusChange}
+          />
+        </Suspense>
+      )}
 
       {/* Interactive Corridor Move Configurator & Transit Blueprint */}
       <section style={{ padding: "68px 24px", background: "#ffffff", borderBottom: "1px solid #e2e8f0" }}>
@@ -465,7 +471,7 @@ const IntercityRoutePage = ({ onLoginStatusChange }) => {
                   whiteSpace: "nowrap",
                   background: carrierMode === "dedicated" ? "#0045e6" : "transparent",
                   color: carrierMode === "dedicated" ? "#ffffff" : "#475569",
-                  transition: "all 0.15s ease",
+                  transition: "background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease",
                 }}
               >
                 Dedicated Direct Truck
@@ -483,7 +489,7 @@ const IntercityRoutePage = ({ onLoginStatusChange }) => {
                   whiteSpace: "nowrap",
                   background: carrierMode === "shared" ? "#0045e6" : "transparent",
                   color: carrierMode === "shared" ? "#ffffff" : "#475569",
-                  transition: "all 0.15s ease",
+                  transition: "background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease",
                 }}
               >
                 Shared Part-Load Container
@@ -517,7 +523,7 @@ const IntercityRoutePage = ({ onLoginStatusChange }) => {
                     display: "flex",
                     alignItems: "center",
                     gap: "14px",
-                    transition: "all 0.15s ease",
+                    transition: "background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease",
                   }}
                 >
                   <div

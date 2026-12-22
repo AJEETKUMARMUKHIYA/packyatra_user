@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, Suspense } from "react";
 import { useParams, Link } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
@@ -18,8 +18,10 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import RouteHeroBanner from "../components/RouteHeroBanner";
 import NotFound from "./NotFound";
-import Modal from "./Model";
+import { lazyWithRetry } from "../utils/lazyWithRetry";
 import WithinCityLocalitiesSection from "../components/WithinCityLocalitiesSection";
+
+const Modal = lazyWithRetry(() => import("./Model"));
 import CitySeoInsightsSection from "../components/CitySeoInsightsSection";
 import {
   BANGALORE_CITY_CENTER,
@@ -584,16 +586,20 @@ const WithinCityPage = ({ onLoginStatusChange }) => {
         }
       />
 
-      <Modal
-        isOpen={isModalOpen}
-        closeModal={closeModal}
-        distance={distance}
-        activeTab={activeTab === "same_apartment" ? "within" : activeTab}
-        shiftingDate={shiftingDate}
-        fromAddress={fromAddress}
-        toAddress={toAddress}
-        onLoginStatusChange={onLoginStatusChange}
-      />
+      {isModalOpen && (
+        <Suspense fallback={null}>
+          <Modal
+            isOpen={isModalOpen}
+            closeModal={closeModal}
+            distance={distance}
+            activeTab={activeTab === "same_apartment" ? "within" : activeTab}
+            shiftingDate={shiftingDate}
+            fromAddress={fromAddress}
+            toAddress={toAddress}
+            onLoginStatusChange={onLoginStatusChange}
+          />
+        </Suspense>
+      )}
 
       {/* Quick Bangalore Locality-to-Locality Route Calculator */}
       <section
@@ -860,7 +866,7 @@ const WithinCityPage = ({ onLoginStatusChange }) => {
                   background:
                     shiftMode === "cross-locality" ? "#0045e6" : "transparent",
                   color: shiftMode === "cross-locality" ? "#ffffff" : "#475569",
-                  transition: "all 0.15s ease",
+                  transition: "background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease",
                 }}
               >
                 Cross-Locality Bangalore
@@ -879,7 +885,7 @@ const WithinCityPage = ({ onLoginStatusChange }) => {
                   background:
                     shiftMode === "same-society" ? "#0045e6" : "transparent",
                   color: shiftMode === "same-society" ? "#ffffff" : "#475569",
-                  transition: "all 0.15s ease",
+                  transition: "background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease",
                 }}
               >
                 Same Society / Tower Move
@@ -914,7 +920,7 @@ const WithinCityPage = ({ onLoginStatusChange }) => {
                     display: "flex",
                     alignItems: "center",
                     gap: "14px",
-                    transition: "all 0.15s ease",
+                    transition: "background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease",
                   }}
                 >
                   <div
