@@ -1240,7 +1240,7 @@ export const generateCityHubSeoPayload = (slugOrHub) => {
   const h1 = isState
     ? hub.slug === "delhi"
       ? `Packers and Movers in Delhi – All Districts & Areas`
-      : `Packers and Movers in ${hub.name} (${hub.districtCount ? `${hub.districtCount} Districts & Cities Covered` : "All Districts Covered"})`
+      : `Packers and Movers in ${hub.name}`
     : `Packers and Movers in ${hub.city}, ${hub.state}`;
 
   const ctx = {

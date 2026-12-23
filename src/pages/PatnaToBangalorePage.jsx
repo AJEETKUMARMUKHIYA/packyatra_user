@@ -32,6 +32,7 @@ import {
   buildIntercityRouteFaqs,
   buildRouteServiceJsonLd,
 } from "../utils/seo";
+import { HINDI_BHASHI_BANNER_SLOGAN } from "../utils/hindiBeltSlogan";
 import "../styles/app-styles.css";
 
 const PATNA_DEFAULT_ROUTE = {
@@ -334,6 +335,7 @@ const PatnaToBangalorePage = ({ onLoginStatusChange }) => {
         kicker={`${route.zone} · PIN ${route.pincode} · NH-19 & NH-44 Long-Haul`}
         title={<>Packers and Movers from {originDisplay} to Bangalore</>}
         subtitle={`Safe, insured, and GPS-tracked intercity household shifting, corporate relocation, and vehicle transportation from ${originDisplay} (Bihar) to Bangalore (Karnataka). Fixed transparent pricing with multi-layer industrial packing and dedicated door-to-door sealed container delivery.`}
+        slogan={HINDI_BHASHI_BANNER_SLOGAN}
         isModalOpen={isModalOpen}
         formKey={route.slug}
         formProps={{

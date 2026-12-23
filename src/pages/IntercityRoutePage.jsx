@@ -29,6 +29,7 @@ import {
   buildIntercityRouteFaqs,
   buildRouteServiceJsonLd,
 } from "../utils/seo";
+import { getHindiBeltBannerSlogan } from "../utils/hindiBeltSlogan";
 import "../styles/app-styles.css";
 
 const IntercityRoutePage = ({ onLoginStatusChange }) => {
@@ -291,6 +292,7 @@ const IntercityRoutePage = ({ onLoginStatusChange }) => {
           </>
         }
         subtitle={`Safe, insured, and GPS-tracked intercity household shifting, corporate relocation, and vehicle transportation from Bangalore to ${route.destination} (${route.state}). Fixed transparent pricing with multi-layer industrial packing and dedicated door-to-door container delivery.`}
+        slogan={getHindiBeltBannerSlogan(route.state)}
         isModalOpen={isModalOpen}
         formKey={route.slug}
         formProps={{

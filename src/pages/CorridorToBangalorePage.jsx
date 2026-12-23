@@ -32,6 +32,7 @@ import {
   buildIntercityRouteFaqs,
   buildRouteServiceJsonLd,
 } from "../utils/seo";
+import { getHindiBeltBannerSlogan } from "../utils/hindiBeltSlogan";
 import "../styles/app-styles.css";
 
 const CorridorToBangalorePage = ({
@@ -352,6 +353,7 @@ const CorridorToBangalorePage = ({
         kicker={`${route.zone}${route.pincode ? ` · PIN ${route.pincode}` : ""} · ${corridor.highwayLabel}`}
         title={<>Packers and Movers from {originDisplay} to Bangalore</>}
         subtitle={`Safe, insured, and GPS-tracked intercity household shifting, corporate relocation, and vehicle transportation from ${originDisplay} (${corridor.state}) to Bangalore (Karnataka). Fixed transparent pricing with multi-layer industrial packing and dedicated door-to-door sealed container delivery.`}
+        slogan={getHindiBeltBannerSlogan(corridor.state)}
         isModalOpen={isModalOpen}
         formKey={route.slug}
         formProps={{

@@ -14,6 +14,7 @@ const RouteHeroBanner = ({
   kicker,
   title,
   subtitle,
+  slogan = null,
   imageAlt = "PackYatra relocation crew wrapping furniture and loading boxes into a sealed container truck",
   isModalOpen,
   formProps,
@@ -58,6 +59,7 @@ const RouteHeroBanner = ({
           {kicker && <div className="hero-banner-kicker">{kicker}</div>}
           <h1 className="hero-banner-title">{title}</h1>
           {subtitle && <p className="hero-banner-subtitle">{subtitle}</p>}
+          {slogan && <p className="hero-banner-slogan">{slogan}</p>}
         </div>
       </div>
 

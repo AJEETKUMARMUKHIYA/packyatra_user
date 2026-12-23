@@ -39,6 +39,7 @@ import {
   toOutputJsonFormat,
 } from "../utils/programmaticSeoEngine";
 import { BANGALORE_CENTER } from "../data/bangalore100kmLocalities";
+import { getHindiBeltBannerSlogan } from "../utils/hindiBeltSlogan";
 import "../styles/app-styles.css";
 
 const ProgrammaticSeoPage = ({ forcedSlug = null }) => {
@@ -265,6 +266,7 @@ const ProgrammaticSeoPage = ({ forcedSlug = null }) => {
         }
         title={payload.h1}
         subtitle={payload.metaDescription}
+        slogan={getHindiBeltBannerSlogan(payload.entity?.state || payload.entity?.locality?.state)}
         isModalOpen={isModalOpen}
         formKey={payload.slug}
         formProps={{
