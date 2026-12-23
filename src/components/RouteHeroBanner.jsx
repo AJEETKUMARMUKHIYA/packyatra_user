@@ -4,6 +4,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCheck } from "@fortawesome/free-solid-svg-icons";
 import FixedMovingForm from "../sections/FixedMovingForm";
 import heroBannerImg from "../assets/images/packyatra_hero_banner_branded_1795929077958.webp";
+import heroBannerMobileImg from "../assets/images/packyatra_hero_banner_mobile.webp";
 import "../styles/Home.css";
 
 const RouteHeroBanner = ({
@@ -26,9 +27,11 @@ const RouteHeroBanner = ({
       <div className="hero-banner-stage">
         <img
           src={heroBannerImg}
+          srcSet={`${heroBannerMobileImg} 768w, ${heroBannerImg} 1120w`}
+          sizes="100vw"
           alt={imageAlt}
-          width="1408"
-          height="792"
+          width="1120"
+          height="625"
           fetchpriority="high"
           decoding="async"
           referrerPolicy="no-referrer"

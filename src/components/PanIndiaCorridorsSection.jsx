@@ -1,45 +1,81 @@
-import React, { startTransition, useDeferredValue, useState } from "react";
+import React, { startTransition, useDeferredValue, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Search } from "lucide-react";
-import { ORIGIN_TO_BANGALORE_CORRIDORS } from "../data/originToBangaloreCorridors.js";
-import { HYDERABAD_TO_BANGALORE_ROUTES } from "../data/hyderabadToBangaloreRoutes.js";
-import { PATNA_TO_BANGALORE_ROUTES } from "../data/patnaToBangaloreRoutes.js";
 import "../styles/IntercityRoutes.css";
 
-const ALL_CORRIDORS = [
-  {
-    id: "hyderabad",
-    corridorName: "Hyderabad",
-    searchPlaceholder: "Filter Hyderabad location...",
-    routes: HYDERABAD_TO_BANGALORE_ROUTES,
-  },
-  {
-    id: "patna",
-    corridorName: "Patna",
-    searchPlaceholder: "Filter Patna location...",
-    routes: PATNA_TO_BANGALORE_ROUTES,
-  },
-  ...ORIGIN_TO_BANGALORE_CORRIDORS,
+const CORRIDOR_SUMMARIES = [
+  { id: "hyderabad", corridorName: "Hyderabad", hubSlug: "hyderabad-to-bangalore", searchPlaceholder: "Filter Hyderabad location...", count: 50 },
+  { id: "patna", corridorName: "Patna", hubSlug: "patna-to-bangalore", searchPlaceholder: "Filter Patna location...", count: 45 },
+  { id: "kolkata", corridorName: "Kolkata", hubSlug: "kolkata-to-bangalore", searchPlaceholder: "Filter Kolkata location...", count: 24 },
+  { id: "odisha", corridorName: "Odisha", hubSlug: "odisha-to-bangalore", searchPlaceholder: "Filter Odisha city or location...", count: 20 },
+  { id: "delhi", corridorName: "Delhi", hubSlug: "delhi-to-bangalore", searchPlaceholder: "Filter Delhi district or area...", count: 142 },
+  { id: "mumbai", corridorName: "Mumbai", hubSlug: "mumbai-to-bangalore", searchPlaceholder: "Filter Mumbai location...", count: 22 },
+  { id: "pune", corridorName: "Pune", hubSlug: "pune-to-bangalore", searchPlaceholder: "Filter Pune location...", count: 20 },
+  { id: "chennai", corridorName: "Chennai", hubSlug: "chennai-to-bangalore", searchPlaceholder: "Filter Chennai location...", count: 20 },
+  { id: "goa", corridorName: "Goa", hubSlug: "goa-to-bangalore", searchPlaceholder: "Filter Goa district, taluka, or area...", count: 55 },
+  { id: "gujarat", corridorName: "Gujarat", hubSlug: "gujarat-to-bangalore", searchPlaceholder: "Filter Gujarat city...", count: 18 },
+  { id: "up", corridorName: "Uttar Pradesh", hubSlug: "up-to-bangalore", searchPlaceholder: "Filter UP district, city, or area...", count: 211 },
+  { id: "mp", corridorName: "Madhya Pradesh", hubSlug: "mp-to-bangalore", searchPlaceholder: "Filter MP city...", count: 18 },
+  { id: "bihar", corridorName: "Bihar", hubSlug: "bihar-to-bangalore", searchPlaceholder: "Filter Bihar district...", count: 38 },
+  { id: "west-bengal", corridorName: "West Bengal", hubSlug: "west-bengal-to-bangalore", searchPlaceholder: "Filter West Bengal district...", count: 23 },
+  { id: "maharashtra", corridorName: "Maharashtra", hubSlug: "maharashtra-to-bangalore", searchPlaceholder: "Filter Maharashtra district...", count: 36 },
+  { id: "jharkhand", corridorName: "Jharkhand", hubSlug: "jharkhand-to-bangalore", searchPlaceholder: "Filter Jharkhand district or area...", count: 66 },
+  { id: "kerala", corridorName: "Kerala", hubSlug: "kerala-to-bangalore", searchPlaceholder: "Filter Kerala district, city, or town...", count: 77 },
+  { id: "tamil-nadu", corridorName: "Tamil Nadu", hubSlug: "tamil-nadu-to-bangalore", searchPlaceholder: "Filter Tamil Nadu district, city, or area...", count: 94 },
+  { id: "telangana", corridorName: "Telangana", hubSlug: "telangana-to-bangalore", searchPlaceholder: "Filter Telangana district, city, or area...", count: 68 },
 ];
 
-const TOTAL_CORRIDOR_ROUTES = ALL_CORRIDORS.reduce(
-  (sum, c) => sum + c.routes.length,
-  0
-);
+const TOTAL_CORRIDOR_ROUTES = CORRIDOR_SUMMARIES.reduce((sum, c) => sum + c.count, 0);
 
 const PanIndiaCorridorsSection = ({ defaultExpanded = false }) => {
   const [isExpanded, setIsExpanded] = useState(defaultExpanded);
-  const [activeCorridorId, setActiveCorridorId] = useState(
-    ALL_CORRIDORS[0]?.id || "hyderabad"
-  );
+  const [activeCorridorId, setActiveCorridorId] = useState(CORRIDOR_SUMMARIES[0].id);
   const [searchQuery, setSearchQuery] = useState("");
+  const [corridorsData, setCorridorsData] = useState(null);
   const deferredQuery = useDeferredValue(searchQuery);
 
-  const activeCorridor =
-    ALL_CORRIDORS.find((c) => c.id === activeCorridorId) ||
-    ALL_CORRIDORS[0];
+  useEffect(() => {
+    if (!isExpanded || corridorsData) return;
+    let active = true;
+    Promise.all([
+      import("../data/originToBangaloreCorridors.js"),
+      import("../data/hyderabadToBangaloreRoutes.js"),
+      import("../data/patnaToBangaloreRoutes.js"),
+    ]).then(([corrMod, hydMod, patMod]) => {
+      if (!active) return;
+      const merged = [
+        {
+          id: "hyderabad",
+          corridorName: "Hyderabad",
+          hubSlug: "hyderabad-to-bangalore",
+          searchPlaceholder: "Filter Hyderabad location...",
+          routes: hydMod.HYDERABAD_TO_BANGALORE_ROUTES,
+        },
+        {
+          id: "patna",
+          corridorName: "Patna",
+          hubSlug: "patna-to-bangalore",
+          searchPlaceholder: "Filter Patna location...",
+          routes: patMod.PATNA_TO_BANGALORE_ROUTES,
+        },
+        ...corrMod.ORIGIN_TO_BANGALORE_CORRIDORS,
+      ];
+      startTransition(() => {
+        setCorridorsData(merged);
+      });
+    });
+    return () => {
+      active = false;
+    };
+  }, [isExpanded, corridorsData]);
 
-  const totalRoutes = TOTAL_CORRIDOR_ROUTES;
+  const activeMeta =
+    CORRIDOR_SUMMARIES.find((c) => c.id === activeCorridorId) ||
+    CORRIDOR_SUMMARIES[0];
+
+  const activeCorridor = corridorsData
+    ? corridorsData.find((c) => c.id === activeCorridorId) || corridorsData[0]
+    : null;
 
   const trimmedQuery = deferredQuery.trim().toLowerCase();
   const routesToRender = activeCorridor
@@ -85,21 +121,21 @@ const PanIndiaCorridorsSection = ({ defaultExpanded = false }) => {
             >
               <span>Packers and Movers from Major Indian Cities to Bangalore</span>
               <span className="intercity-routes-count">
-                · {ALL_CORRIDORS.length} Corridors ({totalRoutes} Routes)
+                · {CORRIDOR_SUMMARIES.length} Corridors ({TOTAL_CORRIDOR_ROUTES} Routes)
               </span>
             </button>
           </h2>
 
           <div className="intercity-routes-controls">
-            {isExpanded && activeCorridor && (
+            {isExpanded && activeMeta && (
               <div className="intercity-routes-search-wrap">
                 <Search size={14} className="intercity-routes-search-icon" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder={activeCorridor.searchPlaceholder || "Filter city or locality..."}
-                  aria-label={activeCorridor.searchPlaceholder || "Filter corridor location"}
+                  placeholder={activeMeta.searchPlaceholder || "Filter city or locality..."}
+                  aria-label={activeMeta.searchPlaceholder || "Filter corridor location"}
                   className="intercity-routes-search"
                 />
                 {searchQuery && (
@@ -137,8 +173,8 @@ const PanIndiaCorridorsSection = ({ defaultExpanded = false }) => {
           aria-label="Select origin state or city corridor"
           className="corridor-tabs-bar"
         >
-          {ALL_CORRIDORS.map((corridor) => {
-            const isActive = corridor.id === activeCorridor?.id;
+          {CORRIDOR_SUMMARIES.map((corridor) => {
+            const isActive = corridor.id === activeMeta?.id;
             return (
               <button
                 key={corridor.id}
@@ -157,7 +193,7 @@ const PanIndiaCorridorsSection = ({ defaultExpanded = false }) => {
         {!isExpanded && (
           <div className="intercity-featured-bar" aria-label="Popular Pan-India to Bangalore corridors">
             <span className="intercity-featured-label">Major Hubs:</span>
-            {ALL_CORRIDORS.slice(0, 8).map((corridor) => (
+            {CORRIDOR_SUMMARIES.slice(0, 8).map((corridor) => (
               <Link
                 key={corridor.id}
                 to={`/${corridor.hubSlug || `${corridor.id}-to-bangalore`}`}
@@ -169,9 +205,13 @@ const PanIndiaCorridorsSection = ({ defaultExpanded = false }) => {
           </div>
         )}
 
-        {isExpanded && activeCorridor && (
+        {isExpanded && (
           <div id="pan-india-corridors-panel" className="intercity-routes-scrollbox">
-            {routesToRender.length === 0 ? (
+            {!activeCorridor ? (
+              <div className="intercity-routes-empty">
+                Loading {activeMeta.corridorName} routes...
+              </div>
+            ) : routesToRender.length === 0 ? (
               <div className="intercity-routes-empty">
                 No {activeCorridor.corridorName} locations matched "{searchQuery}".
                 <button

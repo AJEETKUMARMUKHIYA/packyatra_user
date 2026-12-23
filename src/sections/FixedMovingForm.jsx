@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, Suspense } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { 
   faMapMarkerAlt, 
@@ -12,9 +12,20 @@ import {
   faHome
 } from "@fortawesome/free-solid-svg-icons";
 import "../styles/Cityddl.css";
-import DatePicker from "react-datepicker";
-import "react-datepicker/dist/react-datepicker.css";
-import { isWeekendDate, isMonthEndDate } from "../utils/datePricing";
+import { lazyWithRetry } from "../utils/lazyWithRetry.js";
+
+const preloadDatePicker = () => import("../components/DeferredDatePicker.jsx");
+const DeferredDatePicker = lazyWithRetry(preloadDatePicker);
+
+const formatDisplayDate = (val) => {
+  if (!val) return "";
+  const d = val instanceof Date ? val : new Date(val);
+  if (Number.isNaN(d.getTime())) return "";
+  const dd = String(d.getDate()).padStart(2, "0");
+  const mm = String(d.getMonth() + 1).padStart(2, "0");
+  const yyyy = d.getFullYear();
+  return `${dd}-${mm}-${yyyy}`;
+};
 
 const FixedMovingForm = ({
   activeTab,
@@ -47,6 +58,7 @@ const FixedMovingForm = ({
   const [societyFocused, setSocietyFocused] = useState(false);
   const [pickupUnit, setPickupUnit] = useState("");
   const [destUnit, setDestUnit] = useState("");
+  const [datePickerReady, setDatePickerReady] = useState(false);
   const [localMoveType, setLocalMoveType] = useState(moveType);
   const activeMoveType = setMoveType ? moveType : localMoveType;
   const updateMoveType = (nextType) => {
@@ -181,24 +193,41 @@ const FixedMovingForm = ({
     setError("");
   };
 
-  const getCalendarDayClassName = (date) => {
-    const weekend = isWeekendDate(date);
-    const monthEnd = isMonthEndDate(date);
-    if (weekend && monthEnd) return "py-day-surge-both";
-    if (monthEnd) return "py-day-surge-monthend";
-    if (weekend) return "py-day-surge-weekend";
-    return "";
-  };
+  const renderDateField = (placeholderText) => {
+    const fallbackInput = (
+      <div className="react-datepicker-wrapper">
+        <div className="react-datepicker__input-container">
+          <input
+            type="text"
+            id="quote-move-date"
+            name="shiftingDate"
+            readOnly
+            value={formatDisplayDate(shiftingDate)}
+            placeholder={placeholderText}
+            className="date-input"
+            onMouseEnter={() => {
+              preloadDatePicker().catch(() => {});
+            }}
+            onFocus={() => setDatePickerReady(true)}
+            onClick={() => setDatePickerReady(true)}
+          />
+        </div>
+      </div>
+    );
 
-  const renderCalendarDayContents = (dayOfMonth, date) => {
-    const weekend = isWeekendDate(date);
-    const monthEnd = isMonthEndDate(date);
-    const pct = (weekend ? 10 : 0) + (monthEnd ? 15 : 0);
+    if (!datePickerReady) return fallbackInput;
+
     return (
-      <span className="py-dp-day-inner">
-        <span>{dayOfMonth}</span>
-        {pct > 0 && <span className="py-dp-day-tag">+{pct}%</span>}
-      </span>
+      <Suspense fallback={fallbackInput}>
+        <DeferredDatePicker
+          id="quote-move-date"
+          name="shiftingDate"
+          selected={shiftingDate}
+          onChange={(date) => setShiftingDate(date)}
+          placeholderText={placeholderText}
+          startOpen
+        />
+      </Suspense>
     );
   };
 
@@ -531,24 +560,7 @@ const FixedMovingForm = ({
                 >
                   <FontAwesomeIcon icon={faCalendarAlt} />
                 </span>
-                <DatePicker
-                  id="quote-move-date"
-                  name="shiftingDate"
-                  selected={shiftingDate}
-                  onChange={(date) => setShiftingDate(date)}
-                  dateFormat="dd-MM-yyyy"
-                  placeholderText="DD-MM-YYYY"
-                  className="date-input"
-                  showIcon={false}
-                  minDate={new Date()}
-                  dayClassName={getCalendarDayClassName}
-                  renderDayContents={renderCalendarDayContents}
-                >
-                  <div className="py-dp-legend">
-                    <span><i className="dot weekend" />Sat/Sun +10%</span>
-                    <span><i className="dot monthend" />28th–2nd +15%</span>
-                  </div>
-                </DatePicker>
+                {renderDateField("DD-MM-YYYY")}
               </div>
             </div>
 
@@ -1206,24 +1218,7 @@ const FixedMovingForm = ({
             }}>
               <FontAwesomeIcon icon={faCalendarAlt} />
             </span>
-            <DatePicker
-              id="quote-move-date"
-              name="shiftingDate"
-              selected={shiftingDate}
-              onChange={(date) => setShiftingDate(date)}
-              dateFormat="dd-MM-yyyy"
-              placeholderText="Select date (DD-MM-YYYY)"
-              className="date-input"
-              showIcon={false}
-              minDate={new Date()}
-              dayClassName={getCalendarDayClassName}
-              renderDayContents={renderCalendarDayContents}
-            >
-              <div className="py-dp-legend">
-                <span><i className="dot weekend" />Sat/Sun +10%</span>
-                <span><i className="dot monthend" />28th–2nd +15%</span>
-              </div>
-            </DatePicker>
+            {renderDateField("Select date (DD-MM-YYYY)")}
           </div>
         </div>
 

@@ -992,9 +992,10 @@ const renderHtmlForRoute = (templateHtml, route) => {
   }
 
   if (route.ssrBody) {
+    const preloadLine = route.heroPreloadTag ? `\n  ${route.heroPreloadTag}` : "";
     html = html.replace(
       "</head>",
-      `  ${SSR_SHELL_STYLE}\n  </head>`
+      `  ${SSR_SHELL_STYLE}${preloadLine}\n  </head>`
     );
     html = html.replace(
       /<div\s+id="root"><\/div>/i,
@@ -1100,6 +1101,21 @@ const buildHomepageSsrBody = () => {
   });
 };
 
+const getHeroPreloadTag = () => {
+  const assetsDir = path.join(DIST_DIR, "assets");
+  if (!fs.existsSync(assetsDir)) return "";
+  const files = fs.readdirSync(assetsDir);
+  const mobileAsset = files.find((f) => /^packyatra_hero_banner_mobile-.*\.webp$/i.test(f));
+  const desktopAsset = files.find((f) => /^packyatra_hero_banner_branded_.*\.webp$/i.test(f));
+  if (mobileAsset && desktopAsset) {
+    return `<link rel="preload" as="image" href="/assets/${desktopAsset}" imagesrcset="/assets/${mobileAsset} 768w, /assets/${desktopAsset} 1120w" imagesizes="100vw" fetchpriority="high" />`;
+  }
+  if (desktopAsset) {
+    return `<link rel="preload" as="image" href="/assets/${desktopAsset}" fetchpriority="high" />`;
+  }
+  return "";
+};
+
 const run = () => {
   const indexHtmlPath = path.join(DIST_DIR, "index.html");
   if (!fs.existsSync(indexHtmlPath)) {
@@ -1107,6 +1123,7 @@ const run = () => {
   }
 
   const templateHtml = fs.readFileSync(indexHtmlPath, "utf8");
+  const heroPreloadTag = getHeroPreloadTag();
   const routes = collectRoutes();
 
   for (const route of routes) {
@@ -1114,7 +1131,7 @@ const run = () => {
     if (!cleanRel) continue;
     const outFile = path.join(DIST_DIR, `${cleanRel}.html`);
     fs.mkdirSync(path.dirname(outFile), { recursive: true });
-    fs.writeFileSync(outFile, renderHtmlForRoute(templateHtml, route), "utf8");
+    fs.writeFileSync(outFile, renderHtmlForRoute(templateHtml, { ...route, heroPreloadTag }), "utf8");
   }
 
   // Also pre-render semantic SEO content + FAQPage schema directly into dist/index.html for crawlers on "/"
@@ -1180,7 +1197,7 @@ const run = () => {
   );
   homeSsrHtml = homeSsrHtml.replace(
     "</head>",
-    `  ${SSR_SHELL_STYLE}\n  <script type="application/ld+json" id="packyatra-home-faq-jsonld">${safeJsonLdString(homeFaqSchema)}</script>\n  </head>`
+    `  ${SSR_SHELL_STYLE}\n  ${heroPreloadTag}\n  <script type="application/ld+json" id="packyatra-home-faq-jsonld">${safeJsonLdString(homeFaqSchema)}</script>\n  </head>`
   );
   fs.writeFileSync(indexHtmlPath, homeSsrHtml, "utf8");
 

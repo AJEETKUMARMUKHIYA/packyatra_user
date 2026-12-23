@@ -1,5 +1,5 @@
 // src/App.jsx
-import React, { useState, Suspense } from "react";
+import React, { useState, useEffect, Suspense } from "react";
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from "react-router-dom";
 
 import Header from "./components/Header.jsx";
@@ -11,12 +11,17 @@ import UrlMasking from "./components/UrlMasking.jsx";
 import RouteErrorBoundary from "./components/RouteErrorBoundary.jsx";
 import Home from "./pages/Home.jsx";
 import ProtectedRoute from "./pages/ProtectedRoute.jsx";
-import { RouteSlugDispatcher, CorridorNestedDispatcher } from "./components/RouteDispatcher.jsx";
 import { lazyWithRetry } from "./utils/lazyWithRetry.js";
 import "./App.css";
 import "./styles/Home.css";
 
 // Lazy-loaded secondary, booking, admin, and route landing pages with retry recovery
+const RouteSlugDispatcher = lazyWithRetry(() =>
+  import("./components/RouteDispatcher.jsx").then((m) => ({ default: m.RouteSlugDispatcher }))
+);
+const CorridorNestedDispatcher = lazyWithRetry(() =>
+  import("./components/RouteDispatcher.jsx").then((m) => ({ default: m.CorridorNestedDispatcher }))
+);
 const Modal = lazyWithRetry(() => import("./pages/Model.jsx"));
 const BookingPage = lazyWithRetry(() => import("./pages/BookingPage.jsx"));
 const PaymentSummary = lazyWithRetry(() => import("./pages/PaymentSummary.jsx"));
@@ -155,6 +160,11 @@ const App = () => {
   const [, setIsLoggedIn] = useState(
     !!localStorage.getItem("userID")
   );
+
+  useEffect(() => {
+    const ssrStyle = document.getElementById("py-ssr-style");
+    if (ssrStyle) ssrStyle.remove();
+  }, []);
 
   const handleLoginStatusChange = (status) => {
     setIsLoggedIn(status);

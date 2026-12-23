@@ -119,7 +119,3 @@ root.render(
   </RootErrorBoundary>
 );
 
-if (typeof document !== "undefined") {
-  const ssrStyle = document.getElementById("py-ssr-style");
-  if (ssrStyle) ssrStyle.remove();
-}

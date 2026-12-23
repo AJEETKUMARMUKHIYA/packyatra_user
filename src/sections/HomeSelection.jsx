@@ -20,6 +20,7 @@ import IntercityRoutesSection from "../components/IntercityRoutesSection.jsx";
 import PanIndiaCorridorsSection from "../components/PanIndiaCorridorsSection.jsx";
 import { lazyWithRetry } from "../utils/lazyWithRetry.js";
 import heroBannerImg from "../assets/images/packyatra_hero_banner_branded_1795929077958.webp";
+import heroBannerMobileImg from "../assets/images/packyatra_hero_banner_mobile.webp";
 import householdPackingImg from "../assets/images/packyatra_crew_packing_1790740227823.webp";
 import intraCityExpressImg from "../assets/images/packyatra_express_city_1791910627301.webp";
 import corporateOfficeImg from "../assets/images/corporate_office_move_1790739452657.webp";
@@ -31,19 +32,19 @@ const Modal = lazyWithRetry(() => import("../pages/Model"));
 
 const CARRIER_GALLERY_PHOTOS = [
   {
-    src: "/assets/aistudio/WhatsApp_Image_2026-12-18_at_10.23.19_AM__1__ce40d9d2.jpeg",
+    src: "/assets/aistudio/carrier_single_bay.webp",
     alt: "Blue hatchback loaded inside PackYatra enclosed steel car carrier container with wheel-lock ramp",
     title: "Single-Bay Enclosed Container",
     caption: "Weather-sealed steel container with anti-skid ramp & wheel locks",
   },
   {
-    src: "/assets/aistudio/WhatsApp_Image_2026-12-18_at_10.23.19_AM_481eee46.jpeg",
+    src: "/assets/aistudio/carrier_double_deck.webp",
     alt: "Two cars loaded on upper and lower decks of PackYatra hydraulic double-deck car carrier",
     title: "Double-Deck Hydraulic Carrier",
     caption: "Multi-tier hydraulic lift platform for safe pan-India car transit",
   },
   {
-    src: "/assets/aistudio/WhatsApp_Image_2026-12-18_at_10.23.18_AM_8a1b70e7.jpeg",
+    src: "/assets/aistudio/carrier_suv_fleet.webp",
     alt: "SUVs secured on double-deck enclosed vehicle carrier ready for interstate dispatch",
     title: "SUV & Sedan Interstate Fleet",
     caption: "Heavy-duty dual-deck loading for hatchbacks, sedans & full-size SUVs",
@@ -367,7 +368,7 @@ const HomeSelection = ({ onLoginStatusChange }) => {
     {
       index: "04",
       icon: faCar,
-      image: "/assets/aistudio/WhatsApp_Image_2026-12-18_at_10.23.19_AM_481eee46.jpeg",
+      image: "/assets/aistudio/carrier_service_card.webp",
       imageAlt: "Cars loaded onto PackYatra double-deck hydraulic enclosed car carrier",
       title: "Executive Vehicle Transport Fleet",
       desc: "Hydraulic-lift enclosed car carriers and multi-tier bike transport containers engineered for zero-damage interstate transit.",
@@ -436,9 +437,11 @@ const HomeSelection = ({ onLoginStatusChange }) => {
             <div className="hero-banner-stage">
               <img
                 src={heroBannerImg}
+                srcSet={`${heroBannerMobileImg} 768w, ${heroBannerImg} 1120w`}
+                sizes="100vw"
                 alt="PackYatra relocation crew wrapping furniture and loading boxes into a sealed container truck"
-                width="1408"
-                height="792"
+                width="1120"
+                height="625"
                 fetchpriority="high"
                 decoding="async"
                 referrerPolicy="no-referrer"
@@ -721,8 +724,8 @@ const HomeSelection = ({ onLoginStatusChange }) => {
                           <img
                             src={photo.src}
                             alt={photo.alt}
-                            width="600"
-                            height="750"
+                            width="500"
+                            height="889"
                             loading="lazy"
                             decoding="async"
                             referrerPolicy="no-referrer"
@@ -1052,8 +1055,8 @@ const ServiceCard = React.memo(({ index, icon, image, imageAlt, title, desc, fea
         <img
           src={image}
           alt={imageAlt}
-          width="900"
-          height="506"
+          width="768"
+          height="429"
           loading="lazy"
           decoding="async"
           referrerPolicy="no-referrer"
