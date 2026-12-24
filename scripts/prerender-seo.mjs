@@ -20,6 +20,11 @@ import {
   getCanonicalLocationsForSitemap,
   getCanonicalRoutesForSitemap,
 } from "../src/utils/sitemapGenerator.js";
+import {
+  PACKYATRA_ORGANIZATION_SCHEMA,
+  PACKYATRA_SOCIAL_SAME_AS,
+  PACKYATRA_WEBSITE_SCHEMA,
+} from "../src/utils/organizationSchema.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, "..");
@@ -58,6 +63,8 @@ const buildServiceJsonLd = ({
 }) => ({
   "@context": "https://schema.org",
   "@graph": [
+    PACKYATRA_ORGANIZATION_SCHEMA,
+    PACKYATRA_WEBSITE_SCHEMA,
     {
       "@type": "Service",
       "@id": `${canonicalUrl}#service`,
@@ -71,6 +78,8 @@ const buildServiceJsonLd = ({
         url: `${SITE_ORIGIN}/`,
         telephone: "08047291107",
         email: "info@packyatra.com",
+        parentOrganization: { "@id": `${SITE_ORIGIN}/#organization` },
+        sameAs: PACKYATRA_SOCIAL_SAME_AS,
         address: {
           "@type": "PostalAddress",
           streetAddress: "122, 4th Main, 1st Stage, 1st Phase, West of Chord Road, Manjunath Nagar",
@@ -280,9 +289,18 @@ const collectRoutes = () => {
       ],
       jsonLd: {
         "@context": "https://schema.org",
-        "@type": "AboutPage",
-        name: "About PackYatra",
-        url: `${SITE_ORIGIN}/about`,
+        "@graph": [
+          PACKYATRA_ORGANIZATION_SCHEMA,
+          PACKYATRA_WEBSITE_SCHEMA,
+          {
+            "@type": "AboutPage",
+            "@id": `${SITE_ORIGIN}/about#webpage`,
+            name: "About PackYatra",
+            url: `${SITE_ORIGIN}/about`,
+            about: { "@id": `${SITE_ORIGIN}/#organization` },
+            isPartOf: { "@id": `${SITE_ORIGIN}/#website` },
+          },
+        ],
       },
     },
     {
@@ -301,9 +319,18 @@ const collectRoutes = () => {
       ],
       jsonLd: {
         "@context": "https://schema.org",
-        "@type": "ContactPage",
-        name: "Contact PackYatra",
-        url: `${SITE_ORIGIN}/contact`,
+        "@graph": [
+          PACKYATRA_ORGANIZATION_SCHEMA,
+          PACKYATRA_WEBSITE_SCHEMA,
+          {
+            "@type": "ContactPage",
+            "@id": `${SITE_ORIGIN}/contact#webpage`,
+            name: "Contact PackYatra",
+            url: `${SITE_ORIGIN}/contact`,
+            mainEntity: { "@id": `${SITE_ORIGIN}/#organization` },
+            isPartOf: { "@id": `${SITE_ORIGIN}/#website` },
+          },
+        ],
       },
     },
     {

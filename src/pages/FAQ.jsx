@@ -17,6 +17,10 @@ import {
   CheckCircle2
 } from "lucide-react";
 import { usePageSeo } from "../utils/seo";
+import {
+  PACKYATRA_ORGANIZATION_SCHEMA,
+  PACKYATRA_WEBSITE_SCHEMA,
+} from "../utils/organizationSchema";
 import "../styles/FAQ.css";
 
 const FAQ_DATA = [
@@ -124,15 +128,22 @@ const FAQ = () => {
     canonicalPath: "/faq",
     jsonLd: {
       "@context": "https://schema.org",
-      "@type": "FAQPage",
-      mainEntity: FAQ_DATA.map((item) => ({
-        "@type": "Question",
-        name: item.q,
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: item.a,
+      "@graph": [
+        PACKYATRA_ORGANIZATION_SCHEMA,
+        PACKYATRA_WEBSITE_SCHEMA,
+        {
+          "@type": "FAQPage",
+          "@id": "https://packyatra.com/faq#faq",
+          mainEntity: FAQ_DATA.map((item) => ({
+            "@type": "Question",
+            name: item.q,
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: item.a,
+            },
+          })),
         },
-      })),
+      ],
     },
   }, []);
 

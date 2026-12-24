@@ -1,5 +1,10 @@
 // src/utils/seo.js
 import { useEffect } from "react";
+import {
+  PACKYATRA_ORGANIZATION_SCHEMA,
+  PACKYATRA_SOCIAL_SAME_AS,
+  PACKYATRA_WEBSITE_SCHEMA,
+} from "./organizationSchema.js";
 
 const SITE_NAME = "PackYatra";
 const DEFAULT_ORIGIN = "https://packyatra.com";
@@ -297,6 +302,8 @@ export const buildRouteServiceJsonLd = ({
   return {
     "@context": "https://schema.org",
     "@graph": [
+      PACKYATRA_ORGANIZATION_SCHEMA,
+      PACKYATRA_WEBSITE_SCHEMA,
       {
         "@type": "Service",
         "@id": `${url}#service`,
@@ -310,6 +317,8 @@ export const buildRouteServiceJsonLd = ({
           url: originUrl,
           telephone: "08047291107",
           email: "info@packyatra.com",
+          parentOrganization: { "@id": "https://packyatra.com/#organization" },
+          sameAs: PACKYATRA_SOCIAL_SAME_AS,
           address: {
             "@type": "PostalAddress",
             streetAddress: "122, 4th Main, 1st Stage, 1st Phase, West of Chord Road, Manjunath Nagar",

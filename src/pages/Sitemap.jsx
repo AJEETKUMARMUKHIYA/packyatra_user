@@ -26,6 +26,10 @@ import {
   getCanonicalRoutesForSitemap,
 } from "../utils/sitemapGenerator.js";
 import { usePageSeo } from "../utils/seo";
+import {
+  PACKYATRA_ORGANIZATION_SCHEMA,
+  PACKYATRA_WEBSITE_SCHEMA,
+} from "../utils/organizationSchema";
 import "../styles/Sitemap.css";
 
 const SITEMAP_DATA = [
@@ -449,28 +453,36 @@ const Sitemap = () => {
       canonicalPath: "/sitemap",
       jsonLd: {
         "@context": "https://schema.org",
-        "@type": "WebPage",
-        name: "PackYatra Sitemap",
-        description:
-          "Comprehensive index of all PackYatra pages, relocation services, Bangalore localities, and pan-India routes to Bangalore.",
-        url: "https://packyatra.com/sitemap",
-        breadcrumb: {
-          "@type": "BreadcrumbList",
-          itemListElement: [
-            {
-              "@type": "ListItem",
-              position: 1,
-              name: "Home",
-              item: "https://packyatra.com/",
+        "@graph": [
+          PACKYATRA_ORGANIZATION_SCHEMA,
+          PACKYATRA_WEBSITE_SCHEMA,
+          {
+            "@type": "WebPage",
+            "@id": "https://packyatra.com/sitemap#webpage",
+            name: "PackYatra Sitemap",
+            description:
+              "Comprehensive index of all PackYatra pages, relocation services, Bangalore localities, and pan-India routes to Bangalore.",
+            url: "https://packyatra.com/sitemap",
+            isPartOf: { "@id": "https://packyatra.com/#website" },
+            breadcrumb: {
+              "@type": "BreadcrumbList",
+              itemListElement: [
+                {
+                  "@type": "ListItem",
+                  position: 1,
+                  name: "Home",
+                  item: "https://packyatra.com/",
+                },
+                {
+                  "@type": "ListItem",
+                  position: 2,
+                  name: "Sitemap",
+                  item: "https://packyatra.com/sitemap",
+                },
+              ],
             },
-            {
-              "@type": "ListItem",
-              position: 2,
-              name: "Sitemap",
-              item: "https://packyatra.com/sitemap",
-            },
-          ],
-        },
+          },
+        ],
       },
     },
     []

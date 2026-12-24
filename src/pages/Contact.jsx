@@ -12,6 +12,10 @@ import {
   ArrowRight
 } from "lucide-react";
 import { usePageSeo } from "../utils/seo";
+import {
+  PACKYATRA_ORGANIZATION_SCHEMA,
+  PACKYATRA_WEBSITE_SCHEMA,
+} from "../utils/organizationSchema";
 import "../styles/Contact.css";
 
 const Contact = () => {
@@ -24,9 +28,18 @@ const Contact = () => {
     canonicalPath: "/contact",
     jsonLd: {
       "@context": "https://schema.org",
-      "@type": "ContactPage",
-      name: "Contact PackYatra",
-      url: "https://packyatra.com/contact",
+      "@graph": [
+        PACKYATRA_ORGANIZATION_SCHEMA,
+        PACKYATRA_WEBSITE_SCHEMA,
+        {
+          "@type": "ContactPage",
+          "@id": "https://packyatra.com/contact#webpage",
+          name: "Contact PackYatra",
+          url: "https://packyatra.com/contact",
+          mainEntity: { "@id": "https://packyatra.com/#organization" },
+          isPartOf: { "@id": "https://packyatra.com/#website" },
+        },
+      ],
     },
   }, []);
   // Form State

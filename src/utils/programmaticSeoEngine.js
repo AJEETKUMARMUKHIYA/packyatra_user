@@ -27,6 +27,11 @@ import {
   STATE_SEO_HUBS,
   findCitySeoHubBySlug,
 } from "../data/citySeoHubs.js";
+import {
+  PACKYATRA_ORGANIZATION_SCHEMA,
+  PACKYATRA_SOCIAL_SAME_AS,
+  PACKYATRA_WEBSITE_SCHEMA,
+} from "./organizationSchema.js";
 
 const WITHIN_CITY_SLUG_SET = new Set(WITHIN_CITY_LOCALITIES.map((l) => l.slug));
 const PRIMARY_OUTBOUND_ROUTE_SET = new Set(
@@ -292,35 +297,8 @@ export const buildCompleteSchemaGraph = ({
   return {
     "@context": "https://schema.org",
     "@graph": [
-      {
-        "@type": "Organization",
-        "@id": `${ORIGIN_SITE}/#organization`,
-        name: COMPANY_NAME,
-        alternateName: BRAND_NAME,
-        url: ORIGIN_SITE,
-        logo: `${ORIGIN_SITE}/Images/packyatra-logo.svg`,
-        telephone: PHONE,
-        email: "info@packyatra.com",
-        address: {
-          "@type": "PostalAddress",
-          streetAddress: "122, 4th Main, 1st Stage, 1st Phase, West of Chord Road, Manjunath Nagar",
-          addressLocality: "Bengaluru",
-          addressRegion: "Karnataka",
-          postalCode: "560010",
-          addressCountry: "IN",
-        },
-        sameAs: [
-          "https://www.facebook.com/profile.php?id=61588337520152",
-          "https://www.instagram.com/pack.yatra",
-        ],
-      },
-      {
-        "@type": "WebSite",
-        "@id": `${ORIGIN_SITE}/#website`,
-        url: ORIGIN_SITE,
-        name: "PackYatra – Packers and Movers in Bangalore & Pan-India",
-        publisher: { "@id": `${ORIGIN_SITE}/#organization` },
-      },
+      PACKYATRA_ORGANIZATION_SCHEMA,
+      PACKYATRA_WEBSITE_SCHEMA,
       {
         "@type": "MovingCompany",
         "@id": `${canonicalUrl}#movingcompany`,
@@ -346,6 +324,7 @@ export const buildCompleteSchemaGraph = ({
           closes: "23:59",
         },
         parentOrganization: { "@id": `${ORIGIN_SITE}/#organization` },
+        sameAs: PACKYATRA_SOCIAL_SAME_AS,
       },
       {
         "@type": "Service",

@@ -103,84 +103,138 @@
     <script type="application/ld+json" id="packyatra-base-jsonld">
       {
         "@context": "https://schema.org",
-        "@type": "MovingCompany",
-        "name": "PackYatra Relocation Pvt. Ltd.",
-        "alternateName": "PackYatra",
-        "url": "https://packyatra.com/",
-        "logo": "https://packyatra.com/Images/packyatra-logo.svg",
-        "image": "https://packyatra.com/Images/moving-team.webp",
-        "telephone": "08047291107",
-        "email": "info@packyatra.com",
-        "description": "Trusted packers and movers in Bangalore and across India for within-city shifting, intercity household relocation, enclosed hydraulic car shifting, bike transport, and climate-controlled warehousing.",
-        "address": {
-          "@type": "PostalAddress",
-          "streetAddress": "122, 4th Main, 1st Stage, 1st Phase, West of Chord Road, Manjunath Nagar",
-          "addressLocality": "Bengaluru",
-          "addressRegion": "Karnataka",
-          "postalCode": "560010",
-          "addressCountry": "IN"
-        },
-        "geo": {
-          "@type": "GeoCoordinates",
-          "latitude": 12.9982,
-          "longitude": 77.553
-        },
-        "hasMap": "https://maps.google.com/?q=PackYatra+Relocation+Manjunath+Nagar+Bangalore+560010",
-        "openingHoursSpecification": {
-          "@type": "OpeningHoursSpecification",
-          "dayOfWeek": [
-            "Monday",
-            "Tuesday",
-            "Wednesday",
-            "Thursday",
-            "Friday",
-            "Saturday",
-            "Sunday"
-          ],
-          "opens": "00:00",
-          "closes": "23:59"
-        },
-        "areaServed": "India",
-        "priceRange": "₹₹",
-        "hasOfferCatalog": {
-          "@type": "OfferCatalog",
-          "name": "Relocation & Car Shifting Services",
-          "itemListElement": [
-            {
-              "@type": "Offer",
-              "itemOffered": {
-                "@type": "Service",
-                "name": "Car Shifting & Enclosed Hydraulic Car Carrier Transport",
-                "url": "https://packyatra.com/car-shifting"
-              }
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://packyatra.com/#organization",
+            "name": "PackYatra Relocation Pvt. Ltd.",
+            "alternateName": "PackYatra",
+            "url": "https://packyatra.com/",
+            "logo": "https://packyatra.com/Images/packyatra-logo.svg",
+            "image": "https://packyatra.com/Images/moving-team.webp",
+            "description": "Trusted packers and movers in Bangalore and across India for within-city shifting, intercity household relocation, enclosed hydraulic car shifting, bike transport, and warehousing.",
+            "telephone": "+91-80-4729-1107",
+            "email": "info@packyatra.com",
+            "address": {
+              "@type": "PostalAddress",
+              "streetAddress": "122, 4th Main, 1st Stage, 1st Phase, West of Chord Road, Manjunath Nagar",
+              "addressLocality": "Bengaluru",
+              "addressRegion": "Karnataka",
+              "postalCode": "560010",
+              "addressCountry": "IN"
             },
-            {
-              "@type": "Offer",
-              "itemOffered": {
-                "@type": "Service",
-                "name": "Household & Within-City Shifting",
-                "url": "https://packyatra.com/household-shifting"
+            "contactPoint": [
+              {
+                "@type": "ContactPoint",
+                "telephone": "+91-80-4729-1107",
+                "contactType": "customer service",
+                "areaServed": "IN",
+                "availableLanguage": ["English", "Hindi", "Kannada"]
+              },
+              {
+                "@type": "ContactPoint",
+                "telephone": "+91-90715-35535",
+                "contactType": "sales",
+                "areaServed": "IN",
+                "availableLanguage": ["English", "Hindi", "Kannada"]
               }
+            ],
+            "sameAs": [
+              "https://www.facebook.com/profile.php?id=61588337520152",
+              "https://www.instagram.com/pack.yatra"
+            ]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://packyatra.com/#website",
+            "url": "https://packyatra.com/",
+            "name": "PackYatra – Packers and Movers in Bangalore & Pan-India",
+            "description": "Instant moving quotes, within-city shifting across 50 Bangalore areas, enclosed car shifting, and verified intercity corridors across India.",
+            "publisher": { "@id": "https://packyatra.com/#organization" }
+          },
+          {
+            "@type": "MovingCompany",
+            "@id": "https://packyatra.com/#movingcompany",
+            "name": "PackYatra Relocation Pvt. Ltd.",
+            "alternateName": "PackYatra",
+            "url": "https://packyatra.com/",
+            "logo": "https://packyatra.com/Images/packyatra-logo.svg",
+            "image": "https://packyatra.com/Images/moving-team.webp",
+            "telephone": "08047291107",
+            "email": "info@packyatra.com",
+            "description": "Trusted packers and movers in Bangalore and across India for within-city shifting, intercity household relocation, enclosed hydraulic car shifting, bike transport, and climate-controlled warehousing.",
+            "parentOrganization": { "@id": "https://packyatra.com/#organization" },
+            "address": {
+              "@type": "PostalAddress",
+              "streetAddress": "122, 4th Main, 1st Stage, 1st Phase, West of Chord Road, Manjunath Nagar",
+              "addressLocality": "Bengaluru",
+              "addressRegion": "Karnataka",
+              "postalCode": "560010",
+              "addressCountry": "IN"
             },
-            {
-              "@type": "Offer",
-              "itemOffered": {
-                "@type": "Service",
-                "name": "Corporate Office Relocation",
-                "url": "https://packyatra.com/office-relocation"
-              }
+            "geo": {
+              "@type": "GeoCoordinates",
+              "latitude": 12.9982,
+              "longitude": 77.553
+            },
+            "hasMap": "https://maps.google.com/?q=PackYatra+Relocation+Manjunath+Nagar+Bangalore+560010",
+            "openingHoursSpecification": {
+              "@type": "OpeningHoursSpecification",
+              "dayOfWeek": [
+                "Monday",
+                "Tuesday",
+                "Wednesday",
+                "Thursday",
+                "Friday",
+                "Saturday",
+                "Sunday"
+              ],
+              "opens": "00:00",
+              "closes": "23:59"
+            },
+            "areaServed": "India",
+            "priceRange": "₹₹",
+            "hasOfferCatalog": {
+              "@type": "OfferCatalog",
+              "name": "Relocation & Car Shifting Services",
+              "itemListElement": [
+                {
+                  "@type": "Offer",
+                  "itemOffered": {
+                    "@type": "Service",
+                    "name": "Car Shifting & Enclosed Hydraulic Car Carrier Transport",
+                    "url": "https://packyatra.com/car-shifting"
+                  }
+                },
+                {
+                  "@type": "Offer",
+                  "itemOffered": {
+                    "@type": "Service",
+                    "name": "Household & Within-City Shifting",
+                    "url": "https://packyatra.com/household-shifting"
+                  }
+                },
+                {
+                  "@type": "Offer",
+                  "itemOffered": {
+                    "@type": "Service",
+                    "name": "Corporate Office Relocation",
+                    "url": "https://packyatra.com/office-relocation"
+                  }
+                }
+              ]
+            },
+            "sameAs": [
+              "https://www.facebook.com/profile.php?id=61588337520152",
+              "https://www.instagram.com/pack.yatra"
+            ],
+            "potentialAction": {
+              "@type": "ReserveAction",
+              "name": "Calculate Shifting Quote",
+              "target": "https://packyatra.com/#home"
             }
-          ]
-        },
-        "sameAs": [
-          "https://www.facebook.com/profile.php?id=61588337520152",
-          "https://www.instagram.com/pack.yatra"
-        ],
-        "potentialAction": {
-          "@type": "ReserveAction",
-          "name": "Calculate Shifting Quote",
-          "target": "https://packyatra.com/#home"
-        }
+          }
+        ]
       }
     </script>
   </head>

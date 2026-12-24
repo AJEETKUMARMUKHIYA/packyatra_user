@@ -1,6 +1,11 @@
 import React, { useEffect } from "react";
 import HomeSelection from "../sections/HomeSelection";
 import { usePageSeo } from "../utils/seo";
+import {
+  PACKYATRA_ORGANIZATION_SCHEMA,
+  PACKYATRA_SOCIAL_SAME_AS,
+  PACKYATRA_WEBSITE_SCHEMA,
+} from "../utils/organizationSchema";
 import "../styles/Home.css";
 import "../styles/app-styles.css";
 
@@ -15,14 +20,8 @@ const Home = ({ onLoginStatusChange }) => {
     jsonLd: {
       "@context": "https://schema.org",
       "@graph": [
-        {
-          "@type": "WebSite",
-          "@id": "https://packyatra.com/#website",
-          name: "PackYatra",
-          url: "https://packyatra.com/",
-          description:
-            "Instant moving quotes, within-city shifting across 50 Bangalore areas, enclosed car shifting, and verified intercity corridors across India.",
-        },
+        PACKYATRA_ORGANIZATION_SCHEMA,
+        PACKYATRA_WEBSITE_SCHEMA,
         {
           "@type": "MovingCompany",
           "@id": "https://packyatra.com/#movingcompany",
@@ -30,6 +29,7 @@ const Home = ({ onLoginStatusChange }) => {
           alternateName: "PackYatra",
           url: "https://packyatra.com/",
           logo: "https://packyatra.com/Images/packyatra-logo.svg",
+          parentOrganization: { "@id": "https://packyatra.com/#organization" },
           image: [
             "https://packyatra.com/Images/moving-team.webp",
             "https://packyatra.com/assets/aistudio/WhatsApp_Image_2026-12-18_at_10.23.19_AM_481eee46.jpeg",
@@ -100,10 +100,7 @@ const Home = ({ onLoginStatusChange }) => {
               },
             ],
           },
-          sameAs: [
-            "https://www.facebook.com/profile.php?id=61588337520152",
-            "https://www.instagram.com/pack.yatra",
-          ],
+          sameAs: PACKYATRA_SOCIAL_SAME_AS,
           potentialAction: {
             "@type": "ReserveAction",
             name: "Calculate Shifting Quote",

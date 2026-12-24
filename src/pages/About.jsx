@@ -15,6 +15,10 @@ import {
   CheckCircle2
 } from "lucide-react";
 import { usePageSeo } from "../utils/seo";
+import {
+  PACKYATRA_ORGANIZATION_SCHEMA,
+  PACKYATRA_WEBSITE_SCHEMA,
+} from "../utils/organizationSchema";
 import "../styles/About.css";
 
 const About = () => {
@@ -27,9 +31,18 @@ const About = () => {
     canonicalPath: "/about",
     jsonLd: {
       "@context": "https://schema.org",
-      "@type": "AboutPage",
-      name: "About PackYatra",
-      url: "https://packyatra.com/about",
+      "@graph": [
+        PACKYATRA_ORGANIZATION_SCHEMA,
+        PACKYATRA_WEBSITE_SCHEMA,
+        {
+          "@type": "AboutPage",
+          "@id": "https://packyatra.com/about#webpage",
+          name: "About PackYatra",
+          url: "https://packyatra.com/about",
+          about: { "@id": "https://packyatra.com/#organization" },
+          isPartOf: { "@id": "https://packyatra.com/#website" },
+        },
+      ],
     },
   }, []);
   const containerVariants = {
