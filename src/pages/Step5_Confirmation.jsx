@@ -211,10 +211,21 @@ const Step5_Confirmation = () => {
         </Alert>
       )}
 
-      {/* Back */}
-      <Button sx={{ mt: 4 }} onClick={() => navigate("/")}>
-        ← Back to Home
-      </Button>
+      {/* Back & Google Review CTA */}
+      <Stack direction={{ xs: "column", sm: "row" }} spacing={2} justifyContent="center" sx={{ mt: 4 }}>
+        <Button onClick={() => navigate("/")}>
+          ← Back to Home
+        </Button>
+        <Button
+          variant="outlined"
+          component="a"
+          href="https://www.google.com/search?q=PackYatra+Packers+and+Movers+Reviews"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Share Your Experience on Google
+        </Button>
+      </Stack>
     </Box>
   );
 };

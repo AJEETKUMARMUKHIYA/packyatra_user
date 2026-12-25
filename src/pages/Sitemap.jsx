@@ -184,6 +184,12 @@ const SITEMAP_DATA = [
         url: "https://packyatra.com/storage-warehouse",
       },
       {
+        title: "Packers & Movers Charges in India (2026 Rate Card)",
+        desc: "Complete 2026 state-to-state & local relocation price guide across 28 states, 550+ cities, cars & bikes.",
+        path: "/packers-and-movers-charges-india",
+        url: "https://packyatra.com/packers-and-movers-charges-india",
+      },
+      {
         title: "Packers & Movers Charges in Bangalore",
         desc: "2026 itemized rate card for 1 RK, 1 BHK, 2 BHK, 3 BHK & vehicle shifting.",
         path: "/packers-and-movers-bangalore-charges",
@@ -414,9 +420,9 @@ const LOCATION_GROUPS = [
   },
   {
     id: "pan-india-routes",
-    title: "Pan-India Cities ↔ Bangalore Intercity Shifting Routes",
-    hubPath: "/domestic-relocation",
-    hubLabel: "Domestic Relocation",
+    title: "Pan-India Intercity & Metro-to-Metro Shifting Routes",
+    hubPath: "/packers-and-movers-charges-india",
+    hubLabel: "India Shifting Charges",
     items: getCanonicalRoutesForSitemap().map((r) => ({
       id: `route-${r.slug}`,
       name: r.slug

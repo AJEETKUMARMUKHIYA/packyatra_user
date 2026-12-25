@@ -841,6 +841,18 @@ const HomeSelection = ({ onLoginStatusChange }) => {
                   >
                     Read All 1,250+ Reviews
                   </a>
+
+                  <a
+                    href="https://www.google.com/search?q=PackYatra+Packers+and+Movers+Reviews"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="py-reviews-write-btn"
+                  >
+                    Write a Review on Google
+                  </a>
+                  <p style={{ fontSize: "11.5px", color: "#475569", marginTop: "10px", marginBottom: 0 }}>
+                    Shifted with us? Mention your route &amp; city on Google
+                  </p>
                 </div>
 
                 <div className="reviews-grid-responsive">

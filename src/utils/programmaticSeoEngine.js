@@ -21,6 +21,10 @@ import { WITHIN_CITY_LOCALITIES } from "../data/withinCityLocalities.js";
 import { INTERCITY_ROUTES } from "../data/intercityRoutes.js";
 import { ORIGIN_TO_BANGALORE_CORRIDORS } from "../data/originToBangaloreCorridors.js";
 import {
+  PAN_INDIA_CORRIDORS,
+  findPanIndiaCorridorBySlug,
+} from "../data/panIndiaCorridors.js";
+import {
   ALL_INDIA_SEO_HUBS,
   CITY_SEO_HUBS,
   DISTRICT_SEO_HUBS,
@@ -105,6 +109,7 @@ export const MANDATORY_INTERNAL_LINKS = [
   { label: "Car Transport", path: "/car-transport" },
   { label: "Bike Transport", path: "/bike-transport" },
   { label: "Storage & Warehousing", path: "/storage-warehouse" },
+  { label: "India Shifting Charges", path: "/packers-and-movers-charges-india" },
   { label: "Contact Us", path: "/contact" },
   { label: "About Us", path: "/about" },
 ];
@@ -294,6 +299,10 @@ export const buildCompleteSchemaGraph = ({
 }) => {
   const areaServedName = routeFrom && routeTo ? `${routeFrom} to ${routeTo}` : `${location}, ${district}, ${state}`;
 
+  const schemaAreaList = routeFrom && routeTo
+    ? [{ "@type": "Place", name: routeFrom }, { "@type": "Place", name: routeTo }, { "@type": "Country", name: "India" }]
+    : [{ "@type": "Place", name: areaServedName }, { "@type": "Country", name: "India" }];
+
   return {
     "@context": "https://schema.org",
     "@graph": [
@@ -306,7 +315,7 @@ export const buildCompleteSchemaGraph = ({
         image: `${ORIGIN_SITE}/Images/moving-team.webp`,
         url: canonicalUrl,
         telephone: PHONE,
-        areaServed: areaServedName,
+        areaServed: schemaAreaList,
         priceRange: "₹₹",
         address: {
           "@type": "PostalAddress",
@@ -334,10 +343,7 @@ export const buildCompleteSchemaGraph = ({
         description: metaDescription,
         url: canonicalUrl,
         provider: { "@id": `${canonicalUrl}#movingcompany` },
-        areaServed: {
-          "@type": "Place",
-          name: areaServedName,
-        },
+        areaServed: schemaAreaList,
         offers: {
           "@type": "Offer",
           priceCurrency: "INR",
@@ -372,6 +378,23 @@ export const buildCompleteSchemaGraph = ({
   };
 };
 
+const getRegionalLogisticsNote = ({ state = "", city = "", location = "" }) => {
+  const txt = `${state} ${city} ${location}`.toLowerCase();
+  if (/delhi|noida|gurgaon|gurugram|faridabad|ghaziabad|haryana|uttar pradesh|lucknow|chandigarh|punjab|jaipur|rajasthan/.test(txt)) {
+    return "Across Delhi NCR and North India expressways, commercial heavy-truck movement follows MCD no-entry windows and green-tax/FASTag toll protocols, so our dispatch team stages shuttle mini-vans for daytime society loading and transitions onto line-haul containers after dusk.";
+  }
+  if (/mumbai|pune|thane|navi mumbai|maharashtra|gujarat|ahmedabad|surat|goa/.test(txt)) {
+    return "For Mumbai Metropolitan, Pune IT societies, and coastal Western routes, our crew handles RWA moving-permit NOCs, padded service-elevator protection, and extra stretch-film monsoon waterproofing across Ghat and coastal expressways.";
+  }
+  if (/bihar|patna|jharkhand|ranchi|west bengal|kolkata|odisha|bhubaneswar|assam/.test(txt)) {
+    return "Along Eastern India highway belts and river-bridge crossings, our closed containers operate with scheduled highway buffer windows, double-strapped wooden crating, and live GPS updates right up to doorstep handover.";
+  }
+  if (/hyderabad|telangana|chennai|tamil nadu|kerala|kochi|andhra|karnataka|bangalore/.test(txt)) {
+    return "Across South India's IT and coastal corridors, we coordinate gated-apartment security passes, weekend shifting slots, and moisture-barrier stretch wrapping suited for Deccan highways and humid coastal weather.";
+  }
+  return "Our regional dispatch supervisors pre-verify apartment elevator bookings, narrow approach lanes, and interstate toll documentation so loading starts right on time with zero hidden transit delays.";
+};
+
 // Generate rich 1500-2500 word unique content sections for any page type
 const build18ContentSections = (ctx) => {
   const {
@@ -399,7 +422,10 @@ const build18ContentSections = (ctx) => {
     seed,
   } = ctx;
 
-  const isIntercity = pageType === "bangalore-to-india" || pageType === "india-to-bangalore";
+  const isIntercity =
+    pageType === "bangalore-to-india" ||
+    pageType === "india-to-bangalore" ||
+    pageType === "pan-india-route";
   const isCityHub = pageType === "city-hub";
   const isService = pageType === "service" || pageType === "service-in-locality";
   const targetLabel = isIntercity ? `${routeFrom} to ${routeTo}` : `${location}, ${city}`;
@@ -528,7 +554,7 @@ const build18ContentSections = (ctx) => {
       ],
       paragraphs: [
         `Executing a seamless relocation in ${location} requires genuine ground-level familiarity—not guesswork. Our supervisors understand residential society service-lift reservation windows, gated-community security clearance protocols, narrow layout cross-lanes, and heavy-vehicle entry timings along ${highwayCorridor}.`,
-        `By staging crew vans and container trucks at ${dispatchHub}, PackYatra cuts deadhead travel delays and starts morning packing right on schedule at 8:00 AM or 9:00 AM. For moves extending across ${nearbyText}, our route planners optimize bypass corridors to protect fragile furniture and appliances from unnecessary road vibration.`,
+        `${getRegionalLogisticsNote({ state, city, location })} By staging crew vans and container trucks at ${dispatchHub}, PackYatra cuts deadhead travel delays and starts morning packing right on schedule across ${nearbyText}.`,
       ],
     },
     {
@@ -893,8 +919,13 @@ export const generateRouteSeoPayload = (routeSlugOrParsed) => {
   const seed = hashSeed(fullSlug);
 
   const isToIndia = direction === "bangalore-to-india";
-  const seoTitle = `Packers and Movers ${origin} to ${destination} | ${BRAND_NAME}`;
-  const metaDescription = `Book verified Packers and Movers from ${origin} to ${destination} (${cityObj.distanceKm.toLocaleString("en-IN")} km, ${cityObj.transitDays}) starting ${formatInr(cityObj.basePrice)}. 5-layer packing, car/bike carrier & GPS tracking.`;
+  const priceTag = `From ${formatInr(cityObj.basePrice)}`;
+  const fullPricedTitle = `Packers & Movers ${origin} to ${destination} (${priceTag}) | ${BRAND_NAME}`;
+  const seoTitle =
+    fullPricedTitle.length <= 72
+      ? fullPricedTitle
+      : `Packers & Movers ${origin} to ${destination} | ${BRAND_NAME}`;
+  const metaDescription = `Trusted Packers & Movers ${origin} to ${destination} (${cityObj.distanceKm.toLocaleString("en-IN")} km, ${cityObj.transitDays}) starting ${formatInr(cityObj.basePrice)}. 5-layer packing, enclosed car carrier, GPS & IBA GST bill.`;
   const h1 = `Packers and Movers from ${origin} to ${destination}`;
 
   const localSeo = {
@@ -1093,7 +1124,8 @@ export const generateServiceSeoPayload = (rawSlug) => {
     ? findBangalore100KmLocality(`packers-and-movers-in-${localitySlug}`)
     : BANGALORE_100KM_LOCALITIES[0];
 
-  const locName = localitySlug ? loc.name : "Bangalore";
+  const isPanIndiaCharges = service.slug === "packers-and-movers-charges-india";
+  const locName = localitySlug ? loc.name : isPanIndiaCharges ? "India" : "Bangalore";
   const fullSlug = localitySlug ? `/${service.slug}-in-${loc.slug}` : `/${service.slug}`;
   const canonicalPath = `/${service.slug}`;
   const canonicalUrl = `${ORIGIN_SITE}${canonicalPath}`;
@@ -1102,11 +1134,13 @@ export const generateServiceSeoPayload = (rawSlug) => {
   const seoTitle = localitySlug
     ? `${service.name} in ${loc.name}, Bangalore | ${BRAND_NAME}`
     : service.seoTitle;
-  const metaDescription = `Book verified ${service.name} in ${locName} starting ${formatInr(service.startingPrice)}. 5-layer packing, GPS tracking, transit insurance & GST billing by PackYatra.`;
+  const metaDescription = isPanIndiaCharges
+    ? `Check 2026 Packers & Movers charges across India: local shifting from ₹2,700, intercity 1–3 BHK moves from ₹6,500 & enclosed car transport from ₹6,500. Instant fixed quote with IBA GST bill.`
+    : `Book verified ${service.name} in ${locName} starting ${formatInr(service.startingPrice)}. 5-layer packing, GPS tracking, transit insurance & GST billing by PackYatra.`;
   const isBangaloreSpecificService = service.slug.includes("bangalore");
   const h1 = localitySlug
     ? `${service.name} in ${loc.name}, ${loc.district}`
-    : isBangaloreSpecificService
+    : isBangaloreSpecificService || isPanIndiaCharges
     ? service.name
     : `${service.name} in Bangalore & Pan-India`;
 
@@ -1255,15 +1289,27 @@ export const generateCityHubSeoPayload = (slugOrHub) => {
   const requestedSlug = raw ? `/${raw}` : canonicalPath;
   const canonicalUrl = `${ORIGIN_SITE}${canonicalPath}`;
 
+  const hubPriceTag = `From ${formatInr(hub.startingPrice)}`;
+  const stateTitleCandidate =
+    hub.slug === "delhi"
+      ? `Packers & Movers in Delhi NCR (${hubPriceTag}) | ${BRAND_NAME}`
+      : `Packers & Movers in ${hub.name} (${hubPriceTag}) | ${BRAND_NAME}`;
+  const cityTitleWithState = `Packers & Movers in ${hub.city}, ${hub.state} (${hubPriceTag}) | ${BRAND_NAME}`;
+  const cityTitleShort = `Packers & Movers in ${hub.city} (${hubPriceTag}) | ${BRAND_NAME}`;
+
   const seoTitle = isState
-    ? hub.slug === "delhi"
-      ? `Packers and Movers in Delhi (All 11 Districts & NCR) | ${BRAND_NAME}`
-      : `Packers and Movers in ${hub.name} – All Districts & Cities | ${BRAND_NAME}`
-    : `Packers and Movers in ${hub.city}, ${hub.state} | ${BRAND_NAME}`;
+    ? stateTitleCandidate.length <= 72
+      ? stateTitleCandidate
+      : `Packers & Movers in ${hub.name} | ${BRAND_NAME}`
+    : cityTitleWithState.length <= 72
+    ? cityTitleWithState
+    : cityTitleShort.length <= 72
+    ? cityTitleShort
+    : `Packers & Movers in ${hub.city}, ${hub.state} | ${BRAND_NAME}`;
 
   const metaDescription = isState
-    ? `Hire verified Packers and Movers across all districts in ${hub.name} (${hub.waypoints}). Local home shifting from ${formatInr(hub.startingPrice)} & pan-India relocation from ${formatInr(hub.intercityStartingPrice)} with 5-layer packing & live GPS tracking.`
-    : `Hire verified Packers and Movers in ${hub.city}, ${hub.state} (${hub.pincode}). Local home shifting from ${formatInr(hub.startingPrice)} & pan-India relocation from ${formatInr(hub.intercityStartingPrice)} with 5-layer packing & GPS tracking.`;
+    ? `Book verified Packers & Movers across ${hub.name} (${hub.waypoints}). Local home shifting from ${formatInr(hub.startingPrice)} & pan-India moves from ${formatInr(hub.intercityStartingPrice)} with 5-layer packing, GPS & IBA GST bill.`
+    : `Hire verified Packers & Movers in ${hub.city}, ${hub.state} (${hub.pincode}). Home shifting from ${formatInr(hub.startingPrice)} & interstate moves from ${formatInr(hub.intercityStartingPrice)}. 5-layer packing, car carrier & GPS tracking.`;
 
   const h1 = isState
     ? hub.slug === "delhi"
@@ -1467,6 +1513,166 @@ export const generateCityHubSeoPayload = (slugOrHub) => {
   };
 };
 
+// Generate SEO payload for non-Bangalore Pan-India Metro-to-Metro Corridors
+export const generatePanIndiaCorridorSeoPayload = (slugOrCorridor) => {
+  const corridor =
+    typeof slugOrCorridor === "string"
+      ? findPanIndiaCorridorBySlug(slugOrCorridor)
+      : slugOrCorridor;
+  if (!corridor) return null;
+
+  const fullSlug = `/${corridor.slug}`;
+  const canonicalPath = fullSlug;
+  const canonicalUrl = `${ORIGIN_SITE}${canonicalPath}`;
+  const seed = hashSeed(fullSlug);
+
+  const priceTag = `From ${formatInr(corridor.basePrice)}`;
+  const fullTitle = `Packers & Movers ${corridor.origin} to ${corridor.destination} (${priceTag}) | ${BRAND_NAME}`;
+  const seoTitle =
+    fullTitle.length <= 72
+      ? fullTitle
+      : `Packers & Movers ${corridor.origin} to ${corridor.destination} | ${BRAND_NAME}`;
+  const metaDescription = `Trusted Packers & Movers ${corridor.origin} to ${corridor.destination} (${corridor.distanceKm.toLocaleString("en-IN")} km, ${corridor.transitDays}) starting ${formatInr(corridor.basePrice)}. 5-layer packing, enclosed car carrier, GPS & IBA GST bill.`;
+  const h1 = `Packers and Movers from ${corridor.origin} to ${corridor.destination}`;
+
+  const localSeo = {
+    landmarks: corridor.landmarks,
+    schools: [`Delhi Public School ${corridor.origin}`, `Kendriya Vidyalaya ${corridor.destination}`, `National Public Schools`],
+    colleges: [`University Campuses ${corridor.origin}`, `Engineering & Management Institutes ${corridor.destination}`],
+    hospitals: [`Apollo / Fortis Multi-Specialty ${corridor.origin}`, `District Medical Centers ${corridor.destination}`],
+    metroStations: [`${corridor.origin} Metro Corridor`, `${corridor.destination} Metro Grid`],
+    busStations: corridor.busStations,
+    railwayStations: corridor.railwayStations,
+    techParks: [`${corridor.origin} Business & IT Hub`, `${corridor.destination} IT Park Corridor`],
+    industrialZones: corridor.industrialZones,
+    shoppingMalls: [`Central City Malls ${corridor.origin}`, `Major Retail Hubs ${corridor.destination}`],
+    nearbyLocalities: corridor.landmarks,
+    nearbyCities: corridor.nearbyCities,
+    pincodeReferences: [corridor.originPincode, corridor.destinationPincode],
+  };
+
+  const ctx = {
+    pageType: "pan-india-route",
+    location: `${corridor.origin} to ${corridor.destination}`,
+    city: corridor.origin,
+    district: corridor.origin,
+    state: corridor.originState,
+    pincode: corridor.originPincode,
+    routeFrom: corridor.origin,
+    routeTo: corridor.destination,
+    landmarks: localSeo.landmarks,
+    nearbyAreas: corridor.landmarks,
+    localSeo,
+    category: corridor.category,
+    zone: `${corridor.originState} – ${corridor.destinationState} Express Belt`,
+    taluk: `${corridor.origin} – ${corridor.destination}`,
+    distanceKm: corridor.distanceKm,
+    transitTime: corridor.transitDays,
+    basePrice: corridor.basePrice,
+    highwayCorridor: corridor.highwayCorridor,
+    waypoints: corridor.waypoints,
+    dispatchHub: `${corridor.origin} Regional Dispatch Hub & ${corridor.destination} Receiving Terminal`,
+    seed,
+  };
+
+  const { sections, contentMarkdown, wordCount } = build18ContentSections(ctx);
+  const faq = build15Faqs({ ...ctx, isIntercity: true });
+  const pricingTable = buildPricingMatrix(corridor.basePrice, true, corridor.distanceKm);
+  const breadcrumbs = [
+    { name: "Home", path: "/" },
+    { name: "India Shifting Charges", path: "/packers-and-movers-charges-india" },
+    { name: `${corridor.origin} to ${corridor.destination}`, path: fullSlug },
+  ];
+
+  const schema = buildCompleteSchemaGraph({
+    seoTitle,
+    metaDescription,
+    canonicalUrl,
+    location: corridor.origin,
+    city: corridor.origin,
+    district: corridor.origin,
+    state: corridor.originState,
+    pincode: corridor.originPincode,
+    routeFrom: corridor.origin,
+    routeTo: corridor.destination,
+    lat: corridor.originCoords.lat,
+    lon: corridor.originCoords.lon,
+    basePrice: corridor.basePrice,
+    breadcrumbs,
+    faqs: faq,
+    seed,
+  });
+
+  const relatedCorridors = PAN_INDIA_CORRIDORS.filter(
+    (c) =>
+      c.slug !== corridor.slug &&
+      (c.originKey === corridor.originKey || c.destinationKey === corridor.destinationKey)
+  ).slice(0, 10);
+
+  const nearbyLocations = relatedCorridors.map((c) => ({
+    name: `${c.origin} to ${c.destination}`,
+    slug: `/${c.slug}`,
+  }));
+
+  const originHub = findCitySeoHubBySlug(`packers-and-movers-${corridor.originKey}`);
+  const destHub = findCitySeoHubBySlug(`packers-and-movers-${corridor.destinationKey}`);
+
+  const internalLinks = [
+    ...ALL_SERVICE_INTERNAL_LINKS,
+    { label: `Reverse Route: ${corridor.destination} to ${corridor.origin}`, path: corridor.reverseSlug },
+    ...(originHub ? [{ label: `Packers and Movers in ${originHub.city}`, path: `/${originHub.canonicalSlug}` }] : []),
+    ...(destHub ? [{ label: `Packers and Movers in ${destHub.city}`, path: `/${destHub.canonicalSlug}` }] : []),
+    ...nearbyLocations.map((n) => ({ label: `Packers and Movers ${n.name}`, path: n.slug })),
+  ];
+
+  const keywords = [
+    `Packers and Movers ${corridor.origin} to ${corridor.destination}`,
+    `${corridor.origin} to ${corridor.destination} shifting charges`,
+    `${corridor.origin} to ${corridor.destination} home shifting`,
+    `${corridor.origin} to ${corridor.destination} car transport`,
+    `${corridor.origin} to ${corridor.destination} bike shifting`,
+    `IBA approved packers and movers ${corridor.origin} to ${corridor.destination}`,
+    `PackYatra ${corridor.origin} to ${corridor.destination}`,
+  ];
+
+  return {
+    pageType: "pan-india-route",
+    entity: { ...corridor, state: corridor.originState },
+    seoTitle,
+    metaDescription,
+    canonicalPath,
+    canonicalUrl,
+    slug: fullSlug,
+    noIndex: false,
+    h1,
+    breadcrumbs,
+    openGraph: {
+      type: "website",
+      siteName: BRAND_NAME,
+      title: seoTitle,
+      description: metaDescription,
+      url: canonicalUrl,
+      image: `${ORIGIN_SITE}/Images/moving-team.webp`,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: seoTitle,
+      description: metaDescription,
+      image: `${ORIGIN_SITE}/Images/moving-team.webp`,
+    },
+    sections,
+    content: contentMarkdown,
+    wordCount,
+    localSeo,
+    pricingTable,
+    faq,
+    schema,
+    internalLinks,
+    nearbyLocations,
+    keywords,
+  };
+};
+
 // Universal resolver from ANY path or slug
 export const resolveProgrammaticSeoBySlug = (rawSlug) => {
   if (!rawSlug) return null;
@@ -1483,6 +1689,9 @@ export const resolveProgrammaticSeoBySlug = (rawSlug) => {
     clean.endsWith("-to-bangalore-packers-and-movers")
   ) {
     return generateRouteSeoPayload(clean);
+  }
+  if (findPanIndiaCorridorBySlug(clean)) {
+    return generatePanIndiaCorridorSeoPayload(clean);
   }
   if (findServicePageBySlug(clean)) {
     return generateServiceSeoPayload(clean);

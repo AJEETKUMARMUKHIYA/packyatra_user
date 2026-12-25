@@ -29,6 +29,7 @@ import {
   Warehouse,
 } from "lucide-react";
 import RouteHeroBanner from "../components/RouteHeroBanner";
+import PanIndiaReviewsSection from "../components/PanIndiaReviewsSection";
 import NotFound from "./NotFound";
 import { lazyWithRetry } from "../utils/lazyWithRetry";
 import { applyPageSeo } from "../utils/seo";
@@ -59,7 +60,8 @@ const ProgrammaticSeoPage = ({ forcedSlug = null }) => {
   // Interactive FixedMovingForm + Modal state
   const [activeTab, setActiveTab] = useState(() =>
     payload?.pageType === "bangalore-to-india" ||
-    payload?.pageType === "india-to-bangalore"
+    payload?.pageType === "india-to-bangalore" ||
+    payload?.pageType === "pan-india-route"
       ? "between"
       : "within"
   );
@@ -96,10 +98,16 @@ const ProgrammaticSeoPage = ({ forcedSlug = null }) => {
     // Pre-fill quote form based on page type
     const isRoute =
       payload.pageType === "bangalore-to-india" ||
-      payload.pageType === "india-to-bangalore";
+      payload.pageType === "india-to-bangalore" ||
+      payload.pageType === "pan-india-route";
     if (isRoute) {
       setActiveTab("between");
-      if (payload.pageType === "bangalore-to-india") {
+      if (payload.pageType === "pan-india-route") {
+        setFromAddress(`${payload.entity.origin}, ${payload.entity.originState}, India`);
+        setFromCoords(payload.entity.originCoords);
+        setToAddress(`${payload.entity.destination}, ${payload.entity.destinationState}, India`);
+        setToCoords(payload.entity.destinationCoords);
+      } else if (payload.pageType === "bangalore-to-india") {
         setFromAddress(BANGALORE_CENTER.formatted);
         setFromCoords(BANGALORE_CENTER.coords);
         setToAddress(`${payload.entity.city}, ${payload.entity.state}, India`);
@@ -229,7 +237,8 @@ const ProgrammaticSeoPage = ({ forcedSlug = null }) => {
 
   const isRoute =
     payload.pageType === "bangalore-to-india" ||
-    payload.pageType === "india-to-bangalore";
+    payload.pageType === "india-to-bangalore" ||
+    payload.pageType === "pan-india-route";
   const baseEntity = payload.entity.locality || payload.entity;
   const startingPrice = baseEntity.basePrice || baseEntity.startingPrice || 2800;
   const transitLabel =
@@ -707,6 +716,19 @@ const ProgrammaticSeoPage = ({ forcedSlug = null }) => {
         </div>
       </section>
 
+      {/* VERIFIED REGIONAL CLIENT REVIEWS & GOOGLE REVIEW CTA */}
+      <PanIndiaReviewsSection
+        state={payload.entity?.state || payload.entity?.name || ""}
+        city={payload.entity?.city || ""}
+        location={payload.h1}
+        pageType={payload.pageType}
+        regionTitle={
+          payload.entity?.city ||
+          payload.entity?.name ||
+          (payload.pageType === "service" ? "Bangalore & Pan-India" : "Across India")
+        }
+      />
+
       {/* 15 UNIQUE FAQs ACCORDION */}
       <section
         style={{
@@ -816,7 +838,7 @@ const ProgrammaticSeoPage = ({ forcedSlug = null }) => {
               Explore PackYatra Services
             </h3>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: "10px" }}>
-              {payload.internalLinks.slice(0, 11).map((linkItem) => (
+              {payload.internalLinks.slice(0, 12).map((linkItem) => (
                 <Link
                   key={linkItem.path}
                   to={linkItem.path}

@@ -198,6 +198,20 @@ export const SERVICE_PAGES_CATALOG = [
       "Zero subcontracting with police-verified crew, tamper-sealed containers & GPS tracking",
     ],
   },
+  {
+    slug: "packers-and-movers-charges-india",
+    name: "Packers and Movers Charges in India (2026 Rate Card)",
+    shortName: "India Shifting Charges",
+    seoTitle: "Packers and Movers Charges in India (2026 Price Guide) | PackYatra",
+    tagline: "Transparent 2026 local & intercity shifting rates across 28 Indian states and 550+ cities for 1–3 BHK homes, car carriers & bike transport.",
+    startingPrice: 2700,
+    transitWindow: "Instant Fixed Quote · Pan-India IBA & GST Billing",
+    highlights: [
+      "Local 1–3 BHK home shifting from ₹2,700; domestic intercity relocation starting ₹6,500",
+      "Enclosed hydraulic car carrier rates from ₹6,500 & foam-armored bike shifting from ₹2,200",
+      "Itemized CFT inventory rate calculator with IBA-compliant GST invoice & zero hidden add-ons",
+    ],
+  },
 ];
 
 export const findServicePageBySlug = (rawSlug) => {

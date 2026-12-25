@@ -10,9 +10,11 @@ import { SERVICE_PAGES_CATALOG } from "../src/data/servicePagesCatalog.js";
 import { BANGALORE_100KM_LOCALITIES } from "../src/data/bangalore100kmLocalities.js";
 import { INDIA_CITIES_CATALOG } from "../src/data/indiaCitiesCatalog.js";
 import { ALL_INDIA_SEO_HUBS, CITY_SEO_HUBS, STATE_SEO_HUBS } from "../src/data/citySeoHubs.js";
+import { PAN_INDIA_CORRIDORS } from "../src/data/panIndiaCorridors.js";
 import {
   generateCityHubSeoPayload,
   generateLocationSeoPayload,
+  generatePanIndiaCorridorSeoPayload,
   generateRouteSeoPayload,
   generateServiceSeoPayload,
 } from "../src/utils/programmaticSeoEngine.js";
@@ -157,7 +159,7 @@ const buildServiceJsonLd = ({
 });
 
 const SSR_SHELL_STYLE = `<style id="py-ssr-style">
-.py-ssr-shell{max-width:1280px;margin:0 auto;padding:84px 20px 48px;font-family:"Public Sans",system-ui,-apple-system,sans-serif;color:#0f172a;line-height:1.6}
+.py-ssr-shell{width:100%;margin:0;padding:72px 0 48px;font-family:"Public Sans",system-ui,-apple-system,sans-serif;color:#0f172a;background:#f8fafc;line-height:1.6}
 .py-ssr-topbar{position:fixed;top:0;left:0;right:0;height:72px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 20px;background:#ffffff;border-bottom:1px solid #e2e8f0;z-index:1001;box-sizing:border-box}
 .py-ssr-brand{font-weight:900;font-size:20px;letter-spacing:-.03em;color:#0a192f;text-decoration:none}
 .py-ssr-brand span{color:#1d4ed8}
@@ -165,12 +167,17 @@ const SSR_SHELL_STYLE = `<style id="py-ssr-style">
 .py-ssr-top-actions a{color:#334155;text-decoration:none}
 .py-ssr-top-actions .py-ssr-call{background:#0045e6;color:#fff;padding:7px 14px;border-radius:8px}
 @media(max-width:1080px){.py-ssr-top-actions a:not(.py-ssr-call){display:none}}
-.py-ssr-hero{background:linear-gradient(180deg,rgba(7,13,24,.94) 0%,rgba(12,21,39,.96) 100%);color:#fff;min-height:240px;padding:32px 24px;border-radius:14px;margin-bottom:24px;display:flex;flex-direction:column;justify-content:center;text-align:center}
-.py-ssr-hero h1{font-size:clamp(1.75rem,3.6vw,2.6rem);font-weight:800;line-height:1.2;margin:0 auto 10px;color:#fff;max-width:820px}
-.py-ssr-hero p{margin:0 auto;color:#e2e8f0;font-size:15.5px;max-width:760px}
-.py-ssr-bc ol{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0 0 12px;padding:0;font-size:13px;color:#475569}
+.py-ssr-hero{position:relative;width:100%;min-height:320px;padding:44px 24px 86px;background:#070d18;color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;overflow:hidden;box-sizing:border-box}
+@media(max-width:640px){.py-ssr-hero{min-height:270px;padding:36px 16px 76px}}
+.py-ssr-hero-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 42%;z-index:0}
+.py-ssr-hero-scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,13,24,.72) 0%,rgba(7,13,24,.56) 52%,rgba(7,13,24,.86) 100%);z-index:1}
+.py-ssr-hero-copy{position:relative;z-index:2;max-width:820px;margin:0 auto}
+.py-ssr-hero h1{font-size:clamp(2rem,3.6vw,3rem);font-weight:800;line-height:1.12;margin:0 auto 10px;color:#fff;max-width:820px}
+.py-ssr-hero p{margin:0 auto;color:#e2e8f0;font-size:15.5px;max-width:650px}
+.py-ssr-body{max-width:1220px;margin:0 auto;padding:24px 24px 0}
+.py-ssr-bc ol{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0 0 12px;padding:0;font-size:13px;color:#cbd5e1;justify-content:center}
 .py-ssr-bc li+li::before{content:"/";margin-right:6px;color:#94a3b8}
-.py-ssr-bc a{color:#1d4ed8;text-decoration:none}
+.py-ssr-bc a{color:#93c5fd;text-decoration:none}
 .py-ssr-highlights ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;list-style:none;margin:0 0 24px;padding:0}
 .py-ssr-highlights li{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:14px 16px;font-size:14px;font-weight:600;color:#1e293b}
 .py-ssr-sec{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:20px 22px;margin-bottom:18px}
@@ -183,6 +190,23 @@ const SSR_SHELL_STYLE = `<style id="py-ssr-style">
 .py-ssr-links a{display:inline-block;padding:6px 12px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;color:#1d4ed8;text-decoration:none;font-size:13px;font-weight:600}
 </style>`;
 
+const getHeroAssetInfo = () => {
+  const assetsDir = path.join(DIST_DIR, "assets");
+  if (!fs.existsSync(assetsDir)) return { desktopSrc: "", mobileSrc: "", preloadTag: "" };
+  const files = fs.readdirSync(assetsDir);
+  const mobileAsset = files.find((f) => /^packyatra_hero_banner_mobile-.*\.webp$/i.test(f));
+  const desktopAsset = files.find((f) => /^packyatra_hero_banner_branded_.*\.webp$/i.test(f));
+  const desktopSrc = desktopAsset ? `/assets/${desktopAsset}` : "";
+  const mobileSrc = mobileAsset ? `/assets/${mobileAsset}` : "";
+  let preloadTag = "";
+  if (mobileSrc && desktopSrc) {
+    preloadTag = `<link rel="preload" as="image" href="${desktopSrc}" imagesrcset="${mobileSrc} 768w, ${desktopSrc} 1120w" imagesizes="100vw" fetchpriority="high" />`;
+  } else if (desktopSrc) {
+    preloadTag = `<link rel="preload" as="image" href="${desktopSrc}" fetchpriority="high" />`;
+  }
+  return { desktopSrc, mobileSrc, preloadTag };
+};
+
 const buildSsrBodyHtml = ({
   h1,
   description,
@@ -191,8 +215,9 @@ const buildSsrBodyHtml = ({
   sections = [],
   faqs = [],
   links = [],
+  heroAssets = null,
 }) => {
-  const topBarHtml = `<header class="py-ssr-topbar"><a class="py-ssr-brand" href="/">PACK<span>YATRA</span></a><nav class="py-ssr-top-actions" aria-label="Quick Navigation"><a href="/within-city">Within City</a><a href="/car-shifting">Car Shifting</a><a href="/household-shifting">Household Shifting</a><a href="/faq">FAQs</a><a class="py-ssr-call" href="tel:08047291107">Call 08047291107</a></nav></header>`;
+  const topBarHtml = `<header class="py-ssr-topbar"><a class="py-ssr-brand" href="/">PACK<span>YATRA</span></a><nav class="py-ssr-top-actions" aria-label="Quick Navigation"><a href="/within-city">Within City</a><a href="/car-shifting">Car Shifting</a><a href="/household-shifting">Household Shifting</a><a href="/packers-and-movers-charges-india">Shifting Charges</a><a class="py-ssr-call" href="tel:08047291107">Call 08047291107</a></nav></header>`;
 
   const breadcrumbHtml =
     breadcrumbs.length > 0
@@ -202,6 +227,15 @@ const buildSsrBodyHtml = ({
               `<li><a href="${escapeHtmlAttr(b.path)}">${escapeHtmlText(b.name)}</a></li>`
           )
           .join("")}</ol></nav>`
+      : "";
+
+  const heroImgHtml =
+    heroAssets && heroAssets.desktopSrc
+      ? `<img src="${escapeHtmlAttr(heroAssets.desktopSrc)}"${
+          heroAssets.mobileSrc
+            ? ` srcset="${escapeHtmlAttr(heroAssets.mobileSrc)} 768w, ${escapeHtmlAttr(heroAssets.desktopSrc)} 1120w" sizes="100vw"`
+            : ""
+        } width="1120" height="625" fetchpriority="high" decoding="async" alt="PackYatra verified packers and movers crew" class="py-ssr-hero-img" />`
       : "";
 
   const highlightsHtml =
@@ -248,9 +282,9 @@ const buildSsrBodyHtml = ({
           .join("")}</ul></nav>`
       : "";
 
-  return `<main class="py-ssr-shell">${topBarHtml}${breadcrumbHtml}<article><div class="py-ssr-hero"><h1>${escapeHtmlText(
+  return `<main class="py-ssr-shell">${topBarHtml}<article><div class="py-ssr-hero">${heroImgHtml}<div class="py-ssr-hero-scrim" aria-hidden="true"></div><div class="py-ssr-hero-copy">${breadcrumbHtml}<h1>${escapeHtmlText(
     h1
-  )}</h1><p>${escapeHtmlText(description)}</p></div>${highlightsHtml}${sectionsHtml}${faqHtml}${linksHtml}</article></main>`;
+  )}</h1><p>${escapeHtmlText(description)}</p></div></div><div class="py-ssr-body">${highlightsHtml}${sectionsHtml}${faqHtml}${linksHtml}</div></article></main>`;
 };
 
 const collectRoutes = () => {
@@ -275,6 +309,7 @@ const collectRoutes = () => {
     { label: "Car Shifting Services", path: "/car-shifting" },
     { label: "Car Transport", path: "/car-transport" },
     { label: "Bike Transport", path: "/bike-transport" },
+    { label: "India Shifting Charges", path: "/packers-and-movers-charges-india" },
     { label: "Contact PackYatra", path: "/contact" },
   ];
 
@@ -960,6 +995,33 @@ const collectRoutes = () => {
     }
   }
 
+  // 8. Non-Bangalore Pan-India Metro-to-Metro Corridors
+  for (const corridor of PAN_INDIA_CORRIDORS) {
+    const payload = generatePanIndiaCorridorSeoPayload(corridor);
+    if (payload) {
+      add({
+        path: payload.slug,
+        canonicalPath: payload.canonicalPath,
+        noIndex: false,
+        title: payload.seoTitle,
+        description: payload.metaDescription,
+        keywords: payload.keywords.join(", "),
+        jsonLd: payload.schema,
+        ssrBody: buildSsrBodyHtml({
+          h1: payload.h1,
+          description: payload.metaDescription,
+          breadcrumbs: payload.breadcrumbs,
+          highlights: payload.pricingTable.map(
+            (r) => `${r.moveType}: ${r.range} (${r.localOrTransit})`
+          ),
+          sections: payload.sections.slice(0, 5),
+          faqs: payload.faq.slice(0, 5),
+          links: payload.internalLinks,
+        }),
+      });
+    }
+  }
+
   return Array.from(routes.values());
 };
 
@@ -1039,7 +1101,7 @@ const renderHtmlForRoute = (templateHtml, route) => {
   return html;
 };
 
-const buildHomepageSsrBody = () => {
+const buildHomepageSsrBody = (heroAssets) => {
   const topLocalities = WITHIN_CITY_LOCALITIES.slice(0, 12).map((l) => ({
     label: l.title,
     path: `/within-city/${l.slug}`,
@@ -1047,6 +1109,10 @@ const buildHomepageSsrBody = () => {
   const topIntercity = INTERCITY_ROUTES.slice(0, 12).map((r) => ({
     label: r.title,
     path: `/${r.slug}`,
+  }));
+  const topPanIndiaCorridors = PAN_INDIA_CORRIDORS.slice(0, 12).map((c) => ({
+    label: `Packers and Movers ${c.origin} to ${c.destination}`,
+    path: `/${c.slug}`,
   }));
   const carRoutes = [
     { label: "Car Shifting Services", path: "/car-shifting" },
@@ -1088,6 +1154,7 @@ const buildHomepageSsrBody = () => {
   ];
 
   return buildSsrBodyHtml({
+    heroAssets,
     h1: "Best Packers & Movers Across Bangalore & India",
     description:
       "Book trusted packers and movers in Bangalore & pan-India with PackYatra. Instant fixed quotes, 5-layer packing, enclosed hydraulic car shifting, GPS tracking & insured doorstep delivery starting at ₹2,700.",
@@ -1102,6 +1169,12 @@ const buildHomepageSsrBody = () => {
         heading: "Comprehensive Relocation & Car Shifting Services",
         paragraphs: [
           "PackYatra provides within-city Bangalore shifting across 50+ localities, pan-India intercity household relocation across 550+ cities, corporate office moves, and weather-sealed enclosed hydraulic car and bike transport.",
+        ],
+      },
+      {
+        heading: "Audited Pan-India Customer Reviews (4.9 / 5 on Google)",
+        paragraphs: [
+          "Rated 4.9/5 across 1,250+ verified moves from Patna, Delhi NCR, Mumbai, Pune, Hyderabad, Kolkata, Chennai, and Bangalore with 5-layer packing, IBA GST invoices, and zero hidden charges.",
         ],
       },
     ],
@@ -1123,6 +1196,7 @@ const buildHomepageSsrBody = () => {
         label: `Packers and Movers ${s.name}`,
         path: `/${s.canonicalSlug}`,
       })),
+      ...topPanIndiaCorridors,
       ...carRoutes,
       ...topLocalities,
       ...topIntercity,
@@ -1134,21 +1208,6 @@ const buildHomepageSsrBody = () => {
   });
 };
 
-const getHeroPreloadTag = () => {
-  const assetsDir = path.join(DIST_DIR, "assets");
-  if (!fs.existsSync(assetsDir)) return "";
-  const files = fs.readdirSync(assetsDir);
-  const mobileAsset = files.find((f) => /^packyatra_hero_banner_mobile-.*\.webp$/i.test(f));
-  const desktopAsset = files.find((f) => /^packyatra_hero_banner_branded_.*\.webp$/i.test(f));
-  if (mobileAsset && desktopAsset) {
-    return `<link rel="preload" as="image" href="/assets/${desktopAsset}" imagesrcset="/assets/${mobileAsset} 768w, /assets/${desktopAsset} 1120w" imagesizes="100vw" fetchpriority="high" />`;
-  }
-  if (desktopAsset) {
-    return `<link rel="preload" as="image" href="/assets/${desktopAsset}" fetchpriority="high" />`;
-  }
-  return "";
-};
-
 const run = () => {
   const indexHtmlPath = path.join(DIST_DIR, "index.html");
   if (!fs.existsSync(indexHtmlPath)) {
@@ -1156,7 +1215,8 @@ const run = () => {
   }
 
   const templateHtml = fs.readFileSync(indexHtmlPath, "utf8");
-  const heroPreloadTag = getHeroPreloadTag();
+  const heroAssets = getHeroAssetInfo();
+  const heroPreloadTag = heroAssets.preloadTag;
   const routes = collectRoutes();
 
   for (const route of routes) {
@@ -1226,7 +1286,7 @@ const run = () => {
 
   let homeSsrHtml = templateHtml.replace(
     /<div\s+id="root"><\/div>/i,
-    `<div id="root">${buildHomepageSsrBody()}</div>`
+    `<div id="root">${buildHomepageSsrBody(heroAssets)}</div>`
   );
   homeSsrHtml = homeSsrHtml.replace(
     "</head>",

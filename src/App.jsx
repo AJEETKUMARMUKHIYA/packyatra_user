@@ -44,11 +44,23 @@ const ProgrammaticSeoPage = lazyWithRetry(() => import("./pages/ProgrammaticSeoP
 const SeoArchitecturePage = lazyWithRetry(() => import("./pages/SeoArchitecturePage.jsx"));
 const NotFound = lazyWithRetry(() => import("./pages/NotFound.jsx"));
 
+const SsrStyleCleanup = () => {
+  useEffect(() => {
+    const rafId = window.requestAnimationFrame(() => {
+      const ssrStyle = document.getElementById("py-ssr-style");
+      if (ssrStyle) ssrStyle.remove();
+    });
+    return () => window.cancelAnimationFrame(rafId);
+  }, []);
+  return null;
+};
+
 const MainRoutesWithBoundary = ({ onLoginStatusChange }) => {
   const location = useLocation();
   return (
     <RouteErrorBoundary resetKey={location.pathname}>
-      <Suspense fallback={<div style={{ minHeight: "120vh" }} aria-busy="true" />}>
+      <Suspense fallback={<div style={{ minHeight: "100vh", background: "#f8fafc" }} aria-busy="true" />}>
+        <SsrStyleCleanup />
         <Routes>
           {/* Home */}
           <Route path="/" element={<Home onLoginStatusChange={onLoginStatusChange} />} />
@@ -102,6 +114,7 @@ const MainRoutesWithBoundary = ({ onLoginStatusChange }) => {
           <Route path="/storage-warehouse" element={<ProgrammaticSeoPage forcedSlug="storage-warehouse" />} />
           <Route path="/loading-and-unloading" element={<ProgrammaticSeoPage forcedSlug="loading-and-unloading" />} />
           <Route path="/packers-and-movers-bangalore-charges" element={<ProgrammaticSeoPage forcedSlug="packers-and-movers-bangalore-charges" />} />
+          <Route path="/packers-and-movers-charges-india" element={<ProgrammaticSeoPage forcedSlug="packers-and-movers-charges-india" />} />
           <Route path="/pg-hostel-shifting-bangalore" element={<ProgrammaticSeoPage forcedSlug="pg-hostel-shifting-bangalore" />} />
           <Route path="/mini-truck-shifting-bangalore" element={<ProgrammaticSeoPage forcedSlug="mini-truck-shifting-bangalore" />} />
           <Route path="/iba-approved-packers-and-movers-bangalore" element={<ProgrammaticSeoPage forcedSlug="iba-approved-packers-and-movers-bangalore" />} />
@@ -160,11 +173,6 @@ const App = () => {
   const [, setIsLoggedIn] = useState(
     !!localStorage.getItem("userID")
   );
-
-  useEffect(() => {
-    const ssrStyle = document.getElementById("py-ssr-style");
-    if (ssrStyle) ssrStyle.remove();
-  }, []);
 
   const handleLoginStatusChange = (status) => {
     setIsLoggedIn(status);

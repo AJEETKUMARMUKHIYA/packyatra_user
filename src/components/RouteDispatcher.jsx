@@ -5,6 +5,7 @@ import { findPatnaRouteBySlug } from "../data/patnaToBangaloreRoutes.js";
 import { resolveCorridorOrRouteBySlug } from "../data/originToBangaloreCorridors.js";
 import { findServicePageBySlug } from "../data/servicePagesCatalog.js";
 import { findCitySeoHubBySlug } from "../data/citySeoHubs.js";
+import { findPanIndiaCorridorBySlug } from "../data/panIndiaCorridors.js";
 import { lazyWithRetry } from "../utils/lazyWithRetry.js";
 
 const LEGACY_CORRIDOR_REDIRECTS = {
@@ -40,6 +41,7 @@ export const RouteSlugDispatcher = ({ onLoginStatusChange }) => {
     normalized.startsWith("packers-and-movers-in-") ||
     (normalized.startsWith("bangalore-to-") && normalized.endsWith("-packers-and-movers")) ||
     normalized.endsWith("-to-bangalore-packers-and-movers") ||
+    findPanIndiaCorridorBySlug(normalized) ||
     findServicePageBySlug(normalized)
   ) {
     return <ProgrammaticSeoPage />;

@@ -157,6 +157,12 @@ const Footer = () => {
               </Link>
             </li>
             <li>
+              <Link to="/packers-and-movers-charges-india">
+                <ArrowRight size={12} className="arrow-icon" />
+                <span>India Shifting Charges</span>
+              </Link>
+            </li>
+            <li>
               <Link to="/packers-and-movers-bangalore-charges">
                 <ArrowRight size={12} className="arrow-icon" />
                 <span>Bangalore Shifting Charges</span>
@@ -319,6 +325,12 @@ const Footer = () => {
             <Link to="/packers-and-movers-rajasthan">Packers &amp; Movers Rajasthan</Link>
             <Link to="/packers-and-movers-odisha">Packers &amp; Movers Odisha</Link>
             <Link to="/packers-and-movers-goa">Packers &amp; Movers Goa</Link>
+            <Link to="/delhi-to-mumbai-packers-and-movers">Delhi to Mumbai</Link>
+            <Link to="/mumbai-to-pune-packers-and-movers">Mumbai to Pune</Link>
+            <Link to="/hyderabad-to-pune-packers-and-movers">Hyderabad to Pune</Link>
+            <Link to="/patna-to-delhi-packers-and-movers">Patna to Delhi</Link>
+            <Link to="/kolkata-to-delhi-packers-and-movers">Kolkata to Delhi</Link>
+            <Link to="/packers-and-movers-charges-india">India Shifting Charges</Link>
           </div>
         </div>
       </div>

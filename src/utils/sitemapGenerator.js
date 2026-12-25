@@ -15,6 +15,7 @@ import { HYDERABAD_TO_BANGALORE_ROUTES } from "../data/hyderabadToBangaloreRoute
 import { PATNA_TO_BANGALORE_ROUTES } from "../data/patnaToBangaloreRoutes.js";
 import { ORIGIN_TO_BANGALORE_CORRIDORS } from "../data/originToBangaloreCorridors.js";
 import { ALL_INDIA_SEO_HUBS, CITY_SEO_HUBS } from "../data/citySeoHubs.js";
+import { PAN_INDIA_CORRIDORS } from "../data/panIndiaCorridors.js";
 
 const SPOTLIGHT_CITY_SLUGS = new Set(CITY_SEO_HUBS.map((h) => h.canonicalSlug));
 
@@ -82,6 +83,12 @@ export const getCanonicalRoutesForSitemap = () => {
       });
     }
   }
+  for (const corridor of PAN_INDIA_CORRIDORS) {
+    routes.push({
+      slug: corridor.slug,
+      priority: "0.9",
+    });
+  }
   return routes;
 };
 
@@ -116,6 +123,7 @@ export const generateServicesSitemapXml = () => {
 };
 
 export const BLOG_GUIDES = [
+  { slug: "/packers-and-movers-charges-india", title: "Packers and Movers Charges in India (2026 Price Guide)" },
   { slug: "/faq", title: "House Shifting Cost & Transit Insurance Guide" },
   { slug: "/within-city", title: "Complete Guide to Moving Within Bangalore (100 KM Radius)" },
   { slug: "/household-shifting", title: "5-Layer Packing Checklist for Safe Apartment Shifting" },
