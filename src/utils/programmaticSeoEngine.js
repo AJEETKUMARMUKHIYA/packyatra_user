@@ -780,9 +780,23 @@ export const generateLocationSeoPayload = (localityOrSlug) => {
       nearbyMap.set(resolved.slug, resolved);
     }
   }
-  for (const candidate of BANGALORE_100KM_LOCALITIES) {
-    if (nearbyMap.size >= 6) break;
+  const currentLocIdx = BANGALORE_100KM_LOCALITIES.findIndex((c) => c.slug === loc.slug);
+  const startLocIdx = currentLocIdx >= 0 ? currentLocIdx : 0;
+  const totalLocs = BANGALORE_100KM_LOCALITIES.length;
+  for (let offset = 1; offset < totalLocs && nearbyMap.size < 12; offset++) {
+    const candidate = BANGALORE_100KM_LOCALITIES[(startLocIdx + offset) % totalLocs];
     if (candidate.zone === loc.zone && candidate.slug !== loc.slug) {
+      const targetPath = WITHIN_CITY_SLUG_SET.has(candidate.slug)
+        ? `/within-city/${candidate.slug}`
+        : `/${candidate.seoSlug}`;
+      if (targetPath !== canonicalPath && !nearbyMap.has(targetPath)) {
+        nearbyMap.set(targetPath, { name: candidate.name, slug: targetPath });
+      }
+    }
+  }
+  for (let offset = 1; offset < totalLocs && nearbyMap.size < 14; offset++) {
+    const candidate = BANGALORE_100KM_LOCALITIES[(startLocIdx + offset) % totalLocs];
+    if (candidate.slug !== loc.slug) {
       const targetPath = WITHIN_CITY_SLUG_SET.has(candidate.slug)
         ? `/within-city/${candidate.slug}`
         : `/${candidate.seoSlug}`;
@@ -929,9 +943,8 @@ export const generateRouteSeoPayload = (routeSlugOrParsed) => {
   const faq = build15Faqs({ ...ctx, isIntercity: true });
   const pricingTable = buildPricingMatrix(cityObj.basePrice, true, cityObj.distanceKm);
 
-  const reverseSlug = isToIndia
-    ? `/${cityObj.cityToBangaloreSlug}`
-    : `/${cityObj.bangaloreToCitySlug}`;
+  const reverseDirection = isToIndia ? "india-to-bangalore" : "bangalore-to-india";
+  const reverseSlug = resolveCanonicalRoutePath(cityObj, reverseDirection);
 
   const breadcrumbs = [
     { name: "Home", path: "/" },
@@ -969,7 +982,36 @@ export const generateRouteSeoPayload = (routeSlugOrParsed) => {
       });
     }
   }
+  const currentCityIdx = INDIA_CITIES_CATALOG.findIndex((c) => c.slug === cityObj.slug);
+  const startCityIdx = currentCityIdx >= 0 ? currentCityIdx : 0;
+  const totalCities = INDIA_CITIES_CATALOG.length;
+  for (let offset = 1; offset < totalCities && nearbyMap.size < 10; offset++) {
+    const candidate = INDIA_CITIES_CATALOG[(startCityIdx + offset) % totalCities];
+    if (candidate.slug === cityObj.slug || ROUTE_CITY_ALIAS_MAP[candidate.slug]) continue;
+    if (candidate.state === cityObj.state || candidate.region === cityObj.region) {
+      const targetPath = resolveCanonicalRoutePath(candidate, direction);
+      if (targetPath !== canonicalPath && !nearbyMap.has(targetPath)) {
+        nearbyMap.set(targetPath, {
+          name: isToIndia ? `Bangalore to ${candidate.city}` : `${candidate.city} to Bangalore`,
+          slug: targetPath,
+        });
+      }
+    }
+  }
   const nearbyLocations = Array.from(nearbyMap.values());
+
+  const matchingCityHub =
+    findCitySeoHubBySlug(`packers-and-movers-${canonicalCitySlug}`) ||
+    findCitySeoHubBySlug(`packers-and-movers-${cityObj.slug}`);
+  const matchingStateHub = STATE_SEO_HUBS.find((s) => {
+    const stateLower = (cityObj.state || "").toLowerCase();
+    return (
+      (s.name || "").toLowerCase() === stateLower ||
+      (s.state || "").toLowerCase() === stateLower ||
+      (s.catalogState || "").toLowerCase() === stateLower ||
+      (s.catalogStateFallbackMatch || "").toLowerCase() === stateLower
+    );
+  });
 
   const internalLinks = [
     ...ALL_SERVICE_INTERNAL_LINKS,
@@ -979,6 +1021,12 @@ export const generateRouteSeoPayload = (routeSlugOrParsed) => {
         : `Reverse Route: ${destination} to ${origin}`,
       path: reverseSlug,
     },
+    ...(matchingCityHub
+      ? [{ label: `Packers and Movers in ${matchingCityHub.city}`, path: `/${matchingCityHub.canonicalSlug}` }]
+      : []),
+    ...(matchingStateHub
+      ? [{ label: `All ${matchingStateHub.name} Relocation Hubs`, path: `/${matchingStateHub.canonicalSlug}` }]
+      : []),
     ...nearbyLocations.map((n) => ({ label: `Packers and Movers ${n.name}`, path: n.slug })),
   ];
 
@@ -1160,7 +1208,8 @@ export const generateServiceSeoPayload = (rawSlug) => {
     canonicalPath,
     canonicalUrl,
     slug: fullSlug,
-    noIndex: Boolean(localitySlug),
+    noIndex: false,
+    redirectToCanonical: Boolean(localitySlug),
     h1,
     breadcrumbs,
     openGraph: {
@@ -1310,6 +1359,33 @@ export const generateCityHubSeoPayload = (slugOrHub) => {
         if (!nearbyMap.has(inPath)) {
           nearbyMap.set(inPath, { name: `${c.city} to Bangalore`, slug: inPath });
         }
+      }
+    }
+  } else {
+    const hubStateLower = (hub.state || "").toLowerCase();
+    const sameStateDistricts = DISTRICT_SEO_HUBS.filter(
+      (d) => (d.state || "").toLowerCase() === hubStateLower
+    );
+    const currentDistrictIdx = sameStateDistricts.findIndex(
+      (d) => d.canonicalSlug === hub.canonicalSlug
+    );
+    const startDistrictIdx = currentDistrictIdx >= 0 ? currentDistrictIdx : 0;
+    for (let offset = 1; offset < sameStateDistricts.length && nearbyMap.size < 12; offset++) {
+      const sibling = sameStateDistricts[(startDistrictIdx + offset) % sameStateDistricts.length];
+      const sibPath = `/${sibling.canonicalSlug}`;
+      if (sibPath !== canonicalPath && !nearbyMap.has(sibPath)) {
+        nearbyMap.set(sibPath, { name: `Packers and Movers ${sibling.city}`, slug: sibPath });
+      }
+    }
+    const matchingCity = findIndiaCityBySlug(hub.slug);
+    if (matchingCity && !ROUTE_CITY_ALIAS_MAP[matchingCity.slug]) {
+      const outPath = resolveCanonicalRoutePath(matchingCity, "bangalore-to-india");
+      const inPath = resolveCanonicalRoutePath(matchingCity, "india-to-bangalore");
+      if (!nearbyMap.has(outPath)) {
+        nearbyMap.set(outPath, { name: `Bangalore to ${matchingCity.city}`, slug: outPath });
+      }
+      if (!nearbyMap.has(inPath)) {
+        nearbyMap.set(inPath, { name: `${matchingCity.city} to Bangalore`, slug: inPath });
       }
     }
   }

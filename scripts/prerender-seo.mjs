@@ -17,6 +17,12 @@ import {
   generateServiceSeoPayload,
 } from "../src/utils/programmaticSeoEngine.js";
 import {
+  generateCoreSitemapXml,
+  generateIndiaHubsSitemapXml,
+  generateLocationsSitemapXml,
+  generateMasterSitemapXml,
+  generateRoutesSitemapXml,
+  generateServicesSitemapXml,
   getCanonicalLocationsForSitemap,
   getCanonicalRoutesForSitemap,
 } from "../src/utils/sitemapGenerator.js";
@@ -1228,7 +1234,23 @@ const run = () => {
   );
   fs.writeFileSync(indexHtmlPath, homeSsrHtml, "utf8");
 
-  console.log(`Pre-rendered semantic HTML + SEO metadata for ${routes.length} routes + homepage.`);
+  const sitemapFiles = [
+    ["master-sitemap.xml", generateMasterSitemapXml()],
+    ["sitemap.xml", generateCoreSitemapXml()],
+    ["sitemap-india.xml", generateIndiaHubsSitemapXml()],
+    ["sitemap-locations.xml", generateLocationsSitemapXml()],
+    ["sitemap-routes.xml", generateRoutesSitemapXml()],
+    ["sitemap-services.xml", generateServicesSitemapXml()],
+  ];
+  const publicDir = path.join(ROOT_DIR, "public");
+  for (const [filename, xml] of sitemapFiles) {
+    fs.writeFileSync(path.join(DIST_DIR, filename), xml, "utf8");
+    if (fs.existsSync(publicDir)) {
+      fs.writeFileSync(path.join(publicDir, filename), xml, "utf8");
+    }
+  }
+
+  console.log(`Pre-rendered semantic HTML + SEO metadata for ${routes.length} routes + homepage + ${sitemapFiles.length} XML sitemaps.`);
 };
 
 run();

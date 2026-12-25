@@ -1,0 +1,171 @@
+{
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "headers": [
+    {
+      "source": "/(.*)\\.xml",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, follow"
+        },
+        {
+          "key": "Content-Type",
+          "value": "application/xml; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/about-us",
+      "destination": "/about",
+      "permanent": true
+    },
+    {
+      "source": "/contact-us",
+      "destination": "/contact",
+      "permanent": true
+    },
+    {
+      "source": "/sitemap-blog.xml",
+      "destination": "/sitemap-services.xml",
+      "permanent": true
+    },
+    {
+      "source": "/rs-puram-tamil-nadu-to-bangalore",
+      "destination": "/rs-puram-coimbatore-tamil-nadu-to-bangalore",
+      "permanent": true
+    },
+    {
+      "source": "/visakhapatnam-to-bangalore",
+      "destination": "/visakhapatnam-to-bangalore-packers-and-movers",
+      "permanent": true
+    },
+    {
+      "source": "/guwahati-to-bangalore",
+      "destination": "/guwahati-to-bangalore-packers-and-movers",
+      "permanent": true
+    },
+    {
+      "source": "/gurgaon-to-bangalore",
+      "destination": "/gurgaon-to-bangalore-packers-and-movers",
+      "permanent": true
+    },
+    {
+      "source": "/ludhiana-to-bangalore",
+      "destination": "/ludhiana-to-bangalore-packers-and-movers",
+      "permanent": true
+    },
+    {
+      "source": "/pondicherry-to-bangalore",
+      "destination": "/pondicherry-to-bangalore-packers-and-movers",
+      "permanent": true
+    },
+    {
+      "source": "/jaipur-to-bangalore",
+      "destination": "/jaipur-to-bangalore-packers-and-movers",
+      "permanent": true
+    },
+    {
+      "source": "/raipur-to-bangalore",
+      "destination": "/raipur-to-bangalore-packers-and-movers",
+      "permanent": true
+    },
+    {
+      "source": "/dehradun-to-bangalore",
+      "destination": "/dehradun-to-bangalore-packers-and-movers",
+      "permanent": true
+    },
+    {
+      "source": "/chandigarh-to-bangalore",
+      "destination": "/chandigarh-to-bangalore-packers-and-movers",
+      "permanent": true
+    },
+    {
+      "source": "/household-shifting-in-(.+)",
+      "destination": "/household-shifting",
+      "permanent": true
+    },
+    {
+      "source": "/local-shifting-in-(.+)",
+      "destination": "/local-shifting",
+      "permanent": true
+    },
+    {
+      "source": "/domestic-relocation-in-(.+)",
+      "destination": "/domestic-relocation",
+      "permanent": true
+    },
+    {
+      "source": "/office-relocation-in-(.+)",
+      "destination": "/office-relocation",
+      "permanent": true
+    },
+    {
+      "source": "/bike-transport-in-(.+)",
+      "destination": "/bike-transport",
+      "permanent": true
+    },
+    {
+      "source": "/car-transport-in-(.+)",
+      "destination": "/car-transport",
+      "permanent": true
+    },
+    {
+      "source": "/car-shifting-in-(.+)",
+      "destination": "/car-shifting",
+      "permanent": true
+    },
+    {
+      "source": "/packing-and-moving-in-(.+)",
+      "destination": "/packing-and-moving",
+      "permanent": true
+    },
+    {
+      "source": "/storage-warehouse-in-(.+)",
+      "destination": "/storage-warehouse",
+      "permanent": true
+    },
+    {
+      "source": "/loading-and-unloading-in-(.+)",
+      "destination": "/loading-and-unloading",
+      "permanent": true
+    },
+    {
+      "source": "/packers-and-movers-bangalore-charges-in-(.+)",
+      "destination": "/packers-and-movers-bangalore-charges",
+      "permanent": true
+    },
+    {
+      "source": "/pg-hostel-shifting-bangalore-in-(.+)",
+      "destination": "/pg-hostel-shifting-bangalore",
+      "permanent": true
+    },
+    {
+      "source": "/mini-truck-shifting-bangalore-in-(.+)",
+      "destination": "/mini-truck-shifting-bangalore",
+      "permanent": true
+    },
+    {
+      "source": "/iba-approved-packers-and-movers-bangalore-in-(.+)",
+      "destination": "/iba-approved-packers-and-movers-bangalore",
+      "permanent": true
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}

@@ -1,1 +1,32 @@
+# Legacy & GSC SEO 301 Redirects (Netlify / Cloudflare Pages)
+/about-us /about 301
+/contact-us /contact 301
+/sitemap-blog.xml /sitemap-services.xml 301
+/rs-puram-tamil-nadu-to-bangalore /rs-puram-coimbatore-tamil-nadu-to-bangalore 301
+/visakhapatnam-to-bangalore /visakhapatnam-to-bangalore-packers-and-movers 301
+/guwahati-to-bangalore /guwahati-to-bangalore-packers-and-movers 301
+/gurgaon-to-bangalore /gurgaon-to-bangalore-packers-and-movers 301
+/ludhiana-to-bangalore /ludhiana-to-bangalore-packers-and-movers 301
+/pondicherry-to-bangalore /pondicherry-to-bangalore-packers-and-movers 301
+/jaipur-to-bangalore /jaipur-to-bangalore-packers-and-movers 301
+/raipur-to-bangalore /raipur-to-bangalore-packers-and-movers 301
+/dehradun-to-bangalore /dehradun-to-bangalore-packers-and-movers 301
+/chandigarh-to-bangalore /chandigarh-to-bangalore-packers-and-movers 301
+
+# Service-in-locality canonical 301 redirects (e.g., Teachers Colony)
+/household-shifting-in-teachers-colony /household-shifting 301
+/local-shifting-in-teachers-colony /local-shifting 301
+/domestic-relocation-in-teachers-colony /domestic-relocation 301
+/office-relocation-in-teachers-colony /office-relocation 301
+/bike-transport-in-teachers-colony /bike-transport 301
+/car-transport-in-teachers-colony /car-transport 301
+/car-shifting-in-teachers-colony /car-shifting 301
+/packing-and-moving-in-teachers-colony /packing-and-moving 301
+/storage-warehouse-in-teachers-colony /storage-warehouse 301
+/loading-and-unloading-in-teachers-colony /loading-and-unloading 301
+/packers-and-movers-bangalore-charges-in-teachers-colony /packers-and-movers-bangalore-charges 301
+/pg-hostel-shifting-bangalore-in-teachers-colony /pg-hostel-shifting-bangalore 301
+/mini-truck-shifting-bangalore-in-teachers-colony /mini-truck-shifting-bangalore 301
+/iba-approved-packers-and-movers-bangalore-in-teachers-colony /iba-approved-packers-and-movers-bangalore 301
+
 /* /index.html 200

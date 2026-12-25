@@ -81,7 +81,7 @@ const ProgrammaticSeoPage = ({ forcedSlug = null }) => {
   const [copiedJson, setCopiedJson] = useState(false);
 
   useEffect(() => {
-    if (!payload || payload.noIndex) return;
+    if (!payload || payload.redirectToCanonical || payload.noIndex) return;
 
     applyPageSeo({
       title: payload.seoTitle,
@@ -138,7 +138,7 @@ const ProgrammaticSeoPage = ({ forcedSlug = null }) => {
     return <NotFound />;
   }
 
-  if (payload.noIndex && payload.canonicalPath) {
+  if ((payload.redirectToCanonical || payload.noIndex) && payload.canonicalPath) {
     return <Navigate to={payload.canonicalPath} replace />;
   }
 
