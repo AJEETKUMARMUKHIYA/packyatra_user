@@ -49,13 +49,22 @@ const OtpLoginAdmin = ({ onSuccess, onClose, userData = {} }) => {
       setError("");       
       
       // Check/Create user in database
-      const { userID, addressID } = await checkAndCreateUser(mobileNumber, userData);
+      const { userID, addressID, name, email } = await checkAndCreateUser(mobileNumber, userData);
 
       // Save login for 30 minutes
       localStorage.setItem("mobile", mobileNumber);
       localStorage.setItem("userID", userID);
       localStorage.setItem("addressID", addressID);
-      localStorage.setItem("userName", "User");
+      if (name) {
+        localStorage.setItem("userName", name);
+      } else {
+        localStorage.removeItem("userName");
+      }
+      if (email) {
+        localStorage.setItem("userEmail", email);
+      } else {
+        localStorage.removeItem("userEmail");
+      }
       localStorage.setItem("loginType", "OTP");
       localStorage.setItem("otpLoginTime", Date.now());
 

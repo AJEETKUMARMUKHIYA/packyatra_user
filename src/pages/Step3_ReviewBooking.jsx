@@ -46,6 +46,7 @@ import {generateBookingConfirmationPDF as GenerateQuotationPDF } from "./generat
 import { sendQuotationEmail } from "./EmailService";
 import ValidationDialog from "../pages/ValidationDialog";
 import { Volume } from "lucide-react";
+import { updateUserDetails } from "../utils/userService";
 
 const Step3_ReviewBooking = ({
   bookingData,
@@ -261,11 +262,33 @@ const Step3_ReviewBooking = ({
     setSendingQuotation(true);
     
     try {
+      const exactName = customerName.trim();
+      const exactEmail = customerEmail.trim();
+      const exactPhone = bookingData.customerPhone || localStorage.getItem("mobile") || "";
+
+      try {
+        await updateUserDetails(userId, {
+          name: exactName,
+          email: exactEmail,
+          phoneNumber: exactPhone,
+        });
+      } catch (updateErr) {
+        console.warn("Could not update user details before quotation:", updateErr);
+      }
+
+      onUpdate({
+        customerName: exactName,
+        customerEmail: exactEmail,
+      });
+
       // Generate PDF
       const pdfBlob = await GenerateQuotationPDF({
         ...bookingData,
         price: calculatedPrice,
         bookingId: bookingData.bookingId || `PACKY-${Date.now()}`,
+        customerName: exactName,
+        customerEmail: exactEmail,
+        customerPhone: exactPhone,
         shiftingDate,
         fromAddress,
         toAddress,
@@ -275,7 +298,7 @@ const Step3_ReviewBooking = ({
         distance,
         serviceLift,
         serviceLiftdrop,
-      }, customerName, customerEmail);
+      }, exactName, exactEmail);
 
       if (!pdfBlob) {
         throw new Error("Failed to generate PDF");

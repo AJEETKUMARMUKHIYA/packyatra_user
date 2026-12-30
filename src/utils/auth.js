@@ -21,7 +21,8 @@ export const getUserInfo = () => {
   return {
     mobile,
     userID: userID || mobile,
-    name: localStorage.getItem("userName") || "User",
+    name: localStorage.getItem("userName") || "",
+    email: localStorage.getItem("userEmail") || "",
     loginType: "OTP"
   };
 };
@@ -31,6 +32,8 @@ export const clearLoginData = () => {
   localStorage.removeItem("mobile");
   localStorage.removeItem("userID");
   localStorage.removeItem("userName");
+  localStorage.removeItem("userEmail");
+  localStorage.removeItem("user");
   localStorage.removeItem("otpLoginTime");
   localStorage.removeItem("loginType");
   window.dispatchEvent(new Event("user-logout"));

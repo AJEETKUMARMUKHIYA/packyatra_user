@@ -119,12 +119,21 @@ const OtpLogin = ({ onSuccess, onClose, userData = {} }) => {
 
       await axiosClient.post("/otp/verify", { mobileNumber, otp });
 
-      const { userID, addressID } = await checkAndCreateUser(mobileNumber, userData);
+      const { userID, addressID, name, email } = await checkAndCreateUser(mobileNumber, userData);
 
       localStorage.setItem("mobile", mobileNumber);
       localStorage.setItem("userID", userID);
       localStorage.setItem("addressID", addressID);
-      localStorage.setItem("userName", "User");
+      if (name) {
+        localStorage.setItem("userName", name);
+      } else {
+        localStorage.removeItem("userName");
+      }
+      if (email) {
+        localStorage.setItem("userEmail", email);
+      } else {
+        localStorage.removeItem("userEmail");
+      }
       localStorage.setItem("loginType", "OTP");
       localStorage.setItem("otpLoginTime", Date.now());
 

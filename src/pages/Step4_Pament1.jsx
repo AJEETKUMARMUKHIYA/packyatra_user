@@ -38,6 +38,7 @@ import AxiosClient from "../AxiosClient";
 import { generateBookingConfirmationPDF } from "./generateQuotationPDF";
 import { sendBookingConfirmationEmail } from "./EmailService";
 import { add } from "date-fns/add";
+import { updateUserDetails } from "../utils/userService";
 
 const Step4_Payment = ({ bookingData, onUpdate, onNext, onBack, timeSlots = [] }) => {
   const [paymentMethod, setPaymentMethod] = useState("UPI");
@@ -79,6 +80,21 @@ const handlePayment = async () => {
   setEmailError(null);
 
   try {
+    const exactName = customerName.trim();
+    const exactEmail = customerEmail.trim();
+    const exactPhone = customerPhone.trim() || localStorage.getItem("mobile") || "";
+    const userId = localStorage.getItem("userID");
+
+    try {
+      await updateUserDetails(userId, {
+        name: exactName,
+        email: exactEmail,
+        phoneNumber: exactPhone
+      });
+    } catch (updateErr) {
+      console.warn("Could not update user details before payment:", updateErr);
+    }
+
     const amountInPaise = Math.round(tokenAmount * 100);
 
     const res = await AxiosClient.post("/phonepe/pay", {
@@ -93,9 +109,9 @@ const handlePayment = async () => {
       "postPaymentPayload",
       JSON.stringify({
         bookingData,
-        customerName,
-        customerEmail,
-        customerPhone,
+        customerName: exactName,
+        customerEmail: exactEmail,
+        customerPhone: exactPhone,
         paymentMethod,
         tokenAmount,
         balanceAmount,
@@ -126,9 +142,9 @@ const handlePayment = async () => {
       const confirmationPdf = await generateBookingConfirmationPDF({
         ...bookingData,
         transactionId: `TEMP-${Date.now()}`,
-        customerName: customerName || "Customer",
-        customerEmail: customerEmail || "",
-        customerPhone: customerPhone || "",
+        customerName: customerName.trim(),
+        customerEmail: customerEmail.trim(),
+        customerPhone: customerPhone.trim() || localStorage.getItem("mobile") || "",
         shiftingDate: bookingData.shiftingDate,
         selectedTimeSlot: bookingData.selectedTimeSlot,
         timeSlots: timeSlots

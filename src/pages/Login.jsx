@@ -88,7 +88,10 @@ const UserLogin = ({ onClose }) => {
       });
 
       localStorage.setItem("userID", MobileNumber);
-      localStorage.setItem("userName", "User");
+      localStorage.setItem("mobile", MobileNumber);
+      if (localStorage.getItem("userName") === "User") {
+        localStorage.removeItem("userName");
+      }
       localStorage.setItem("loginType", "OTP");
 
       window.dispatchEvent(new Event("user-login"));

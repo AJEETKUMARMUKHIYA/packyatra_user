@@ -46,6 +46,11 @@ import { generateBookingConfirmationPDF } from "./generateQuotationPDF";
 import { sendBookingConfirmationEmail } from "./EmailService";
 import ValidationDialog from "./ValidationDialog";
 import { getDatePricingAdjustment, parseDateSafely } from "../utils/datePricing";
+import {
+  updateUserDetails,
+  isPlaceholderName,
+  isPlaceholderEmail
+} from "../utils/userService";
 
 const Step2_ReviewAndPayment = ({
   bookingData,
@@ -71,9 +76,22 @@ const Step2_ReviewAndPayment = ({
   const [snackbarOpen, setSnackbarOpen] = useState(false);
   const [showInventory, setShowInventory] = useState(false);
 
-  // Customer info inputs
-  const [customerName, setCustomerName] = useState(bookingData.customerName || "");
-  const [customerEmail, setCustomerEmail] = useState(bookingData.customerEmail || "");
+  // Customer info inputs (never prefill placeholder "User" or *@user.com values)
+  const storedName = typeof localStorage !== "undefined" ? localStorage.getItem("userName") || "" : "";
+  const storedEmail = typeof localStorage !== "undefined" ? localStorage.getItem("userEmail") || "" : "";
+  const initialCustomerName = !isPlaceholderName(bookingData.customerName)
+    ? bookingData.customerName
+    : !isPlaceholderName(storedName)
+      ? storedName
+      : "";
+  const initialCustomerEmail = !isPlaceholderEmail(bookingData.customerEmail)
+    ? bookingData.customerEmail
+    : !isPlaceholderEmail(storedEmail)
+      ? storedEmail
+      : "";
+
+  const [customerName, setCustomerName] = useState(initialCustomerName);
+  const [customerEmail, setCustomerEmail] = useState(initialCustomerEmail);
   const [customerPhone, setCustomerPhone] = useState(
     bookingData.customerPhone || localStorage.getItem("mobile") || ""
   );
@@ -239,7 +257,35 @@ const Step2_ReviewAndPayment = ({
     return Object.keys(newErrors).length === 0;
   };
 
-  const createBookingIfNeeded = async () => {
+  const syncCustomerDetails = async () => {
+    const exactName = customerName.trim();
+    const exactEmail = customerEmail.trim();
+    const exactPhone = customerPhone.trim();
+
+    onUpdate({
+      customerName: exactName,
+      customerEmail: exactEmail,
+      customerPhone: exactPhone
+    });
+
+    try {
+      await updateUserDetails(userId, {
+        name: exactName,
+        email: exactEmail,
+        phoneNumber: exactPhone
+      });
+    } catch (updateErr) {
+      console.warn("Could not update user record before booking/quotation:", updateErr);
+    }
+
+    return { exactName, exactEmail, exactPhone };
+  };
+
+  const createBookingIfNeeded = async (exactDetails) => {
+    const exactName = exactDetails?.exactName ?? customerName.trim();
+    const exactEmail = exactDetails?.exactEmail ?? customerEmail.trim();
+    const exactPhone = exactDetails?.exactPhone ?? customerPhone.trim();
+
     if (bookingData.bookingId && bookingData.quotationNumber) {
       return {
         bookingId: bookingData.bookingId,
@@ -261,6 +307,9 @@ const Step2_ReviewAndPayment = ({
 
     const bookingDetails = {
       userID: parseInt(userId, 10),
+      customerName: exactName,
+      customerEmail: exactEmail,
+      customerPhone: exactPhone,
       ticket_distribution: "test",
       sourceAddressID: addressId,
       destinationAddressID: addressId,
@@ -300,9 +349,9 @@ const Step2_ReviewAndPayment = ({
     onUpdate({
       bookingId: createdBookingId,
       quotationNumber,
-      customerName,
-      customerEmail,
-      customerPhone
+      customerName: exactName,
+      customerEmail: exactEmail,
+      customerPhone: exactPhone
     });
 
     return { bookingId: createdBookingId, quotationNumber };
@@ -325,8 +374,9 @@ const Step2_ReviewAndPayment = ({
     setError(null);
 
     try {
+      const exactDetails = await syncCustomerDetails();
       const { bookingId: createdBookingId, quotationNumber } =
-        await createBookingIfNeeded();
+        await createBookingIfNeeded(exactDetails);
 
       const amountInPaise = Math.round(tokenAmount * 100);
       const payRes = await AxiosClient.post("/phonepe/pay", {
@@ -346,9 +396,9 @@ const Step2_ReviewAndPayment = ({
             price: calculatedPrice,
             totalCFT: totalCFT
           },
-          customerName,
-          customerEmail,
-          customerPhone,
+          customerName: exactDetails.exactName,
+          customerEmail: exactDetails.exactEmail,
+          customerPhone: exactDetails.exactPhone,
           paymentMethod: "UPI",
           tokenAmount,
           balanceAmount,
@@ -390,7 +440,8 @@ const Step2_ReviewAndPayment = ({
     setError(null);
 
     try {
-      const { quotationNumber } = await createBookingIfNeeded();
+      const exactDetails = await syncCustomerDetails();
+      const { quotationNumber } = await createBookingIfNeeded(exactDetails);
 
       const timeSlotName =
         timeSlots.find((s) => s.timeSlotID === bookingData.selectedTimeSlot)
@@ -401,9 +452,9 @@ const Step2_ReviewAndPayment = ({
         price: calculatedPrice,
         quotationNumber,
         transactionId: `EST-${Date.now()}`,
-        customerName,
-        customerEmail,
-        customerPhone,
+        customerName: exactDetails.exactName,
+        customerEmail: exactDetails.exactEmail,
+        customerPhone: exactDetails.exactPhone,
         shiftingDate: activeShiftingDate.toISOString(),
         selectedTimeSlot: bookingData.selectedTimeSlot,
         timeSlots,

@@ -19,6 +19,7 @@ import { generateBookingConfirmationPDF } from "./generateQuotationPDF";
 import { sendBookingConfirmationEmail } from "./EmailService";
 import { is } from "date-fns/locale/is";
 import { usePageSeo } from "../utils/seo";
+import { updateUserDetails } from "../utils/userService";
 
 const PaymentCallback = () => {
   usePageSeo({
@@ -38,7 +39,9 @@ const PaymentCallback = () => {
   const handleSuccessfulPayment = async (payload, txnId, utrNumber) => {
     try {
       const userId = parseInt(localStorage.getItem("userID"), 10);
-     // const quotationNumber = `PACKY-${payload.bookingData.bookingId}`;
+      const quotationNumber =
+        payload.bookingData?.quotationNumber ||
+        `PACKY-${payload.bookingData?.bookingId}`;
       // 1️⃣ Save payment
       await AxiosClient.post("/booking/ProcessPayment", {
         userID: userId,
@@ -66,25 +69,26 @@ const PaymentCallback = () => {
         }
       );
 
-      if (userId && payload.customerEmail) {
-  try {
-    await AxiosClient.put(`/User/Update/${userId}`, {
-      // ⚠️ DON'T send userID in body - it comes from URL
-      name: payload.customerName,
-      phoneNumber: payload.customerPhone || "",
-      email: payload.customerEmail,
-      password: "" // Send empty string if not changing
-      // userID is NOT included here - it's in the URL
-    });
-    console.log("User updated successfully:", userId);
-  } catch (err) {
-    console.warn("User update failed (ignored):", {
-      userId,
-      error: err.response?.data || err.message,
-      status: err.response?.status
-    });
-  }
-}
+      const exactName = String(payload.customerName || "").trim();
+      const exactEmail = String(payload.customerEmail || "").trim();
+      const exactPhone = String(payload.customerPhone || "").trim();
+
+      if (userId && (exactName || exactEmail)) {
+        try {
+          await updateUserDetails(userId, {
+            name: exactName,
+            phoneNumber: exactPhone,
+            email: exactEmail
+          });
+          console.log("User updated successfully:", userId);
+        } catch (err) {
+          console.warn("User update failed (ignored):", {
+            userId,
+            error: err.response?.data || err.message,
+            status: err.response?.status
+          });
+        }
+      }
 
       // 4️⃣ Generate PDF
       const timeSlotName =
@@ -96,9 +100,9 @@ const PaymentCallback = () => {
         ...payload.bookingData,
         transactionId: txnId,
         utr: utrNumber, // ADDED: Include UTR in PDF
-        customerName: payload.customerName,
-        customerEmail: payload.customerEmail,
-        customerPhone: payload.customerPhone || "",
+        customerName: exactName,
+        customerEmail: exactEmail,
+        customerPhone: exactPhone,
         shiftingDate: payload.bookingData.shiftingDate,
         selectedTimeSlot: payload.bookingData.selectedTimeSlot,
         timeSlots: payload.timeSlots || [],

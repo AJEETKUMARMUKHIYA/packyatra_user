@@ -1,32 +1,154 @@
 // utils/userService.js
 import axiosClient from "../AxiosClient";
 
+// Helpers to detect auto-generated placeholder values
+export const isPlaceholderName = (name) => {
+  const trimmed = String(name || "").trim();
+  return !trimmed || trimmed.toLowerCase() === "user" || trimmed.toLowerCase() === "customer";
+};
+
+export const isPlaceholderEmail = (email) => {
+  const trimmed = String(email || "").trim().toLowerCase();
+  if (!trimmed) return true;
+  if (trimmed === "default@example.com") return true;
+  if (/^\d+@user\.com$/.test(trimmed) || trimmed.endsWith("@user.com")) return true;
+  return false;
+};
+
+export const syncUserLocalStorage = ({ userID, name, email, phoneNumber } = {}) => {
+  if (typeof localStorage === "undefined") return;
+
+  const trimmedName = String(name || "").trim();
+  const trimmedEmail = String(email || "").trim();
+  const trimmedPhone = String(phoneNumber || "").trim();
+
+  if (userID !== undefined && userID !== null && String(userID).trim() !== "") {
+    localStorage.setItem("userID", String(userID));
+  }
+  if (trimmedName && !isPlaceholderName(trimmedName)) {
+    localStorage.setItem("userName", trimmedName);
+  }
+  if (trimmedEmail && !isPlaceholderEmail(trimmedEmail)) {
+    localStorage.setItem("userEmail", trimmedEmail);
+  }
+  if (trimmedPhone) {
+    localStorage.setItem("mobile", trimmedPhone);
+  }
+
+  try {
+    const existing = JSON.parse(localStorage.getItem("user") || "{}");
+    const nextUser = {
+      ...existing,
+      ...(userID !== undefined && userID !== null && String(userID).trim() !== ""
+        ? { userID, id: userID }
+        : {}),
+      ...(trimmedName && !isPlaceholderName(trimmedName) ? { name: trimmedName } : {}),
+      ...(trimmedEmail && !isPlaceholderEmail(trimmedEmail) ? { email: trimmedEmail } : {}),
+      ...(trimmedPhone ? { phoneNumber: trimmedPhone, mobile: trimmedPhone } : {}),
+    };
+    localStorage.setItem("user", JSON.stringify(nextUser));
+  } catch {
+    // ignore storage JSON errors
+  }
+
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new Event("user-login"));
+    window.dispatchEvent(new Event("storage"));
+  }
+};
+
+// Save the exact customer name, email, and phone entered in the app
+export const updateUserDetails = async (userId, { name, email, phoneNumber } = {}) => {
+  const numericUserId = parseInt(userId, 10);
+  const exactName = String(name || "").trim();
+  const exactEmail = String(email || "").trim();
+  const exactPhone = String(phoneNumber || "").trim() || localStorage.getItem("mobile") || "";
+
+  // Always keep local storage synced with exact entered values
+  syncUserLocalStorage({
+    userID: Number.isNaN(numericUserId) ? userId : numericUserId,
+    name: exactName,
+    email: exactEmail,
+    phoneNumber: exactPhone,
+  });
+
+  if (Number.isNaN(numericUserId) || (!exactName && !exactEmail)) {
+    return { updated: false, skipped: true };
+  }
+
+  const response = await axiosClient.put(`/User/Update/${numericUserId}`, {
+    name: exactName,
+    phoneNumber: exactPhone,
+    email: exactEmail,
+    password: "",
+  });
+
+  return { updated: true, status: response.status, data: response.data };
+};
+
 // Existing functions
 export const checkAndCreateUser = async (mobileNumber, userData = {}) => {
   try {
+    const providedName = String(userData?.name || "").trim();
+    const providedEmail = String(userData?.email || "").trim();
+
     // Step 1: Check if user exists
     const checkResponse = await axiosClient.get(`/User/CheckUser/${mobileNumber}`);
     let userID;
     let addressID;
+    let existingName = "";
+    let existingEmail = "";
 
     if (checkResponse.status === 200) {
       // User exists
       userID = checkResponse.data.userID;
       addressID = checkResponse.data.addressID;
+      existingName = String(checkResponse.data.name || "").trim();
+      existingEmail = String(checkResponse.data.email || "").trim();
+
+      // If caller supplied real name/email and existing record has placeholder/missing values, update DB immediately
+      const shouldUpdateName = providedName && !isPlaceholderName(providedName) && (isPlaceholderName(existingName) || existingName !== providedName);
+      const shouldUpdateEmail = providedEmail && !isPlaceholderEmail(providedEmail) && (isPlaceholderEmail(existingEmail) || existingEmail !== providedEmail);
+
+      if (shouldUpdateName || shouldUpdateEmail) {
+        try {
+          await updateUserDetails(userID, {
+            name: shouldUpdateName ? providedName : existingName,
+            email: shouldUpdateEmail ? providedEmail : existingEmail,
+            phoneNumber: mobileNumber,
+          });
+          if (shouldUpdateName) existingName = providedName;
+          if (shouldUpdateEmail) existingEmail = providedEmail;
+        } catch (updateErr) {
+          console.warn("Could not update existing user details:", updateErr);
+        }
+      }
     } else {
-      // Step 2: Create new user
-      const createResponse = await axiosClient.post("/User/CreateUser", {
-        name: "User",
+      // Step 2: Create new user using exact entered values when provided
+      const payload = {
+        ...userData,
+        name: providedName || "User",
         phoneNumber: mobileNumber,
-        email: `${mobileNumber}@user.com`,
-        password: "defaultPassword",
-        ...userData
-      });
+        email: providedEmail || `${mobileNumber}@user.com`,
+        password: userData?.password || "defaultPassword",
+      };
+      const createResponse = await axiosClient.post("/User/CreateUser", payload);
       userID = createResponse.data.userID;
       addressID = createResponse.data.addressID;
+      existingName = providedName || String(createResponse.data.name || "").trim();
+      existingEmail = providedEmail || String(createResponse.data.email || "").trim();
     }
 
-    return { userID, mobileNumber, addressID };
+    const realName = !isPlaceholderName(existingName) ? existingName : "";
+    const realEmail = !isPlaceholderEmail(existingEmail) ? existingEmail : "";
+
+    return {
+      userID,
+      mobileNumber,
+      addressID,
+      name: realName,
+      email: realEmail,
+    };
   } catch (error) {
     console.error("Error in checkAndCreateUser:", error);
     throw error;
@@ -289,6 +411,10 @@ const getMockUserData = () => {
 // Export all functions
 export default {
   checkAndCreateUser,
+  updateUserDetails,
+  syncUserLocalStorage,
+  isPlaceholderName,
+  isPlaceholderEmail,
   getUserProfile,
   getUserBookings,
   getUserProfileWithBookings,

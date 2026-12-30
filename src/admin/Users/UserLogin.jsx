@@ -24,7 +24,13 @@ const UserLogin = ({ onLoginStatusChange }) => {
       let userData;
 
       if (checkResponse.status === 200) {
-        userData = { userID: checkResponse.data.userID, name: mobileNumber };
+        const existingName = String(checkResponse.data.name || "").trim();
+        const existingEmail = String(checkResponse.data.email || "").trim();
+        userData = {
+          userID: checkResponse.data.userID,
+          name: existingName && existingName.toLowerCase() !== "user" ? existingName : "",
+          email: existingEmail && !existingEmail.toLowerCase().endsWith("@user.com") && existingEmail.toLowerCase() !== "default@example.com" ? existingEmail : "",
+        };
       } else {
         // Step 2: Create new user
         const createResponse = await axiosClient.post("/User/CreateUser", {
@@ -34,12 +40,22 @@ const UserLogin = ({ onLoginStatusChange }) => {
           password: "defaultPassword",
           Address: { fromAddress, toAddress },
         });
-        userData = { userID: createResponse.data.userID, name: mobileNumber };
+        userData = { userID: createResponse.data.userID, name: "", email: "" };
       }
 
       // Store in localStorage
       localStorage.setItem("userID", userData.userID);
-      localStorage.setItem("userName", userData.name);
+      localStorage.setItem("mobile", mobileNumber);
+      if (userData.name) {
+        localStorage.setItem("userName", userData.name);
+      } else {
+        localStorage.removeItem("userName");
+      }
+      if (userData.email) {
+        localStorage.setItem("userEmail", userData.email);
+      } else {
+        localStorage.removeItem("userEmail");
+      }
       localStorage.setItem("loginType", "user");
 
       onLoginStatusChange?.(true);
