@@ -93,6 +93,7 @@ const UserLogin = ({ onClose }) => {
         localStorage.removeItem("userName");
       }
       localStorage.setItem("loginType", "OTP");
+      localStorage.setItem("otpLoginTime", String(Date.now()));
 
       window.dispatchEvent(new Event("user-login"));
       window.dispatchEvent(new Event("storage"));

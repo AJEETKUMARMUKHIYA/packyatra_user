@@ -11,6 +11,7 @@ import UrlMasking from "./components/UrlMasking.jsx";
 import RouteErrorBoundary from "./components/RouteErrorBoundary.jsx";
 import Home from "./pages/Home.jsx";
 import ProtectedRoute from "./pages/ProtectedRoute.jsx";
+import RequireAuth from "./components/RequireAuth.jsx";
 import { lazyWithRetry } from "./utils/lazyWithRetry.js";
 import "./App.css";
 import "./styles/Home.css";
@@ -75,20 +76,74 @@ const MainRoutesWithBoundary = ({ onLoginStatusChange }) => {
             }
           />
 
-          {/* Modal / Price Summary */}
-          <Route path="/price-summary" element={<Modal onLoginStatusChange={onLoginStatusChange} />} />
-
-          {/* Booking Flow */}
-          <Route path="/booking" element={<BookingPage />} />
-          <Route path="/payment-summary" element={<PaymentSummary />} />
-          <Route path="/payment-gateway" element={<PaymentGateway />} />
-          <Route path="/profile" element={<UserProfile />} />
-          <Route path="/bookings" element={<UserProfile />} />
+          {/* Internal User Routes (redirect to home if opened without login) */}
+          <Route
+            path="/price-summary"
+            element={
+              <RequireAuth>
+                <Modal onLoginStatusChange={onLoginStatusChange} />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/booking"
+            element={
+              <RequireAuth>
+                <BookingPage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/payment-summary"
+            element={
+              <RequireAuth>
+                <PaymentSummary />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/payment-gateway"
+            element={
+              <RequireAuth allowPendingPayment>
+                <PaymentGateway />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/profile"
+            element={
+              <RequireAuth>
+                <UserProfile />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/bookings"
+            element={
+              <RequireAuth>
+                <UserProfile />
+              </RequireAuth>
+            }
+          />
           {/* PhonePe Callback */}
-          <Route path="/payment/callback" element={<PaymentCallback />} />
+          <Route
+            path="/payment/callback"
+            element={
+              <RequireAuth allowPendingPayment>
+                <PaymentCallback />
+              </RequireAuth>
+            }
+          />
 
           {/* Final Confirmation */}
-          <Route path="/booking/step5_confirmation" element={<Step5_Confirmation />} />
+          <Route
+            path="/booking/step5_confirmation"
+            element={
+              <RequireAuth>
+                <Step5_Confirmation />
+              </RequireAuth>
+            }
+          />
 
           {/* Static Pages */}
           <Route path="/about" element={<About />} />

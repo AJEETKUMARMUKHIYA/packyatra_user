@@ -61,6 +61,7 @@ const UserLogin = ({ onLoginStatusChange }) => {
         localStorage.removeItem("userEmail");
       }
       localStorage.setItem("loginType", "user");
+      localStorage.setItem("otpLoginTime", String(Date.now()));
 
       onLoginStatusChange?.(true);
 

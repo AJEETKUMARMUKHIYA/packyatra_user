@@ -31,6 +31,15 @@ export const getUserInfo = () => {
   };
 };
 
+// Check whether the browser has an active customer or staff session
+export const isUserLoggedIn = () => {
+  if (getUserInfo()) return true;
+  if (typeof sessionStorage !== "undefined" && Boolean(sessionStorage.getItem("staffToken"))) {
+    return true;
+  }
+  return false;
+};
+
 // Clear login data
 export const clearLoginData = () => {
   localStorage.removeItem("token");
