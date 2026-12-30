@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { isSafePaymentRedirectUrl } from "../utils/urlSecurity";
 import {
   Grid,
   Typography,
@@ -405,6 +406,10 @@ const Step2_ReviewAndPayment = ({
           timeSlots
         })
       );
+
+      if (!isSafePaymentRedirectUrl(redirectUrl)) {
+        throw new Error("Received an invalid payment redirect URL. Please contact support.");
+      }
 
       window.location.href = redirectUrl;
     } catch (err) {

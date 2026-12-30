@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { ThemeProvider, createTheme } from "@mui/material/styles";
 import HomeSelection from "../sections/HomeSelectionAdmin";
+import { getGeoapifyAutocompleteUrl } from "../utils/urlSecurity";
 
 const adminTheme = createTheme({
   palette: {
@@ -58,9 +59,11 @@ const HomeAdmin = ({ onLoginStatusChange }) => {
 
     const searchQuery = city ? `${query}, ${city}` : query;
 
-    const url = `https://api.geoapify.com/v1/geocode/autocomplete?text=${encodeURIComponent(
-      searchQuery
-    )}&limit=5&apiKey=6c4609acb64b46699389f4929be8af24`;
+    const url = getGeoapifyAutocompleteUrl(searchQuery, 5);
+    if (!url) {
+      setSuggestions([]);
+      return;
+    }
 
     try {
       const res = await fetch(url);

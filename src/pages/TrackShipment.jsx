@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import axios from "axios";
+import axiosClient from "../AxiosClient";
 import "../styles/TrackShipment.css";
 
 const TrackShipment = ({ onClose }) => {
@@ -31,12 +31,9 @@ const TrackShipment = ({ onClose }) => {
       setLoading(true);
       setError("");
 
-      const res = await axios.get(
-        "https://localhost:7148/api/TicketTracking/track",
-        {
-          params: { phoneNumber: mobile, ticketNo },
-        }
-      );
+      const res = await axiosClient.get("/TicketTracking/track", {
+        params: { phoneNumber: mobile, ticketNo },
+      });
 
       setTicket(res.data.ticket);
       setComments(res.data.comments || []);

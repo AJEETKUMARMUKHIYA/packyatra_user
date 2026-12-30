@@ -1,6 +1,7 @@
 // src/pages/ProgrammaticSeoPage.jsx
 // Single database-driven template rendering Location Pages (/packers-and-movers-in-*),
 // Bangalore <-> India Route Pages (*-packers-and-movers), Service Pages, and Long-Tail combinations.
+import { getGeoapifyAutocompleteUrl } from "../utils/urlSecurity";
 
 import React, { useEffect, useMemo, useState, Suspense } from "react";
 import { Link, Navigate, useLocation, useParams } from "react-router-dom";
@@ -168,9 +169,11 @@ const ProgrammaticSeoPage = ({ forcedSlug = null }) => {
     if (!query || query.length < 2) return;
     const searchQuery =
       city && activeTab !== "between" ? `${query}, ${city}` : query;
-    const url = `https://api.geoapify.com/v1/geocode/autocomplete?text=${encodeURIComponent(
-      searchQuery
-    )}&limit=8&apiKey=6c4609acb64b46699389f4929be8af24`;
+    const url = getGeoapifyAutocompleteUrl(searchQuery, 8);
+    if (!url) {
+      setSuggestions([]);
+      return;
+    }
     try {
       const res = await fetch(url);
       const data = await res.json();

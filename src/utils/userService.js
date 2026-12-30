@@ -125,12 +125,16 @@ export const checkAndCreateUser = async (mobileNumber, userData = {}) => {
       }
     } else {
       // Step 2: Create new user using exact entered values when provided
+      const generatedSecret =
+        typeof crypto !== "undefined" && crypto.getRandomValues
+          ? Array.from(crypto.getRandomValues(new Uint8Array(18)), (b) => b.toString(16).padStart(2, "0")).join("")
+          : "";
       const payload = {
         ...userData,
         name: providedName || "User",
         phoneNumber: mobileNumber,
         email: providedEmail || `${mobileNumber}@user.com`,
-        password: userData?.password || "defaultPassword",
+        password: userData?.password || generatedSecret,
       };
       const createResponse = await axiosClient.post("/User/CreateUser", payload);
       userID = createResponse.data.userID;

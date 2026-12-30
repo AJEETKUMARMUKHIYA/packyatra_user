@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { isSafePaymentRedirectUrl } from "../utils/urlSecurity";
 import {
   Grid,
   Card,
@@ -297,6 +298,10 @@ const handlePayment = async () => {
         timeSlots
       })
     );
+
+    if (!isSafePaymentRedirectUrl(redirectUrl)) {
+      throw new Error("Received an invalid payment redirect URL.");
+    }
 
     // Redirect to PhonePe
     window.location.href = redirectUrl;

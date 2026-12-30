@@ -162,10 +162,10 @@ const OtpLoginAdmin = ({ onSuccess, onClose, userData = {} }) => {
                   animate={{ scale: 1 }}
                   transition={{ type: "spring" }}
                 >
-                  ⚡ Admin Bypass Login
+                  Staff Assisted Booking
                 </motion.div>
-                <h3 className="login-title">Register & Login</h3>
-                <p className="login-subtitle">Instant authentication. OTP verification is bypassed for admin mode.</p>
+                <h3 className="login-title">Customer Lookup</h3>
+                <p className="login-subtitle">Enter the customer's 10-digit mobile number to proceed with an assisted booking.</p>
               </div>
 
               <div className="input-field-wrapper">

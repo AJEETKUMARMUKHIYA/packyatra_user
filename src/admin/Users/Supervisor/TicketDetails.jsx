@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import axiosClient from "../../../AxiosClient";
+import { buildSafeApiAssetUrl, safeOpenExternal } from "../../../utils/urlSecurity";
 import TicketEditForm from "../Supervisor/TicketEditForm";
 import TicketComments from "../Supervisor/TicketComments";
 import {
@@ -231,12 +232,12 @@ export function TicketDetails({ ticketId, userId, onBack }) {
                   <Typography>{a.category}</Typography>
                   <Button
                     size="small"
-                    onClick={() =>
-                      window.open(
-                        `https://localhost:7148/api/TicketAttachment/Download/${a.attachmentId}`,
-                        "_blank"
-                      )
-                    }
+                    onClick={() => {
+                      const safeUrl = buildSafeApiAssetUrl(
+                        `/api/TicketAttachment/Download/${encodeURIComponent(a.attachmentId)}`
+                      );
+                      safeOpenExternal(safeUrl);
+                    }}
                   >
                     View / Download
                   </Button>

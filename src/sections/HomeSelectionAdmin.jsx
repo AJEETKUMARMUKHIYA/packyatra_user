@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { getGeoapifyAutocompleteUrl } from "../utils/urlSecurity";
 import FixedMovingForm from "./FixedMovingFormAdmin";
 import Modal from "../pages/ModelAdmin";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -48,9 +49,11 @@ const HomeSelection = ({ onLoginStatusChange }) => {
 
     const searchQuery = city ? `${query}, ${city}` : query;
 
-    const url = `https://api.geoapify.com/v1/geocode/autocomplete?text=${encodeURIComponent(
-      searchQuery
-    )}&limit=10&apiKey=6c4609acb64b46699389f4929be8af24`;
+    const url = getGeoapifyAutocompleteUrl(searchQuery, 10);
+    if (!url) {
+      setSuggestions([]);
+      return;
+    }
 
     try {
       const res = await fetch(url);

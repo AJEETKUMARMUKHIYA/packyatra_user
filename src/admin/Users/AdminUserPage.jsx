@@ -234,7 +234,7 @@ const AdminUserPage = () => {
   const fetchUsers = async () => {
     setLoading(true);
     try {
-      const response = await axios.get("https://localhost:7148/api/AdminUser/Users");
+      const response = await axiosClient.get("/AdminUser/Users");
       setUsers(response.data);
     } catch (error) {
       setSnackbar({

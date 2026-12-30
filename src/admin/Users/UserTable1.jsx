@@ -18,11 +18,10 @@ const Settings = {
   DISPLAY_DATE_FORMAT: "YYYY-MM-DD",
 };
 
-// Dummy initial users
+// Initial placeholder users (no hardcoded passwords)
 const initialUsers = [
   {
     userId: 1,
-    password: "password123",
     email: "john@example.com",
     mobile: "1234567890",
     createdBy: "Admin",
@@ -38,7 +37,6 @@ const initialUsers = [
   },
   {
     userId: 2,
-    password: "secure456",
     email: "jane@example.com",
     mobile: "0987654321",
     createdBy: "Admin",
@@ -54,10 +52,9 @@ const initialUsers = [
   },
 ];
 
-// Columns
+// Columns (passwords are never displayed)
 const columns = [
   { field: "userId", headerName: "UserId", width: 100 },
-  { field: "password", headerName: "Password", width: 150 },
   { field: "email", headerName: "Email", width: 200 },
   { field: "mobile", headerName: "Mobile", width: 150 },
   { field: "createdBy", headerName: "CreatedBy", width: 130 },
@@ -113,7 +110,7 @@ const CreateUserDialog = ({ open, onClose, onSave }) => {
         <TextField margin="dense" fullWidth label="Last Name" name="lastName" onChange={handleChange} />
         <TextField margin="dense" fullWidth label="Email" name="email" onChange={handleChange} />
         <TextField margin="dense" fullWidth label="Mobile" name="mobile" onChange={handleChange} />
-        <TextField margin="dense" fullWidth label="Password" name="password" onChange={handleChange} />
+        <TextField margin="dense" fullWidth label="Password" name="password" type="password" autoComplete="new-password" onChange={handleChange} />
         <TextField margin="dense" fullWidth label="Default Account ID" name="defaultAccountId" type="number" onChange={handleChange} />
       </DialogContent>
       <DialogActions>
@@ -143,7 +140,6 @@ const UserTable = () => {
   const onExport = () => {
     const exportData = users.map((item) => [
       item.userId,
-      item.password,
       item.email,
       item.mobile,
       item.createdBy,
@@ -160,7 +156,7 @@ const UserTable = () => {
 
     const Heading = [
       [
-        "UserId", "Password", "Email", "Mobile", "CreatedBy", "CreatedDate", "UpdateedBy", "UpdatedDate",
+        "UserId", "Email", "Mobile", "CreatedBy", "CreatedDate", "UpdateedBy", "UpdatedDate",
         "Active", "LastActivityDate", "FirstName", "LastName", "FullName", "DefaultAccountId",
       ],
     ];

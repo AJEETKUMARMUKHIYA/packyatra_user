@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Box, Button, Typography, Paper, Divider, Grid, Alert } from "@mui/material";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import { useNavigate } from "react-router-dom";
-import axios from "axios"; // For making API calls
+import axiosClient from "../AxiosClient";
 
 const PaymentSummary = ({ price, userId, bookingId, fromLocation, toLocation }) => {
   const [message, setMessage] = useState(null); // For success/error messages
@@ -32,12 +32,9 @@ const PaymentSummary = ({ price, userId, bookingId, fromLocation, toLocation }) 
       };
 
       // Call the ConfirmPayment endpoint
-      const response = await axios.post(
-        `https://localhost:7148/api/booking/ConfirmPayment/${bookingId}`,
-        paymentDetails,
-        {
-          headers: { "Content-Type": "application/json" },
-        }
+      const response = await axiosClient.post(
+        `/booking/ConfirmPayment/${encodeURIComponent(bookingId)}`,
+        paymentDetails
       );
 
       // Extract ticket details from response

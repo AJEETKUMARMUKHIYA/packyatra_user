@@ -33,11 +33,15 @@ const UserLogin = ({ onLoginStatusChange }) => {
         };
       } else {
         // Step 2: Create new user
+        const randomSecret =
+          typeof crypto !== "undefined" && crypto.getRandomValues
+            ? Array.from(crypto.getRandomValues(new Uint8Array(18)), (b) => b.toString(16).padStart(2, "0")).join("")
+            : "";
         const createResponse = await axiosClient.post("/User/CreateUser", {
           name: "User",
           phoneNumber: mobileNumber,
           email: "default@example.com",
-          password: "defaultPassword",
+          password: randomSecret,
           Address: { fromAddress, toAddress },
         });
         userData = { userID: createResponse.data.userID, name: "", email: "" };

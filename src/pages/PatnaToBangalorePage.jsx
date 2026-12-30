@@ -1,5 +1,6 @@
 import React, { useState, useEffect, Suspense } from "react";
 import { useParams, Link } from "react-router-dom";
+import { getGeoapifyAutocompleteUrl } from "../utils/urlSecurity";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faCheck,
@@ -159,9 +160,11 @@ const PatnaToBangalorePage = ({ onLoginStatusChange }) => {
     if (query.length < 2) return;
     const searchQuery =
       city && activeTab !== "between" ? `${query}, ${city}` : query;
-    const url = `https://api.geoapify.com/v1/geocode/autocomplete?text=${encodeURIComponent(
-      searchQuery
-    )}&limit=8&apiKey=6c4609acb64b46699389f4929be8af24`;
+    const url = getGeoapifyAutocompleteUrl(searchQuery, 8);
+    if (!url) {
+      setSuggestions([]);
+      return;
+    }
 
     try {
       const res = await fetch(url);

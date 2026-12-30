@@ -1,31 +1,30 @@
-// src/utils/axiosClient.js or wherever your file is
+// src/AxiosClient.jsx
 import axios from "axios";
+import { getApiBaseUrl } from "./utils/urlSecurity";
+import { clearLoginData } from "./utils/auth";
 
 const AxiosClient = axios.create({
-  baseURL: import.meta.env.VITE_APP_API_URL || "http://localhost:5000/api",
+  baseURL: getApiBaseUrl(),
 });
 
 // Add global headers
 AxiosClient.interceptors.request.use((config) => {
-  // You can add authentication tokens here
   const token = localStorage.getItem("token");
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
+  if (token && token.trim()) {
+    config.headers.Authorization = `Bearer ${token.trim()}`;
   }
-  
   return config;
 });
 
-// Optional: Add response interceptor for error handling
+// Response interceptor for global 401 cleanup
 AxiosClient.interceptors.response.use(
   (response) => response,
   (error) => {
-    // Handle errors globally
     if (error.response?.status === 401) {
-      // Unauthorized - redirect to login
-      localStorage.removeItem("token");
-      localStorage.removeItem("userID");
-      window.location.href = "/";
+      clearLoginData();
+      if (typeof window !== "undefined" && window.location.pathname !== "/") {
+        window.location.href = "/";
+      }
     }
     return Promise.reject(error);
   }

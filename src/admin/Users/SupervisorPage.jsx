@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import axiosClient from "../../AxiosClient";
+import { buildSafeApiAssetUrl, safeOpenExternal } from "../../utils/urlSecurity";
 import {
   Box,
   Typography,
@@ -561,9 +562,9 @@ const uploadAttachment = async (ticketId, category, file) => {
                           {ticket.groupPicturePath && (
                             <Box sx={{ width: 120 }}>
                               <ImagePreview
-                                src={`https://localhost:7148${ticket.groupPicturePath}`}
+                                src={buildSafeApiAssetUrl(ticket.groupPicturePath)}
                                 alt="Group"
-                                onClick={() => window.open(`https://localhost:7148${ticket.groupPicturePath}`, '_blank')}
+                                onClick={() => safeOpenExternal(buildSafeApiAssetUrl(ticket.groupPicturePath))}
                               />
                               <Typography variant="caption" color="text.secondary">
                                 Group
@@ -573,9 +574,9 @@ const uploadAttachment = async (ticketId, category, file) => {
                           {ticket.additionalGroupPicturePath && (
                             <Box sx={{ width: 120 }}>
                               <ImagePreview
-                                src={`https://localhost:7148${ticket.additionalGroupPicturePath}`}
+                                src={buildSafeApiAssetUrl(ticket.additionalGroupPicturePath)}
                                 alt="Additional Group"
-                                onClick={() => window.open(`https://localhost:7148${ticket.additionalGroupPicturePath}`, '_blank')}
+                                onClick={() => safeOpenExternal(buildSafeApiAssetUrl(ticket.additionalGroupPicturePath))}
                               />
                               <Typography variant="caption" color="text.secondary">
                                 Additional Group
@@ -585,9 +586,9 @@ const uploadAttachment = async (ticketId, category, file) => {
                           {ticket.deliveryPicturePath && (
                             <Box sx={{ width: 120 }}>
                               <ImagePreview
-                                src={`https://localhost:7148${ticket.deliveryPicturePath}`}
+                                src={buildSafeApiAssetUrl(ticket.deliveryPicturePath)}
                                 alt="Delivery"
-                                onClick={() => window.open(`https://localhost:7148${ticket.deliveryPicturePath}`, '_blank')}
+                                onClick={() => safeOpenExternal(buildSafeApiAssetUrl(ticket.deliveryPicturePath))}
                               />
                               <Typography variant="caption" color="text.secondary">
                                 Delivery
