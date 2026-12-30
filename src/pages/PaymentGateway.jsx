@@ -259,7 +259,6 @@ const PaymentCallback = () => {
         try {
           // 1. Call PhonePe status API
           const statusResponse = await AxiosClient.get(`/phonepe/status/${merchantTransactionId}`);
-          console.log("PhonePe Status Response:", statusResponse.data);
           
           // 2. Extract UTR if available
           const extractedUTR = extractUTRFromResponse(statusResponse.data);

@@ -72,12 +72,11 @@ const AssignTicket = () => {
       //   { headers: { "Content-Type": "application/json" } }
       // );
 
-         const response = await axiosClient.put(
+      await axiosClient.put(
         `/Booking/AssignTicket/${ticketId}`,
         { TicketID: ticketId, SupervisorID: supervisorId },
         { headers: { "Content-Type": "application/json" } }
       );
-      console.log("Assign response:", response.data);
 
       // Update ticket state locally
       setTickets((prev) =>
@@ -119,12 +118,11 @@ const AssignTicket = () => {
       //   { headers: { "Content-Type": "application/json" } }
       // );
 
-        const response = await axiosClient.put(
+        await axiosClient.put(
         `/Booking/AssignTicket/${ticketId}`,
         { TicketID: ticketId, SupervisorID: 0 }, // Assuming 0 means unassigned
         { headers: { "Content-Type": "application/json" } }
       );
-      console.log("Unassign response:", response.data);
 
       // Update ticket state locally
       setTickets((prev) =>

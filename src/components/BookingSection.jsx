@@ -29,10 +29,7 @@ const BookingSection = ({ initialBookings = [] }) => {
         setLoading(true);
         setError(null);
         
-        console.log('Loading bookings for user:', userId);
         const userBookings = await getUserBookings(userId);
-        
-        console.log('Loaded bookings:', userBookings);
         setBookings(userBookings);
         setCurrentPage(1); // Reset to first page when bookings load
       } catch (err) {

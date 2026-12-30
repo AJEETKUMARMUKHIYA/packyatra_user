@@ -18,6 +18,7 @@ import Step5_Confirmation from "./Step5_Confirmation";
 import BookingProgress from "./BookingProgress";
 import AxiosClient from "../AxiosClient";
 import { usePageSeo } from "../utils/seo";
+import { isUserLoggedIn } from "../utils/auth";
 
 /* ---------------- HELPER ---------------- */
 const organizeInventoryByCategory = (data) => {
@@ -153,18 +154,29 @@ const BookingPage = () => {
   }, []);
 
   const fetchInitialData = async () => {
+    if (!isUserLoggedIn()) return;
     try {
       const inventoryResponse = await AxiosClient.get("/inventory/GetAllInventory");
-      if (inventoryResponse.status === 200) {
-        setInventoryData(inventoryResponse.data);
-        const organized = organizeInventoryByCategory(inventoryResponse.data);
+      if (inventoryResponse.status === 200 && Array.isArray(inventoryResponse.data)) {
+        const sanitizedInventory = inventoryResponse.data.map((item) => ({
+          itemID: item.itemID,
+          name: item.name,
+          sizeCFT: item.sizeCFT,
+          category: item.category,
+        }));
+        setInventoryData(sanitizedInventory);
+        const organized = organizeInventoryByCategory(sanitizedInventory);
         setOrganizedInventory(organized);
         setBookingData(prev => ({ ...prev, categories: Object.keys(organized) }));
       }
 
       const slotResponse = await AxiosClient.get("/timeSlot/GetAllTimeSlots");
-      if (slotResponse.status === 200) {
-        setTimeSlots(slotResponse.data);
+      if (slotResponse.status === 200 && Array.isArray(slotResponse.data)) {
+        const sanitizedSlots = slotResponse.data.map((slot) => ({
+          timeSlotID: slot.timeSlotID,
+          timeSlotName: slot.timeSlotName,
+        }));
+        setTimeSlots(sanitizedSlots);
       }
     } catch {
       //showError("Failed to load booking data. Please refresh.");

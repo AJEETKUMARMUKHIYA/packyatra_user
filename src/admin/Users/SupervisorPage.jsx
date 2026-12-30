@@ -114,7 +114,6 @@ const [attachments, setAttachments] = useState({});
       }
       
       const response = await axiosClient.get("/Booking/Tickets");
-      console.log("API response:", response.data);
       
       const assignedTickets = response.data
         .filter((ticket) => ticket && ticket.ticketID && ticket.assignedSupervisorID === parseInt(userId))
@@ -136,7 +135,6 @@ const [attachments, setAttachments] = useState({});
         }));
       
       setTickets(assignedTickets);
-      console.log("Filtered tickets:", assignedTickets);
     } catch (error) {
       console.error("Fetch tickets error:", error.response?.data || error.message);
       setSnackbar({

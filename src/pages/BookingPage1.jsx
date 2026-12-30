@@ -3,6 +3,7 @@ import PopupModal from "../pages/PopupModal";
 import axios from "axios";
 import { useSearchParams } from "react-router-dom";
 import BookingDetailsCard from "./BookingDetailsCard";
+import { isUserLoggedIn } from "../utils/auth";
 import Box from '@mui/material/Box';
 import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
@@ -108,19 +109,31 @@ const BookingPage = (selectedDate) => {
 
   useEffect(() => {
     const fetchData = async () => {
+      if (!isUserLoggedIn()) return;
       try {
         // Fetch inventory
         const inventoryResponse = await AxiosClient.get("/inventory/GetAllInventory");
-        if (inventoryResponse.status === 200) {
-          setInventoryData(inventoryResponse.data);
-          const groupedData = organizeInventoryByCategory(inventoryResponse.data);
+        if (inventoryResponse.status === 200 && Array.isArray(inventoryResponse.data)) {
+          const sanitizedInventory = inventoryResponse.data.map((item) => ({
+            itemID: item.itemID,
+            name: item.name,
+            sizeCFT: item.sizeCFT,
+            category: item.category,
+          }));
+          setInventoryData(sanitizedInventory);
+          const groupedData = organizeInventoryByCategory(sanitizedInventory);
           setInventory(groupedData);
         }
 
         // Fetch time slots
         const timeSlotResponse = await AxiosClient.get('/TimeSlot/GetAllTimeSlots');
-        if (timeSlotResponse.status === 200) {
-          setTimeSlots(timeSlotResponse.data);
+        if (timeSlotResponse.status === 200 && Array.isArray(timeSlotResponse.data)) {
+          setTimeSlots(
+            timeSlotResponse.data.map((slot) => ({
+              timeSlotID: slot.timeSlotID,
+              timeSlotName: slot.timeSlotName,
+            }))
+          );
         }
 
         // Fetch bookings

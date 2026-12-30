@@ -276,7 +276,6 @@ export const createBooking = async (userId, bookingData) => {
     });
 
     if (response.status === 200 || response.status === 201) {
-      console.log("Booking created successfully:", response.data);
       // Dispatch event to notify components about new booking
       window.dispatchEvent(new Event("booking-update"));
       return response.data;
