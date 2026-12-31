@@ -327,7 +327,9 @@ export const cancelBooking = async (bookingId) => {
 const getStatusText = (status) => {
   if (!status) return "Pending";
   const statusMap = {
+    new: "New",
     pending: "Pending",
+    partially_paid: "Partially Paid",
     confirmed: "Confirmed",
     completed: "Completed",
     cancelled: "Cancelled",

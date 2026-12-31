@@ -316,7 +316,7 @@ const Step2_ReviewAndPayment = ({
       destinationAddressID: addressId,
       pickupDate: activeShiftingDate.toISOString(),
       pickupTimeSlotID: selectedTimeSlot || 1,
-      status: "Pending",
+      status: "New",
       totalAmount: calculatedPrice,
       bookingAmountPaid: 0.0,
       quotationNumber: "",

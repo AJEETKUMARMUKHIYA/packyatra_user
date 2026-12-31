@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   Box,
   Typography,
@@ -34,6 +34,7 @@ const PaymentCallback = () => {
   const [transactionId, setTransactionId] = useState("");
   const [utr, setUtr] = useState("");
   const [customerEmail, setCustomerEmail] = useState("");
+  const hasProcessedRef = useRef(false);
   const navigate = useNavigate();
 
   // 🔹 Main payment success handler - ORIGINAL CODE INTEGRATED
@@ -61,7 +62,7 @@ const PaymentCallback = () => {
         {
           bookingID: payload.bookingData.bookingId,
           bookingAmountPaid: payload.tokenAmount,
-          status: "Partially Paid",
+          status: "Confirmed",
           totalAmount: payload.bookingData.price,
          // quotationNumber: quotationNumber, 
           isquotation: true
@@ -209,39 +210,74 @@ const PaymentCallback = () => {
     }
   };
 
-  // 🔹 Check if payment is actually successful despite API flag
+  // 🔹 Strictly verify payment completion from PhonePe rawResponse or explicit status fields
   const isPaymentActuallySuccessful = (responseData) => {
+    const paidStates = new Set(["COMPLETED", "PAYMENT_SUCCESS", "SUCCESS", "PAID"]);
+    const nonPaidStates = new Set([
+      "PENDING",
+      "FAILED",
+      "CANCELLED",
+      "CANCELED",
+      "EXPIRED",
+      "PAYMENT_ERROR",
+      "PAYMENT_DECLINED",
+      "TIMED_OUT",
+      "INITIATED",
+      "UNKNOWN",
+      "NOT_COMPLETED"
+    ]);
+
     const rawResponse = responseData?.debug?.rawResponse;
-    
-    if (!rawResponse) return false;
-    
-    try {
-      const parsed = JSON.parse(rawResponse);
-      
-      // Check 1: Main order state
-      if (parsed.State === "COMPLETED") {
-        // Check 2: Look for any completed payment
-        const paymentDetails = parsed.PaymentDetails || [];
-        const hasCompletedPayment = paymentDetails.some(
-          detail => detail.State === "COMPLETED"
-        );
-        
-        // Check 3: Look for UTR (optional but good indicator)
-        const hasUTR = paymentDetails.some(
-          detail => detail?.SplitInstruments?.[0]?.Rail?.Utr
-        );
-        
-        return hasCompletedPayment || hasUTR;
+
+    if (rawResponse) {
+      try {
+        const parsed = JSON.parse(rawResponse);
+        const orderState = String(parsed?.State || "").toUpperCase();
+
+        // Only treat rawResponse as paid when main order state is explicitly COMPLETED
+        if (orderState === "COMPLETED") {
+          const paymentDetails = Array.isArray(parsed?.PaymentDetails)
+            ? parsed.PaymentDetails
+            : [];
+          const hasCompletedPayment = paymentDetails.some(
+            (detail) => String(detail?.State || "").toUpperCase() === "COMPLETED"
+          );
+          const hasUTR = paymentDetails.some(
+            (detail) => detail?.SplitInstruments?.[0]?.Rail?.Utr
+          );
+          return hasCompletedPayment || hasUTR;
+        }
+
+        // Never fall back to responseData.success when rawResponse shows non-completed state
+        return false;
+      } catch (error) {
+        console.error("Error parsing raw response:", error);
+        return false;
       }
-      
-      return false;
-    } catch (error) {
-      console.error("Error parsing raw response:", error);
-      return false;
     }
+
+    // Fallback only when debug.rawResponse is absent: require success===true AND an explicit paid state
+    if (responseData?.success !== true) return false;
+
+    const statusCandidates = [
+      responseData?.status,
+      responseData?.rawStatus,
+      responseData?.paymentState,
+      responseData?.state,
+      responseData?.code
+    ]
+      .filter(Boolean)
+      .map((value) => String(value).trim().toUpperCase());
+
+    if (statusCandidates.length === 0) return false;
+    if (statusCandidates.some((value) => nonPaidStates.has(value))) return false;
+    return statusCandidates.some((value) => paidStates.has(value));
   };
 
   useEffect(() => {
+    if (hasProcessedRef.current) return;
+    hasProcessedRef.current = true;
+
     const runPaymentFlow = async () => {
       try {
         const merchantTransactionId = localStorage.getItem("merchantTransactionId");
@@ -267,11 +303,11 @@ const PaymentCallback = () => {
             setUtr(extractedUTR);
           }
           
-          // 3. Check if payment is actually successful (bypassing the incorrect success flag)
+          // 3. Strictly verify payment completion before recording 10% payment or confirming booking
           const isActuallySuccessful = isPaymentActuallySuccessful(statusResponse.data);
           
           if (isActuallySuccessful) {
-            // ✅ Payment is ACTUALLY successful (based on raw data)
+            // ✅ Payment is verified complete
             const txnId = statusResponse.data?.transactionId || 
                          merchantTransactionId ||
                          `TXN${Date.now()}${Math.floor(Math.random() * 1000)}`;
@@ -290,25 +326,6 @@ const PaymentCallback = () => {
               ? `Payment successful! UTR: ${extractedUTR}`
               : "Payment successful! Confirmation sent to your email."
             );
-            
-            setTimeout(() => {
-              navigate("/booking/step5_confirmation");
-            }, 3000);
-            
-          } else if (statusResponse.data?.success === true) {
-            // ✅ API says success (traditional case)
-            const txnId = statusResponse.data?.transactionId || merchantTransactionId;
-            setTransactionId(txnId);
-            
-            // Extract and set customer email for display
-            const customerEmail = payload?.customerEmail || "";
-            if (customerEmail) {
-              setCustomerEmail(customerEmail);
-            }
-            
-            await handleSuccessfulPayment(payload, txnId, extractedUTR);
-            setStatus("SUCCESS");
-            setMessage("Payment successful! Confirmation sent to your email.");
             
             setTimeout(() => {
               navigate("/booking/step5_confirmation");
@@ -342,12 +359,26 @@ const PaymentCallback = () => {
               }
             }
             
-            // Check if order is expired or failed
-            if (statusResponse.data?.status === "EXPIRED" || 
-                statusResponse.data?.rawStatus === "EXPIRED") {
+            // Check if order is expired, pending, or failed
+            const upperStatus = String(
+              statusResponse.data?.rawStatus ||
+              statusResponse.data?.status ||
+              statusResponse.data?.paymentState ||
+              ""
+            ).toUpperCase();
+            let rawOrderState = "";
+            if (rawResponse) {
+              try {
+                rawOrderState = String(JSON.parse(rawResponse)?.State || "").toUpperCase();
+              } catch {
+                rawOrderState = "";
+              }
+            }
+
+            if (upperStatus === "EXPIRED" || rawOrderState === "EXPIRED") {
               setStatus("FAILED");
               setMessage("Payment session expired. Please try again.");
-            } else if (statusResponse.data?.rawStatus === "PENDING") {
+            } else if (upperStatus === "PENDING" || rawOrderState === "PENDING") {
               // Still pending
               setStatus("PENDING");
               setMessage("Payment is still processing. Please wait a moment...");

@@ -333,7 +333,7 @@ const BookingPage = (selectedDate) => {
       destinationAddressID: addressId,
       pickupDate: new Date(shiftingDate).toISOString(),
    pickupTimeSlotID: selectedTimeSlot || 1,
-      status: "Pending",
+      status: "New",
       totalAmount: price,
       bookingAmountPaid: 0.0,
       bookingItemList: selectedItems.map((item) => ({

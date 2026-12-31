@@ -202,7 +202,7 @@ const Step3_ReviewBooking = ({
       destinationAddressID: addressId,
       pickupDate: new Date(shiftingDate).toISOString(),
       pickupTimeSlotID: selectedTimeSlot || 1,
-      status: "Pending",
+      status: "New",
       totalAmount: calculatedPrice,
       bookingAmountPaid: 0.0,
       quotationNumber :"",
